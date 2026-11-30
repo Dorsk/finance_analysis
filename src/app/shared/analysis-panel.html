@@ -1,0 +1,130 @@
+<div class="seg horizons" role="group" aria-label="Horizon d'investissement">
+  @for (h of horizons; track h) {
+    <button type="button" [class.on]="horizon() === h" (click)="setHorizon(h)">{{ horizonLabels[h] }}</button>
+  }
+</div>
+
+@let s = synthesis();
+<div class="gauge" role="img" [attr.aria-label]="'Synthèse : ' + (s ? verdictLabels[s.verdict] : 'indisponible')">
+  <svg viewBox="0 0 200 112" aria-hidden="true">
+    @for (z of zones; track z.cls) { <path [attr.d]="z.d" [attr.class]="'arc ' + z.cls" /> }
+    @if (s) {
+      <line x1="100" y1="96" [attr.x2]="needle().x" [attr.y2]="needle().y" class="needle" />
+    }
+    <circle cx="100" cy="96" r="5" class="hub" />
+    <text x="14" y="110" class="tick">Vente forte</text>
+    <text x="186" y="110" class="tick end">Achat fort</text>
+  </svg>
+  <p class="verdict" [class]="verdictClass(s?.verdict)">{{ s ? verdictLabels[s.verdict] : loading() ? 'Analyse…' : '—' }}</p>
+  @if (s) {
+    <p class="score mono">{{ s.score | num: 2 : true }} <span class="faint">/ ±1</span></p>
+    <p class="agree faint">{{ s.agreement.with }} pilier(s) sur {{ s.agreement.total }} dans ce sens · horizon {{ horizonLabels[horizon()] | lowercase }}</p>
+  }
+</div>
+
+@if (error()) { <p class="notice">{{ error() }}</p> }
+
+<ul class="pillars">
+  @for (p of pillars(); track p.id) {
+    <li [class.off]="p.score === null">
+      <button type="button" class="pillar" (click)="toggle(p.id)" [attr.aria-expanded]="open() === p.id">
+        <span class="p-name">{{ p.label }}</span>
+        <span class="p-weight faint mono">{{ s?.weights?.[p.id] ? ((s!.weights[p.id]! * 100) | num: 0) + ' %' : '' }}</span>
+        <span class="bar" [attr.title]="p.score !== null ? (p.score | num: 2 : true) : 'non noté'">
+          @if (p.score !== null) {
+            <span class="fill" [class]="zoneClass(p.score)" [style.left.%]="p.score < 0 ? 50 + p.score * 50 : 50" [style.width.%]="Math.abs(p.score) * 50"></span>
+          }
+        </span>
+        <span class="p-label" [class]="zoneClass(p.score)">{{ p.score === null ? 'n.d.' : voteLabel(p.score) }}</span>
+      </button>
+      @if (open() === p.id) {
+        <div class="detail">
+          @if (p.note) { <p class="faint small">{{ p.note }}</p> }
+          @if (p.parts) {
+            <p class="parts">@for (x of p.parts; track x.label) { <span>{{ x.label }} <b [class]="zoneClass(x.score)">{{ x.score === null ? '—' : (x.score | num: 2 : true) }}</b></span> }</p>
+          }
+          @for (g of groups(p); track g.name) {
+            @if (g.name && p.id !== 'technical') { <p class="label g">{{ g.name }}</p> }
+            @if (g.name && p.id === 'technical') {
+              <p class="label g">{{ g.name }} ·
+                <span class="pos">{{ countVotes(g.signals, 1) }} achat</span> ·
+                <span>{{ countVotes(g.signals, 0) }} neutre</span> ·
+                <span class="neg">{{ countVotes(g.signals, -1) }} vente</span></p>
+            }
+            <table class="sig">
+              @for (x of g.signals; track x.name) {
+                <tr><td>{{ x.name }}</td><td class="num">{{ x.value }}</td>
+                  <td class="num"><span class="chip" [class]="zoneClass(x.score)">{{ voteLabel(x.score) }}</span></td></tr>
+              }
+            </table>
+          }
+        </div>
+      }
+    </li>
+  }
+</ul>
+
+@if (kind() === 'equity' && fund(); as f) {
+  @if (recos(); as r) {
+    <section class="block">
+      <p class="label">Recommandations ({{ f.analysts }} analystes)</p>
+      <div class="dist" role="img" [attr.aria-label]="'Répartition des recommandations'">
+        @for (x of r; track x.label) { @if (x.n) { <span [class]="x.cls" [style.width.%]="x.pct" [title]="x.label + ' : ' + x.n"></span> } }
+      </div>
+      <p class="legend small">@for (x of r; track x.label) { @if (x.n) { <span><i [class]="x.cls"></i>{{ x.label }} {{ x.n }}</span> } }</p>
+    </section>
+  }
+  @if (targetPos(); as t) {
+    <section class="block">
+      <p class="label">Objectifs de cours</p>
+      <div class="targets">
+        <span class="range" [style.left.%]="t.low" [style.width.%]="t.high - t.low"></span>
+        <span class="tmark mean" [style.left.%]="t.mean" title="Objectif moyen"></span>
+        <span class="tmark now" [style.left.%]="t.price" title="Cours actuel"></span>
+      </div>
+      <p class="small row-between"><span>{{ f.targetLow | price }}</span>
+        <span>moyen <b>{{ f.targetMean | price: currency() }}</b> <span [class]="t.upside | sign">({{ t.upside * 100 | pct }})</span></span>
+        <span>{{ f.targetHigh | price }}</span></p>
+    </section>
+  }
+}
+
+<section class="block">
+  <p class="label">Risque @if (risk().level) { · <b [class.warn]="risk().level === 'Élevé'">{{ risk().level }}</b> }</p>
+  <dl class="kv">
+    <div><dt>Volatilité annualisée</dt><dd>{{ risk().volatility !== null ? (risk().volatility! * 100 | pct: false : 1) : '—' }}</dd></div>
+    <div><dt>Amplitude jour (ATR)</dt><dd>{{ risk().atrPct !== null ? (risk().atrPct! * 100 | pct: false) : '—' }}</dd></div>
+    <div><dt>Plus forte baisse 1 an</dt><dd class="neg">{{ risk().maxDrawdown !== null ? (risk().maxDrawdown! * 100 | pct) : '—' }}</dd></div>
+    @if (fund()?.beta !== null && fund()?.beta !== undefined) { <div><dt>Bêta</dt><dd>{{ fund()!.beta | num: 2 }}</dd></div> }
+  </dl>
+</section>
+
+@if (fund(); as f) {
+  <section class="block">
+    @if (kind() === 'etf') {
+      <p class="label">Fonds</p>
+      <dl class="kv">
+        @if (f.fundFamily) { <div><dt>Émetteur</dt><dd class="txt">{{ f.fundFamily }}</dd></div> }
+        @if (f.category) { <div><dt>Catégorie</dt><dd class="txt">{{ f.category }}</dd></div> }
+        <div><dt>Frais (TER)</dt><dd>{{ f.expenseRatio !== null ? (f.expenseRatio * 100 | pct: false) : '—' }}</dd></div>
+        <div><dt>Encours</dt><dd>{{ compact(f.totalAssets) }}</dd></div>
+        <div><dt>Perf. depuis janvier</dt><dd [class]="f.ytdReturn | sign">{{ f.ytdReturn !== null ? (f.ytdReturn * 100 | pct) : '—' }}</dd></div>
+        <div><dt>Rendement 3 ans / an</dt><dd>{{ f.threeYearReturn !== null ? (f.threeYearReturn * 100 | pct) : '—' }}</dd></div>
+        @if (f.trailingPE) { <div><dt>PER moyen du fonds</dt><dd>{{ f.trailingPE | num: 1 }}</dd></div> }
+      </dl>
+    } @else if (kind() === 'equity') {
+      <p class="label">Société</p>
+      <dl class="kv">
+        @if (f.sector) { <div><dt>Secteur</dt><dd class="txt">{{ f.sector }}</dd></div> }
+        <div><dt>Capitalisation</dt><dd>{{ compact(f.marketCap) }}</dd></div>
+        <div><dt>PER / prévisionnel</dt><dd>{{ f.trailingPE | num: 1 }} / {{ f.forwardPE | num: 1 }}</dd></div>
+        <div><dt>Rendement dividende</dt><dd>{{ f.dividendYield !== null ? (f.dividendYield * 100 | pct: false) : '—' }}</dd></div>
+        @if (f.payoutRatio !== null) { <div><dt>Taux de distribution</dt><dd>{{ f.payoutRatio * 100 | pct: false : 0 }}</dd></div> }
+      </dl>
+      <p class="notice small">Seuils fondamentaux absolus : un PER élevé peut être normal dans un secteur en croissance.</p>
+    }
+  </section>
+}
+
+<button type="button" class="btn btn-primary order-btn" (click)="order.emit()">Préparer un ordre →</button>
+<p class="notice small">Aide à la décision à partir d'indicateurs publics, pas un conseil en investissement.</p>

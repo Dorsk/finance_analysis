@@ -1,0 +1,14 @@
+.small { font-size: 12.5px; }
+small { font-size: 11.5px; }
+.setup { max-width: 1100px; }
+.lines input { max-width: 150px; text-align: right; }
+.lines input[type="date"] { text-align: left; }
+.kv { margin: 0; display: grid; gap: 2px; }
+.kv div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 4px 0; border-bottom: 1px solid var(--rule); }
+.kv dt { color: var(--ink-dim); }
+.kv dd { margin: 0; font-family: var(--f-mono); text-align: right; }
+.kv .total { font-weight: 600; border-bottom-color: var(--rule-strong); }
+.note { max-width: 300px; overflow: hidden; text-overflow: ellipsis; color: var(--ink-faint); }
+.file { display: none; }
+.msg { display: flex; align-items: center; justify-content: space-between; }
+.import { border-color: var(--volt); display: grid; gap: 8px; }

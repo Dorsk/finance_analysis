@@ -1,0 +1,187 @@
+<div class="wrap page">
+  <header class="page-head">
+    <div class="stack" style="gap:4px">
+      <p class="eyebrow">S&amp;P 500 · Nasdaq 100 · Dow Jones · STOXX 600</p>
+      <h1 class="page-title">Hall of Targets</h1>
+      <p class="lede">Les meilleures cibles d'achat parmi {{ scored().length || '…' }} actions américaines et européennes,
+        classées par zone géographique. Note de −1 (vente forte) à +1 (achat fort) : tendance, analystes, valorisation, croissance.</p>
+    </div>
+    <div class="row">
+      @if (data(); as d) { <span class="faint small">Cours de {{ d.at | when }} · composition du {{ d.builtAt | when: false }}</span> }
+      <button type="button" class="btn btn-sm" (click)="load(true)" [disabled]="loading()">{{ loading() ? 'Chargement…' : 'Actualiser' }}</button>
+    </div>
+  </header>
+
+  @if (error(); as e) { <p class="banner bad">Données indisponibles : {{ e }}</p> }
+  @if (data()?.errors?.length) { <p class="notice">{{ data()!.errors.join(' · ') }}</p> }
+
+  <section class="card filters">
+    <div class="frow">
+      <div class="seg" role="group" aria-label="Zone">
+        <button type="button" [class.on]="zone() === 'all'" (click)="setZone('all')">Toutes zones</button>
+        <button type="button" [class.on]="zone() === 'Amérique du Nord'" (click)="setZone('Amérique du Nord')">Amérique du Nord</button>
+        <button type="button" [class.on]="zone() === 'Europe'" (click)="setZone('Europe')">Europe</button>
+      </div>
+      <div class="chips" role="group" aria-label="Région">
+        @for (r of regions; track r.id) {
+          @if (zone() === 'all' || r.zone === zone()) {
+            <button type="button" class="tag" [class.on]="region() === r.id" (click)="setRegion(r.id)">{{ r.label }} <small>{{ countryCounts().get(r.id) ?? 0 }}</small></button>
+          }
+        }
+      </div>
+    </div>
+    <div class="frow">
+      <div class="chips" role="group" aria-label="Indices">
+        <span class="label">Indices</span>
+        @for (i of indexIds; track i) {
+          <button type="button" class="tag" [class.on]="indices().includes(i)" (click)="toggleIndex(i)" [attr.aria-pressed]="indices().includes(i)">
+            {{ indexLabels[i] }} <small>{{ data()?.counts?.[i] ?? '' }}</small></button>
+        }
+      </div>
+      <label class="field inline"><span>Secteur</span>
+        <select [ngModel]="sector()" (ngModelChange)="sector.set($event)"><option value="">Tous</option>
+          @for (s of sectors(); track s) { <option [value]="s">{{ s }}</option> }</select></label>
+      <label class="field inline"><span>Capitalisation</span>
+        <select [ngModel]="minCap()" (ngModelChange)="minCap.set(+$event)">
+          <option [value]="0">Toutes</option><option [value]="2">&gt; 2 Md€</option><option [value]="10">&gt; 10 Md€</option>
+          <option [value]="50">&gt; 50 Md€</option><option [value]="200">&gt; 200 Md€</option></select></label>
+      <label class="field inline"><span>Signal</span>
+        <select [ngModel]="onlyBuys()" (ngModelChange)="onlyBuys.set($event)">
+          <option value="all">Tous</option><option value="buy">Achat et achat fort</option><option value="strong">Achat fort</option></select></label>
+      <label class="field inline grow"><span>Recherche</span>
+        <input type="search" [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Nom ou symbole" /></label>
+    </div>
+    <div class="frow">
+      <div class="seg" role="group" aria-label="Profil de notation">
+        @for (p of profiles; track p) {
+          <button type="button" [class.on]="profile() === p" (click)="profile.set(p)">{{ profileLabels[p] }}</button>
+        }
+      </div>
+      <span class="faint small">Poids :
+        @for (f of factorIds; track f; let last = $last) { {{ factorLabels[f] }} {{ weights()[f] * 100 | num: 0 }} %@if (!last) { · } }</span>
+      <span class="grow"></span>
+      <b class="mono">{{ filtered().length }}</b> <span class="faint small">valeur(s)</span>
+    </div>
+  </section>
+
+  @if (loading() && !data()) {
+    <p class="card empty">Première construction de l'univers (composition des indices, ~1 100 cotations) : quelques secondes…</p>
+  }
+
+  @if (podiums().length) {
+    <section class="podiums" aria-label="Meilleures cibles par zone géographique">
+      @for (p of podiums(); track p.region.id) {
+        <article class="card podium">
+          <header>
+            <div>
+              <p class="label">{{ p.region.zone }}</p>
+              <h2>{{ p.region.label }}</h2>
+            </div>
+            <span class="faint small">{{ p.total }} valeurs · moyenne <b [class]="zoneClass(p.avg)">{{ p.avg | num: 2 : true }}</b></span>
+          </header>
+          <div class="dist" role="img" [attr.aria-label]="'Répartition des signaux : ' + p.region.label">
+            @for (d of p.dist; track d.v) { @if (d.n) { <span [class]="verdictClass(d.v)" [style.width.%]="d.pct" [title]="verdictLabels[d.v] + ' : ' + d.n"></span> } }
+          </div>
+          <ol class="top">
+            @for (s of p.top; track s.symbol; let i = $index) {
+              <li (click)="open(s.symbol)" tabindex="0" (keydown.enter)="open(s.symbol)">
+                <span class="rank">{{ i + 1 }}</span>
+                <div class="who">
+                  <span class="sym">{{ s.symbol }}</span>
+                  <span class="nm">{{ s.name }}</span>
+                  <span class="pros">@for (x of s.pros; track x) { <span>{{ x }}</span> }</span>
+                </div>
+                <div class="score">
+                  <span class="note mono" [class]="zoneClass(s.score)">{{ note(s.score) }}</span>
+                  <span class="chip" [class]="verdictClass(s.verdict)">{{ verdictLabels[s.verdict] }}</span>
+                </div>
+              </li>
+            }
+          </ol>
+        </article>
+      }
+    </section>
+  }
+
+  @if (rows().length) {
+    <section class="card">
+      <div class="card-head"><h2 class="card-title">Classement complet</h2>
+        <span class="faint small">Clic sur une ligne : analyse détaillée dans le poste de trading · ☆ ajoute aux favoris</span></div>
+      <div class="table-wrap">
+        <table class="data rank-table">
+          <thead><tr>
+            <th>#</th><th></th>
+            <th><button type="button" class="th" (click)="sortBy('symbol')">Valeur{{ mark('symbol') }}</button></th>
+            <th>Pays · indices</th>
+            <th class="num"><button type="button" class="th" (click)="sortBy('changePct')">Jour{{ mark('changePct') }}</button></th>
+            <th><button type="button" class="th" (click)="sortBy('score')">Note{{ mark('score') }}</button></th>
+            <th><button type="button" class="th" (click)="sortBy('range52w')" title="Position du cours entre le plus bas et le plus haut des 52 dernières semaines">52 sem.{{ mark('range52w') }}</button></th>
+            @for (f of factorIds; track f) {
+              <th class="num"><button type="button" class="th" (click)="sortBy(f)">{{ factorLabels[f] }}{{ mark(f) }}</button></th>
+            }
+            <th class="num"><button type="button" class="th" (click)="sortBy('rating')">Reco.{{ mark('rating') }}</button></th>
+            <th class="num"><button type="button" class="th" (click)="sortBy('forwardPE')">PER prév.{{ mark('forwardPE') }}</button></th>
+            <th class="num"><button type="button" class="th" (click)="sortBy('epsGrowth')">BPA att.{{ mark('epsGrowth') }}</button></th>
+            <th class="num"><button type="button" class="th" (click)="sortBy('perf52w')">1 an{{ mark('perf52w') }}</button></th>
+            <th class="num"><button type="button" class="th" (click)="sortBy('marketCapEur')">Capi.{{ mark('marketCapEur') }}</button></th>
+            <th class="num"><button type="button" class="th" (click)="sortBy('price')">Cours{{ mark('price') }}</button></th>
+          </tr></thead>
+          <tbody>
+            @for (s of rows().slice(0, shown()); track s.symbol; let i = $index) {
+              <tr class="clickable" (click)="open(s.symbol)">
+                <td class="num faint">{{ i + 1 }}</td>
+                <td><button type="button" class="star" [class.on]="favorites().has(s.symbol)" (click)="toggleFavorite(s, $event)"
+                            [attr.aria-label]="(favorites().has(s.symbol) ? 'Retirer des favoris ' : 'Ajouter aux favoris ') + s.symbol">{{ favorites().has(s.symbol) ? '★' : '☆' }}</button></td>
+                <td><span class="sym">{{ s.symbol }}</span><span class="sym-name">{{ s.name }} · {{ s.sector }}</span></td>
+                <td class="small">{{ s.country }}<br />@for (i of s.indices; track i) { <span class="idx">{{ indexLabels[i] }}</span> }</td>
+                <td class="num" [class]="s.changePct | sign">{{ s.changePct | pct }}</td>
+                <td [title]="verdictLabels[s.verdict] + ' · note ' + note(s.score) + ' / 100'">
+                  <span class="bar score-bar" role="img" [attr.aria-label]="verdictLabels[s.verdict]">
+                    <span class="fill" [class]="zoneClass(s.score)" [style.left.%]="s.score < 0 ? 50 + s.score * 50 : 50" [style.width.%]="Math.abs(s.score) * 50"></span>
+                  </span>
+                </td>
+                <td>
+                  @if (s.range52w !== null) {
+                    <span class="range" [title]="'Plus bas ' + (s.low52w | price) + ' · plus haut ' + (s.high52w | price) + ' · ' + (s.range52w * 100 | num: 0) + ' % de la fourchette'">
+                      <span class="mark" [style.left.%]="s.range52w * 100"></span>
+                    </span>
+                  }
+                </td>
+                @for (f of factorIds; track f) {
+                  <td class="num" [class]="zoneClass(s.factors[f])">{{ s.factors[f] === null ? '—' : (s.factors[f] | num: 2 : true) }}</td>
+                }
+                <td class="num">{{ s.rating | num: 1 }}</td>
+                <td class="num">{{ s.forwardPE | num: 1 }}</td>
+                <td class="num" [class]="s.epsGrowth | sign">{{ s.epsGrowth !== null ? (s.epsGrowth * 100 | pct: true : 0) : '—' }}</td>
+                <td class="num" [class]="s.perf52w | sign">{{ s.perf52w !== null ? (s.perf52w * 100 | pct: true : 0) : '—' }}</td>
+                <td class="num">{{ compact(s.marketCapEur) }}</td>
+                <td class="num">{{ s.price | price: s.currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (rows().length > shown()) {
+        <button type="button" class="btn more" (click)="shown.set(shown() + 100)">Afficher 100 de plus ({{ rows().length - shown() }} restantes)</button>
+      }
+    </section>
+  } @else if (data() && !loading()) {
+    <p class="card empty">Aucune valeur ne correspond aux filtres.</p>
+  }
+
+  <details class="card method">
+    <summary class="card-title">Méthode et limites</summary>
+    <ul class="muted">
+      <li><b>Univers</b> : S&amp;P 500 (Wikipédia), Nasdaq 100 (Nasdaq), Dow Jones (Wikipédia, composition la plus récente),
+        STOXX Europe 600 (positions de l'ETF iShares STOXX Europe 600). Composition rafraîchie chaque semaine.</li>
+      <li><b>Tendance</b> : cours / moyennes mobiles 50 et 200 jours, croisement des moyennes, performance sur 1 an, position dans la fourchette 52 semaines.</li>
+      <li><b>Analystes</b> : recommandation moyenne Yahoo (1 = achat fort … 5 = vente forte).</li>
+      <li><b>Valorisation</b> : PER prévisionnel (à défaut, PER) et cours / actif net. Seuils absolus, sans comparaison sectorielle :
+        filtrez par secteur pour comparer des valeurs comparables.</li>
+      <li><b>Croissance</b> : bénéfice par action attendu comparé aux 12 derniers mois.</li>
+      <li>Les profils changent les poids : <i>Momentum</i> privilégie la tendance, <i>Value</i> la valorisation et la croissance.
+        Un facteur sans données est ignoré et les poids sont recalculés.</li>
+      <li>Classement de présélection, pas un conseil d'investissement : ouvrez l'analyse détaillée (technique, fondamentaux, consensus) avant toute décision.</li>
+    </ul>
+  </details>
+</div>

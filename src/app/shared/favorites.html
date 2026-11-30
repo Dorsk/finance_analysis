@@ -1,0 +1,116 @@
+<div class="card-head">
+  <h2 class="card-title">Favoris <span class="faint count">{{ count() }}</span></h2>
+  <div class="seg types" role="group" aria-label="Filtrer par type">
+    @for (t of typeLabels; track t[0]) {
+      <button type="button" [class.on]="filter() === t[0]" (click)="filter.set(t[0])" [disabled]="t[0] !== 'all' && !counts()[t[0]]">
+        {{ t[1] }}@if (t[0] !== 'all' && counts()[t[0]]) { <small>{{ counts()[t[0]] }}</small> }
+      </button>
+    }
+  </div>
+  <div class="tools">
+    <fa-symbol-search placeholder="Ajouter une action, un ETF…" (picked)="add($event.symbol, $event.name, $event.exchange, $event.type)" />
+    <button type="button" class="btn btn-sm" (click)="addSection()" title="Ajouter une section (ex. ETF, Indices)">+ Section</button>
+    <label class="btn btn-sm" [class.busy]="importing()" title="Fichier .txt exporté de TradingView, .csv ou liste simple">
+      {{ importing() ? 'Analyse…' : 'Importer' }}
+      <input class="file" type="file" accept=".txt,.csv,text/plain,text/csv" (change)="importFile($any($event.target))" [disabled]="importing()" />
+    </label>
+    <button type="button" class="btn btn-sm" (click)="importPaste()" [disabled]="importing()" title="Coller une liste (TradingView ou symboles)">Coller</button>
+    <div class="menu-wrap">
+      <button type="button" class="btn btn-sm" (click)="exportOpen.set(!exportOpen())" [attr.aria-expanded]="exportOpen()" [disabled]="!count()">Exporter ▾</button>
+      @if (exportOpen()) {
+        <div class="menu" role="menu" (mouseleave)="exportOpen.set(false)">
+          <button type="button" role="menuitem" (click)="exportTv()">TradingView (.txt)<small>à importer dans une liste TradingView</small></button>
+          <button type="button" role="menuitem" (click)="copyTv()">Copier au format TradingView</button>
+          <button type="button" role="menuitem" (click)="exportCsv()">CSV (Excel)<small>section, symbole, nom, type, place, cours</small></button>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+@if (message(); as m) {
+  <p class="notice msg">{{ m }} <button type="button" class="btn-icon btn btn-sm" (click)="message.set(null)" aria-label="Fermer">✕</button></p>
+}
+
+@if (preview(); as p) {
+  <div class="preview">
+    <p><b>Import de « {{ p.file }} »</b> — {{ previewStats().ok + previewStats().resolved.length }} valeur(s) reconnue(s)
+      @if (previewStats().sections) { , {{ previewStats().sections }} section(s) }</p>
+    @if (previewStats().resolved.length) {
+      <p class="small">Retrouvées par recherche (vérifiez la place) :
+        @for (e of previewStats().resolved; track e.raw) { <span class="tag">{{ e.raw }} → {{ e.symbol }}</span> }</p>
+    }
+    @if (previewStats().unknown.length) {
+      <p class="small warn">Non reconnues, ignorées :
+        @for (e of previewStats().unknown; track e.raw) { <span class="tag hot">{{ e.raw }}</span> }</p>
+    }
+    <div class="row">
+      <button type="button" class="btn btn-sm btn-primary" (click)="applyImport('merge')">Ajouter aux favoris</button>
+      <button type="button" class="btn btn-sm" (click)="applyImport('replace')">Remplacer la liste</button>
+      <button type="button" class="btn btn-sm btn-ghost" (click)="preview.set(null)">Annuler</button>
+    </div>
+  </div>
+}
+
+<div class="table-wrap">
+  <table class="data fav">
+    <thead>
+      <tr>
+        <th class="grip-col"></th>
+        <th><button type="button" class="th" (click)="sortBy('symbol')">Symbole{{ sortMark('symbol') }}</button></th>
+        <th class="num"><button type="button" class="th" (click)="sortBy('price')">Dernier{{ sortMark('price') }}</button></th>
+        <th class="num"><button type="button" class="th" (click)="sortBy('change')">Var.{{ sortMark('change') }}</button></th>
+        <th class="num"><button type="button" class="th" (click)="sortBy('changePct')">Var. %{{ sortMark('changePct') }}</button></th>
+        <th class="num hide-sm"><button type="button" class="th" (click)="sortBy('volume')">Volume{{ sortMark('volume') }}</button></th>
+        <th class="hide-sm">52 semaines</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody (dragleave)="dropAt.set(null)">
+      @for (r of rows(); track r.kind + r.index) {
+        @if (r.kind === 'section') {
+          <tr class="section" [class.drop]="dropAt() === r.index" [attr.draggable]="!sort()"
+              (dragstart)="dragStart(r.index, $event)" (dragover)="dragOver(r.index, $event)" (drop)="drop(r.index, $event)" (dragend)="dragEnd()"
+              (click)="toggleSection(r.name)">
+            <td class="grip-col"><span class="grip" aria-hidden="true">⋮⋮</span></td>
+            <td colspan="6"><span class="caret">{{ r.collapsed ? '▸' : '▾' }}</span> {{ r.name }} <span class="faint">{{ r.count }}</span></td>
+            <td class="actions">
+              <button type="button" class="btn btn-icon btn-sm" (click)="renameSection(r, $event)" aria-label="Renommer la section">✎</button>
+              <button type="button" class="btn btn-icon btn-sm" (click)="deleteSection(r, $event)" title="Supprimer la section (les valeurs sont conservées)" aria-label="Supprimer la section">✕</button>
+            </td>
+          </tr>
+        } @else {
+          <tr class="clickable" [class.active]="r.symbol === active()" [class.drop]="dropAt() === r.index" [attr.draggable]="!sort()"
+              (dragstart)="dragStart(r.index, $event)" (dragover)="dragOver(r.index, $event)" (drop)="drop(r.index, $event)" (dragend)="dragEnd()"
+              (click)="selected.emit(r.symbol)">
+            <td class="grip-col"><span class="grip" aria-hidden="true">⋮⋮</span></td>
+            <td>
+              <span class="sym">{{ r.symbol }}</span>@if (r.held) { <span class="held" title="Position détenue">●</span> }
+              <span class="sym-name">{{ r.name }}</span>
+            </td>
+            <td class="num">{{ r.price | price }} <small class="faint">{{ r.currency }}</small></td>
+            <td class="num" [class]="r.change | sign">{{ r.change | num: 2 : true }}</td>
+            <td class="num" [class]="r.changePct | sign">{{ r.changePct | pct }}</td>
+            <td class="num hide-sm faint">{{ compact(r.volume) }}</td>
+            <td class="hide-sm">
+              @if (r.yearPos !== null) {
+                <span class="range" [title]="'Plus bas ' + (r.yearLow | price) + ' · plus haut ' + (r.yearHigh | price)">
+                  <span class="mark" [style.left.%]="r.yearPos"></span>
+                </span>
+              }
+            </td>
+            <td class="actions"><button type="button" class="btn btn-icon btn-sm" (click)="remove(r.symbol, $event)" [attr.aria-label]="'Retirer ' + r.symbol">✕</button></td>
+          </tr>
+        }
+      } @empty {
+        <tr><td colspan="8" class="empty">
+          @if (count()) { Aucune valeur de ce type. } @else { Ajoutez des valeurs, ou importez une liste exportée de TradingView. }
+        </td></tr>
+      }
+      @if (dragFrom() !== null) {
+        <tr class="drop-end" [class.drop]="dropAt() === -1" (dragover)="$event.preventDefault(); dropAt.set(-1)" (drop)="dropEnd($event)"><td colspan="8">Déposer en fin de liste</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+@if (sort()) { <p class="notice">Tri actif : le glisser-déposer est désactivé. <button type="button" class="linkish" (click)="sort.set(null)">Revenir à l'ordre manuel</button></p> }

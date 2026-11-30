@@ -1,0 +1,251 @@
+<div class="wrap page">
+  <header class="page-head">
+    <div class="stack" style="gap:4px">
+      <p class="eyebrow">Plan d'épargne en actions</p>
+      <h1 class="page-title">Suivi PEA</h1>
+    </div>
+    <div class="row">
+      <label class="btn btn-ghost" title="Sauvegarde JSON du suivi PEA, sauvegarde complète de l'outil ou journal CSV">
+        Importer<input class="file" type="file" accept=".json,.csv,application/json,text/csv" (change)="importFile($any($event.target))" />
+      </label>
+      @if (txs().length) {
+        <button type="button" class="btn btn-ghost" (click)="exportJson()" title="Sauvegarde complète du suivi PEA, à réimporter telle quelle">Exporter</button>
+        <button type="button" class="btn btn-ghost" (click)="exportCsv()" title="Journal du PEA pour Excel (réimportable)">CSV</button>
+        <button type="button" class="btn" (click)="add('DEPOSIT')">Versement</button>
+        <button type="button" class="btn btn-sell" (click)="add('SELL')">Vente</button>
+        <button type="button" class="btn btn-buy" (click)="add('BUY')">Achat</button>
+      }
+    </div>
+  </header>
+
+  @if (importMsg(); as m) {
+    <p class="notice msg">{{ m }} <button type="button" class="btn btn-icon btn-sm" (click)="importMsg.set(null)" aria-label="Fermer">✕</button></p>
+  }
+  @if (pending(); as p) {
+    <section class="card import" aria-live="polite">
+      <p><b>Import de « {{ p.file }} »</b> : {{ p.data.transactions.length }} transaction(s)
+        @if (p.data.pea?.openedAt) { · PEA ouvert le {{ p.data.pea!.openedAt | when: false }} }
+        @if (txs().length) { · {{ p.fresh }} nouvelle(s), {{ p.data.transactions.length - p.fresh }} déjà présente(s) }</p>
+      @if (p.data.errors.length) { <p class="warn small">{{ p.data.errors.slice(0, 5).join(' · ') }}</p> }
+      <div class="row">
+        @if (txs().length) {
+          <button type="button" class="btn btn-primary btn-sm" (click)="applyImport('replace')">Remplacer le suivi actuel</button>
+          <button type="button" class="btn btn-sm" (click)="applyImport('merge')" [disabled]="!p.fresh">Ajouter les {{ p.fresh }} nouvelle(s)</button>
+        } @else {
+          <button type="button" class="btn btn-primary btn-sm" (click)="applyImport('replace')" [disabled]="!p.data.transactions.length">Importer</button>
+        }
+        <button type="button" class="btn btn-ghost btn-sm" (click)="pending.set(null)">Annuler</button>
+      </div>
+      @if (txs().length) { <p class="notice">« Remplacer » supprime les {{ txs().length }} transaction(s) PEA actuelles. Le compte-titres n'est jamais modifié.</p> }
+    </section>
+  }
+
+  @if (!txs().length) {
+    <!-- Reprise d'un PEA existant -->
+    <section class="card stack setup">
+      <h2 class="card-title">Démarrer le suivi de votre PEA</h2>
+      <p class="muted">Renseignez la situation actuelle de votre PEA (relevé du courtier) : l'historique et les statistiques partiront de là.
+        Les lignes sont reprises à leur prix de revient ; une régularisation aligne les espèces sur votre solde réel
+        (gains déjà réalisés, dividendes et frais passés).</p>
+      <div class="form-grid">
+        <label class="field"><span>Date d'ouverture du PEA</span>
+          <input type="date" [ngModel]="draftOpened()" (ngModelChange)="draftOpened.set($event)" />
+          <small>Point de départ des 5 ans (fiscalité).</small></label>
+        <label class="field"><span>Total des versements (€)</span>
+          <input type="number" min="0" step="any" [ngModel]="draftDeposits()" (ngModelChange)="draftDeposits.set($event === null || $event === '' ? null : +$event)" />
+          <small>Somme versée depuis l'ouverture, retraits déduits.</small></label>
+        <label class="field"><span>Espèces disponibles (€)</span>
+          <input type="number" min="0" step="any" [ngModel]="draftCash()" (ngModelChange)="draftCash.set($event === null || $event === '' ? null : +$event)" />
+          <small>Solde espèces du PEA aujourd'hui.</small></label>
+      </div>
+
+      <div class="field"><span>Lignes détenues</span>
+        <fa-symbol-search placeholder="Ajouter une ligne : nom, ticker ou ISIN…" (picked)="addDraftLine($event.symbol, $event.name)" />
+      </div>
+      @if (draftLines().length) {
+        <table class="data lines">
+          <thead><tr><th>Valeur</th><th class="num">Quantité</th><th class="num">PRU (€, frais inclus)</th><th>Date d'achat <small>(facultatif)</small></th><th class="num">Montant</th><th></th></tr></thead>
+          <tbody>
+            @for (l of draftLines(); track l.symbol; let i = $index) {
+              <tr>
+                <td><span class="sym">{{ l.symbol }}</span><span class="sym-name">{{ l.name }}</span></td>
+                <td class="num"><input type="number" min="0" step="any" [ngModel]="l.qty" (ngModelChange)="patchDraft(i, { qty: +$event })" /></td>
+                <td class="num"><input type="number" min="0" step="any" [ngModel]="l.pru" (ngModelChange)="patchDraft(i, { pru: +$event })" /></td>
+                <td><input type="date" [ngModel]="l.date ?? ''" (ngModelChange)="patchDraft(i, { date: $event || undefined })" /></td>
+                <td class="num">{{ l.qty * l.pru | money }}</td>
+                <td><button type="button" class="btn btn-icon btn-sm" (click)="removeDraft(i)" aria-label="Retirer la ligne">✕</button></td>
+              </tr>
+            }
+          </tbody>
+          <tfoot><tr><td colspan="4">Coût total des lignes</td><td class="num">{{ draftCost() | money }}</td><td></td></tr></tfoot>
+        </table>
+      }
+      <div class="row">
+        @if (draftProblem(); as p) { <span class="warn small">{{ p }}</span> }
+        <span class="grow"></span>
+        <button type="button" class="btn btn-primary" [disabled]="!!draftProblem()" (click)="createTracking()">Créer le suivi du PEA</button>
+      </div>
+      <p class="notice">Vous pourrez ensuite enregistrer chaque achat, vente, versement ou dividende ; ils resteront séparés du compte-titres.</p>
+    </section>
+  } @else {
+    <section class="kpis">
+      <div class="kpi"><span class="label">Valeur du PEA</span><span class="value">{{ total() | money }}</span>
+        <span class="sub">Titres {{ marketValue() | money }} · espèces {{ cash() | money }}</span></div>
+      <div class="kpi"><span class="label">Gain total</span>
+        <span class="value" [class]="gain() | sign">{{ gain() | money: 'EUR' : true }}</span>
+        <span class="sub">{{ gainPct() | pct }} des versements</span></div>
+      <div class="kpi"><span class="label">Rendement annualisé</span>
+        <span class="value" [class]="annualized() | sign">{{ annualized() !== null ? (annualized()! * 100 | pct) : '—' }}</span>
+        <span class="sub">{{ annualized() !== null ? 'pondéré par les dates des versements' : 'disponible après 3 mois' }}</span></div>
+      <div class="kpi"><span class="label">Aujourd'hui</span>
+        <span class="value" [class]="dayGain() | sign">{{ dayGain() | money: 'EUR' : true }}</span>
+        <span class="sub">Depuis janvier {{ ytd() | money: 'EUR' : true }}</span></div>
+      <div class="kpi"><span class="label">Versements</span><span class="value">{{ netDeposits() | money }}</span>
+        <div class="meter" [class.warn]="ceilingPct() > 80" [title]="ceilingPct() + ' % du plafond'"><span [style.width.%]="ceilingPct()"></span></div>
+        <span class="sub">Plafond {{ settings().ceiling | money: 'EUR' : false : 0 }} · reste {{ settings().ceiling - ledger().depositsEur | money: 'EUR' : false : 0 }}</span></div>
+      <div class="kpi"><span class="label">Ancienneté</span><span class="value">{{ years(tax().ageYears) }}</span>
+        <span class="sub">
+          @if (tax().mature) { <b class="pos">Plus de 5 ans</b> : fiscalité allégée }
+          @else if (tax().fiveYearsAt) { 5 ans le {{ tax().fiveYearsAt | when: false }} }
+          @else { date d'ouverture à renseigner }
+        </span></div>
+    </section>
+
+    @if (notEligible().length) {
+      <p class="banner">Ligne(s) a priori non éligible(s) au PEA : {{ notEligibleList() }}. Vérifiez auprès de votre courtier.</p>
+    }
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head"><h2 class="card-title">Valeur et versements</h2>
+          @if (loadingCurves()) { <span class="faint small">chargement des cours…</span> }</div>
+        <fa-time-chart [series]="valueSeries()" [height]="260" />
+      </section>
+      <section class="card">
+        <div class="card-head"><h2 class="card-title">Gain cumulé</h2><span class="faint small">valeur − versements</span></div>
+        <fa-time-chart [series]="gainSeries()" [height]="260" />
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head"><h2 class="card-title">Lignes</h2><span class="faint">{{ positions().length }} ligne(s)</span></div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Valeur</th><th class="num">Qté</th><th class="num">PRU</th><th class="num">Cours</th><th class="num">Jour</th>
+            <th class="num">Valeur</th><th class="num">+/− latente</th><th class="num">Poids</th><th>PEA</th><th></th></tr></thead>
+          <tbody>
+            @for (p of positions(); track p.symbol) {
+              <tr class="clickable" (click)="open(p.symbol)">
+                <td><span class="sym">{{ p.symbol }}</span><span class="sym-name">{{ p.name }}</span></td>
+                <td class="num">{{ p.qty | num: 0 }}</td>
+                <td class="num">{{ p.pru | price }}</td>
+                <td class="num">{{ p.price | price: p.currency }}</td>
+                <td class="num" [class]="p.dayPct | sign">{{ p.dayPct | pct }}</td>
+                <td class="num">{{ p.valueEur | money }}</td>
+                <td class="num" [class]="p.pnlEur | sign">{{ p.pnlEur | money: 'EUR' : true }}<br /><small>{{ p.pnlPct | pct }}</small></td>
+                <td class="num">{{ p.weightPct | pct: false : 1 }}</td>
+                <td>
+                  @switch (p.eligible) {
+                    @case ('yes') { <span class="tag buy">éligible</span> }
+                    @case ('no') { <span class="tag sell">non éligible</span> }
+                    @default { <span class="tag" title="ETF ou titre à vérifier">à vérifier</span> }
+                  }
+                </td>
+                <td class="nowrap">
+                  <button type="button" class="btn btn-sm btn-buy" (click)="$event.stopPropagation(); buyMore(p.symbol, p.price)">Renforcer</button>
+                  <button type="button" class="btn btn-sm btn-sell" (click)="$event.stopPropagation(); sell(p.symbol, p.qty, p.price)">Vendre</button>
+                </td>
+              </tr>
+            } @empty { <tr><td colspan="10" class="empty">Aucune ligne.</td></tr> }
+          </tbody>
+          @if (positions().length) {
+            <tfoot><tr><td colspan="5">Total titres</td><td class="num">{{ marketValue() | money }}</td>
+              <td class="num" [class]="latent() | sign">{{ latent() | money: 'EUR' : true }}</td><td colspan="3"></td></tr></tfoot>
+          }
+        </table>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head"><h2 class="card-title">Répartition dans le temps</h2></div>
+        <fa-time-chart [series]="allocationSeries()" [stacked]="true" [height]="260" />
+      </section>
+      <section class="card">
+        <div class="card-head"><h2 class="card-title">Gain par mois</h2></div>
+        @if (monthlySeries()[0].points.length) { <fa-time-chart [series]="monthlySeries()" [height]="260" /> }
+        @else { <p class="empty">Disponible après un mois de suivi.</p> }
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="card stack">
+        <h2 class="card-title">Statistiques</h2>
+        <dl class="kv">
+          <div><dt>Gain total</dt><dd [class]="gain() | sign">{{ gain() | money: 'EUR' : true }}</dd></div>
+          <div><dt>dont plus-values latentes</dt><dd [class]="latent() | sign">{{ latent() | money: 'EUR' : true }}</dd></div>
+          <div><dt>dont ventes réalisées</dt><dd [class]="realized() | sign">{{ realized() | money: 'EUR' : true }}</dd></div>
+          <div><dt>dont dividendes nets</dt><dd>{{ dividends() | money }}</dd></div>
+          @if (ledger().adjustmentsEur) { <div><dt>dont gains antérieurs au suivi</dt><dd [class]="ledger().adjustmentsEur | sign">{{ ledger().adjustmentsEur | money: 'EUR' : true }}</dd></div> }
+          <div><dt>Frais payés</dt><dd>{{ ledger().feesEur | money }}</dd></div>
+          <div><dt>Plus forte baisse</dt><dd class="neg">{{ drawdown() | pct }}</dd></div>
+          @if (best(); as b) { <div><dt>Meilleure ligne</dt><dd><span class="sym">{{ b.symbol }}</span> <span [class]="b.pnlPct | sign">{{ b.pnlPct | pct }}</span></dd></div> }
+          @if (worst(); as w) { <div><dt>Moins bonne ligne</dt><dd><span class="sym">{{ w.symbol }}</span> <span [class]="w.pnlPct | sign">{{ w.pnlPct | pct }}</span></dd></div> }
+        </dl>
+      </section>
+      <section class="card stack">
+        <h2 class="card-title">Fiscalité au retrait</h2>
+        <dl class="kv">
+          <div><dt>Gain imposable si clôture aujourd'hui</dt><dd>{{ tax().gainEur | money: 'EUR' : true }}</dd></div>
+          <div><dt>Taux applicable</dt><dd>{{ tax().ratePct | num: 1 }} % {{ tax().mature ? '(prélèvements sociaux)' : '(PFU, avant 5 ans)' }}</dd></div>
+          <div class="total"><dt>Impôt estimé</dt><dd>{{ tax().taxEur | money }}</dd></div>
+          <div><dt>Même gain sur un compte-titres</dt><dd>{{ tax().ctoTaxEur | money }}</dd></div>
+          <div><dt>Économie liée au PEA</dt><dd class="pos">{{ tax().ctoTaxEur - tax().taxEur | money }}</dd></div>
+        </dl>
+        <p class="notice">
+          @if (tax().mature) { Après 5 ans, les retraits partiels sont possibles sans clôturer le plan ; seule la part de gain retirée est soumise aux prélèvements sociaux. }
+          @else { Un retrait avant 5 ans entraîne en principe la clôture du plan. À partir du {{ tax().fiveYearsAt | when: false }}, seuls les prélèvements sociaux s'appliqueront. }
+          Estimation indicative.
+        </p>
+        <div class="form-grid">
+          <label class="field"><span>Date d'ouverture</span>
+            <input type="date" [ngModel]="settings().openedAt ?? ''" (ngModelChange)="setOpened($event)" /></label>
+          <label class="field"><span>Plafond des versements (€)</span>
+            <input type="number" step="1000" [ngModel]="settings().ceiling" (ngModelChange)="setCeiling(+$event)" /></label>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head"><h2 class="card-title">Journal du PEA</h2>
+        <div class="row">
+          <button type="button" class="btn btn-sm" (click)="add('DIVIDEND')">Dividende</button>
+          <button type="button" class="btn btn-sm" (click)="add('FEE')">Frais</button>
+          <button type="button" class="btn btn-sm" (click)="add('WITHDRAWAL')">Retrait</button>
+        </div></div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Date</th><th>Type</th><th>Valeur</th><th class="num">Qté</th><th class="num">Prix</th><th class="num">Montant</th><th class="num">Frais</th><th>Note</th><th></th></tr></thead>
+          <tbody>
+            @for (t of journal(); track t.id) {
+              <tr>
+                <td class="mono">{{ t.date | when }}</td>
+                <td><span class="tag" [class.buy]="t.type === 'BUY'" [class.sell]="t.type === 'SELL'">{{ labels[t.type] }}</span></td>
+                <td>@if (t.symbol) { <a class="sym" [routerLink]="['/trading', t.symbol]">{{ t.symbol }}</a> }</td>
+                <td class="num">{{ t.qty ? (t.qty | num: 0) : '' }}</td>
+                <td class="num">{{ t.price ? (t.price | price) : '' }}</td>
+                <td class="num" [class]="t.type === 'ADJUSTMENT' ? (t.amount | sign) : ''">{{ (t.qty ? t.qty * t.price / t.fx : t.amount / (t.type === 'DIVIDEND' ? t.fx : 1)) | money: 'EUR' : t.type === 'ADJUSTMENT' }}</td>
+                <td class="num">{{ totalFees(t.fees) | money }}</td>
+                <td class="note" [title]="t.note ?? ''">{{ t.note }}</td>
+                <td class="nowrap">
+                  <button type="button" class="btn btn-icon btn-sm" (click)="edit(t)" aria-label="Modifier">✎</button>
+                  <button type="button" class="btn btn-icon btn-sm" (click)="remove(t)" aria-label="Supprimer">🗑</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>

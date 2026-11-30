@@ -1,0 +1,54 @@
+/* Échelle divergente vente ↔ achat (identique au panneau d'analyse) ; le libellé accompagne toujours la couleur. */
+:host { --ss: #e5484d; --s: #f08a8f; --n: #8a94b3; --b: #6fd6a4; --sb: #22c07a; }
+.z-ss { color: var(--ss); } .z-s { color: var(--s); } .z-n { color: var(--n); } .z-b { color: var(--b); } .z-sb { color: var(--sb); }
+.small { font-size: 12.5px; }
+
+.filters { display: grid; gap: 12px; }
+.frow { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.chips .tag { cursor: pointer; background: none; text-transform: none; letter-spacing: 0; font-size: 12px; padding: 4px 8px; }
+.chips .tag small { opacity: .65; margin-left: 3px; }
+.chips .tag:hover { color: var(--ink); border-color: var(--cyan); }
+.chips .label { margin-right: 4px; }
+.inline { min-width: 150px; }
+
+.podiums { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.podium { display: grid; gap: 10px; align-content: start; }
+.podium header { display: flex; justify-content: space-between; align-items: end; gap: 10px; }
+.podium h2 { font: 600 17px var(--f-display); letter-spacing: .04em; text-transform: uppercase; }
+.dist { display: flex; height: 8px; border-radius: 3px; overflow: hidden; gap: 2px; background: var(--hull-2); }
+.dist span { display: block; background: currentColor; }
+.top { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.top li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 8px 6px; border-radius: 3px; cursor: pointer; border-top: 1px solid var(--rule); }
+.top li:hover, .top li:focus-visible { background: var(--hull-2); }
+.rank { font: 800 18px var(--f-display); color: var(--ink-faint); text-align: center; }
+.top li:first-child .rank { color: var(--warn); }
+.who { display: grid; min-width: 0; }
+.who .sym { font-size: 14px; }
+.nm { font-size: 12.5px; color: var(--ink-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pros { display: flex; flex-wrap: wrap; gap: 3px 8px; font-size: 11.5px; color: var(--ink-faint); margin-top: 2px; }
+.pros span::before { content: "+ "; color: var(--sb); }
+.score { display: grid; justify-items: end; gap: 3px; }
+.note { font-size: 20px; font-weight: 600; line-height: 1; }
+.chip { font: 600 10px var(--f-mono); text-transform: uppercase; letter-spacing: .05em; padding: 1px 5px; border: 1px solid currentColor; border-radius: 2px; white-space: nowrap; }
+
+.rank-table td, .rank-table th { padding: 6px 5px; }
+.rank-table .sym-name { max-width: 165px; }
+.th { background: none; border: 0; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.th:hover { color: var(--ink); }
+.star { background: none; border: 0; cursor: pointer; color: var(--ink-faint); font-size: 16px; padding: 0 2px; }
+.star.on, .star:hover { color: var(--warn); }
+.idx { display: inline-block; font: 600 9.5px var(--f-mono); color: var(--ink-faint); border: 1px solid var(--rule-strong); padding: 0 4px; margin: 2px 3px 0 0; border-radius: 2px; }
+.scorecell { display: flex; align-items: center; gap: 8px; }
+.bar { position: relative; width: 56px; height: 6px; background: var(--hull-2); border-radius: 3px; flex: none; }
+.bar::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--ink-faint); }
+.fill { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: currentColor; }
+.more { margin-top: 12px; }
+
+.method summary { cursor: pointer; }
+.method ul { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+
+/* Note : barre seule (le verdict est dans l'info-bulle) ; 52 semaines : même repère que dans les favoris. */
+.score-bar { display: inline-block; width: 70px; vertical-align: middle; }
+.range { display: inline-block; position: relative; width: 60px; height: 4px; border-radius: 2px; background: var(--rule-strong); vertical-align: middle; }
+.range .mark { position: absolute; top: -3px; width: 3px; height: 10px; margin-left: -1.5px; border-radius: 1px; background: var(--ink); }

@@ -1,0 +1,129 @@
+// Serveur local : persistance du portefeuille (fichier JSON) et relais des données de marché.
+// Aucune dépendance : Node 20+ (fetch natif). Écoute uniquement sur 127.0.0.1.
+import { createServer } from 'node:http';
+import { mkdir, readFile, rename, writeFile, copyFile, readdir, unlink, stat } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { dirname, extname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { getChart, getQuotes, getNews, searchSymbols, getFundamentals } from './market.mjs';
+import { getTargets } from './universe.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const DATA_DIR = process.env.FA_DATA_DIR ? resolve(process.env.FA_DATA_DIR) : join(ROOT, 'data');
+const STORE = join(DATA_DIR, 'store.json');
+const BACKUPS = join(DATA_DIR, 'backups');
+const DIST = join(ROOT, 'dist', 'finance-analysis', 'browser');
+const PORT = Number(process.env.FA_PORT ?? 3210);
+const SERVE_DIST = process.argv.includes('--serve-dist');
+const KEEP_BACKUPS = 30;
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json', '.ico': 'image/x-icon', '.png': 'image/png', '.svg': 'image/svg+xml', '.txt': 'text/plain',
+};
+
+function send(res, status, body, type = 'application/json; charset=utf-8') {
+  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store' });
+  res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
+}
+
+async function readBody(req, limit = 20 * 1024 * 1024) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > limit) throw Object.assign(new Error('Corps de requête trop volumineux'), { status: 413 });
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+// ---- Persistance -------------------------------------------------------------------------------
+
+async function loadStore() {
+  if (!existsSync(STORE)) return null;
+  return JSON.parse(await readFile(STORE, 'utf8'));
+}
+
+/** Une sauvegarde par jour (la première écriture du jour), les plus anciennes sont supprimées. */
+async function dailyBackup() {
+  if (!existsSync(STORE)) return;
+  await mkdir(BACKUPS, { recursive: true });
+  const day = new Date().toISOString().slice(0, 10);
+  const target = join(BACKUPS, `store-${day}.json`);
+  if (existsSync(target)) return;
+  await copyFile(STORE, target);
+  const files = (await readdir(BACKUPS)).filter(f => /^store-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
+  for (const old of files.slice(0, Math.max(0, files.length - KEEP_BACKUPS))) await unlink(join(BACKUPS, old));
+}
+
+/** Écriture atomique avec contrôle de révision : refuse d'écraser une version plus récente (autre onglet). */
+async function saveStore(next) {
+  const current = await loadStore();
+  const currentRev = current?.rev ?? 0;
+  if ((next.rev ?? 0) !== currentRev) {
+    throw Object.assign(new Error('Conflit : les données ont été modifiées ailleurs. Rechargez la page.'), { status: 409 });
+  }
+  await mkdir(DATA_DIR, { recursive: true });
+  await dailyBackup();
+  const saved = { ...next, rev: currentRev + 1, savedAt: new Date().toISOString() };
+  const tmp = STORE + '.tmp';
+  await writeFile(tmp, JSON.stringify(saved, null, 2), 'utf8');
+  await rename(tmp, STORE);
+  return saved;
+}
+
+// ---- Routes ------------------------------------------------------------------------------------
+
+const routes = {
+  'GET /api/health': async () => ({ ok: true, dataDir: DATA_DIR }),
+  'GET /api/store': async () => (await loadStore()) ?? { rev: 0, empty: true },
+  'PUT /api/store': async (_q, req) => saveStore(JSON.parse(await readBody(req))),
+  'GET /api/quotes': async q => getQuotes(splitSymbols(q.get('symbols'))),
+  'GET /api/chart': async q =>
+    getChart(required(q, 'symbol'), q.get('interval') ?? '5m', q.get('range') ?? '1d', q.get('prepost') === '1'),
+  'GET /api/news': async q => getNews(splitSymbols(q.get('symbols')), q.get('names')?.split('|').filter(Boolean) ?? []),
+  'GET /api/search': async q => searchSymbols(required(q, 'q')),
+  'GET /api/fundamentals': async q => getFundamentals(required(q, 'symbol')),
+  'GET /api/targets': async q => getTargets(DATA_DIR, q.get('refresh') === '1'),
+};
+
+function splitSymbols(raw) {
+  return (raw ?? '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 200);
+}
+
+function required(q, name) {
+  const v = q.get(name);
+  if (!v) throw Object.assign(new Error(`Paramètre manquant : ${name}`), { status: 400 });
+  return v;
+}
+
+async function serveStatic(pathname, res) {
+  const safe = resolve(DIST, '.' + decodeURIComponent(pathname));
+  let file = safe.startsWith(DIST) && existsSync(safe) && (await stat(safe)).isFile() ? safe : join(DIST, 'index.html');
+  if (!existsSync(file)) return send(res, 404, 'Build introuvable : lancez « npm run build ».', 'text/plain; charset=utf-8');
+  // index.html jamais mis en cache (il référence les fichiers du dernier build) ; les fichiers hachés, indéfiniment.
+  const cache = file.endsWith('index.html') ? 'no-cache' : 'public, max-age=31536000, immutable';
+  res.writeHead(200, { 'Content-Type': MIME[extname(file)] ?? 'application/octet-stream', 'Cache-Control': cache });
+  res.end(await readFile(file));
+}
+
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url ?? '/', 'http://localhost');
+  const handler = routes[`${req.method} ${url.pathname}`];
+  try {
+    if (handler) return send(res, 200, await handler(url.searchParams, req));
+    if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'Route inconnue' });
+    if (SERVE_DIST && req.method === 'GET') return serveStatic(url.pathname, res);
+    send(res, 404, { error: 'Introuvable' });
+  } catch (err) {
+    const status = err.status ?? 502;
+    if (status >= 500) console.error(`[${req.method} ${url.pathname}]`, err.message);
+    send(res, status, { error: err.message });
+  }
+});
+
+server.listen(PORT, '127.0.0.1', () => {
+  console.log(`API finance_analysis : http://localhost:${PORT}  (données : ${DATA_DIR})`);
+  if (SERVE_DIST) console.log(`Application : http://localhost:${PORT}`);
+});

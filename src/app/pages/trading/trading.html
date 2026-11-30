@@ -1,0 +1,239 @@
+<div class="wrap page">
+  <header class="quote-head">
+    <fa-symbol-search (picked)="go($event.symbol)" />
+    @if (sym()) {
+      <div class="ident">
+        <h1><span class="sym">{{ sym() }}</span> <span class="name">{{ quote()?.name ?? instrument()?.name }}</span></h1>
+        <p class="faint small">{{ quote()?.exchange }} · {{ currency() }}
+          @if (quote()?.time) { · cours de {{ quote()!.time | when }} }
+          @if (currency() !== 'EUR') { · EUR/{{ currency() }} {{ fx() | num: 4 }} }
+        </p>
+      </div>
+      <div class="px">
+        <span class="last mono">{{ price() | price: currency() }}</span>
+        <span class="mono" [class]="change() | sign">{{ change() | pct }}</span>
+      </div>
+      <dl class="facts">
+        <div><dt>Veille</dt><dd>{{ quote()?.previousClose | price }}</dd></div>
+        <div><dt>Plus bas</dt><dd>{{ quote()?.dayLow | price }}</dd></div>
+        <div><dt>Plus haut</dt><dd>{{ quote()?.dayHigh | price }}</dd></div>
+        <div><dt>Volume</dt><dd>{{ quote()?.volume | num: 0 }}</dd></div>
+        <div><dt>ATR 14 ({{ interval().barLabel }})</dt><dd>{{ atrValue() | price }}</dd></div>
+      </dl>
+      <div class="row head-actions">
+        <button type="button" class="btn btn-sm" (click)="toggleWatch()">{{ inWatchlist() ? '★ Suivie' : '☆ Suivre' }}</button>
+        @if (instrument(); as i) {
+          <label class="check small" title="Taxe sur les transactions financières : actions françaises de plus d'1 Md€ de capitalisation">
+            <input type="checkbox" [checked]="i.ttf" (change)="setTtf($any($event.target).checked)" /> TTF</label>
+        }
+      </div>
+    }
+  </header>
+
+  @if (!sym()) {
+    <p class="card empty">Recherchez une valeur pour afficher son graphique.</p>
+  } @else {
+    <div class="layout">
+      <div class="main-col">
+      <section class="card chart-card">
+        <div class="card-head">
+          <div class="views">
+            <div class="seg" role="group" aria-label="Unité de temps">
+              @for (iv of intervals; track iv.id) {
+                <button type="button" [class.on]="iv === interval()" (click)="interval.set(iv)">{{ iv.label }}</button>
+              }
+            </div>
+            <div class="seg" role="group" aria-label="Période">
+              @for (p of periods; track p.id) {
+                <button type="button" [class.on]="p === interval()" (click)="interval.set(p)" [title]="'Bougies de ' + p.barLabel">{{ p.label }}</button>
+              }
+            </div>
+          </div>
+          <div class="seg scales" role="group" aria-label="Échelle de prix">
+            @for (s of scales; track s[0]) {
+              <button type="button" [class.on]="scale() === s[0]" (click)="setScale(s[0])" [title]="s[2]" [attr.aria-pressed]="scale() === s[0]">{{ s[1] }}</button>
+            }
+          </div>
+          <div class="toggles" role="group" aria-label="Indicateurs">
+            @for (o of overlayLabels; track o[0]) {
+              <button type="button" class="tag" [class.on]="overlays()[o[0]]" [attr.aria-pressed]="overlays()[o[0]]" (click)="toggle(o[0])">{{ o[1] }}</button>
+            }
+          </div>
+        </div>
+        @if (chartError()) { <p class="banner bad">{{ chartError() }}</p> }
+        @if (data(); as d) {
+          <fa-candle-chart [candles]="d.candles" [key]="sym() + interval().id" [intraday]="interval().intraday" [fit]="interval().fit" [scale]="scale()"
+                           [overlays]="overlays()" [lines]="lines()" [markers]="markers()" [timeZone]="d.meta.timezone || 'Europe/Paris'" />
+        } @else if (loading()) {
+          <p class="empty chart-placeholder">Chargement du graphique…</p>
+        }
+      </section>
+
+      <section class="card">
+        <fa-favorites [active]="sym()" (selected)="go($event)" />
+      </section>
+      </div>
+
+      <aside class="card side-panel">
+        <div class="seg panel-tabs" role="tablist">
+          <button type="button" role="tab" [class.on]="panel() === 'analysis'" [attr.aria-selected]="panel() === 'analysis'" (click)="panel.set('analysis')">Analyse</button>
+          <button type="button" role="tab" [class.on]="panel() === 'order'" [attr.aria-selected]="panel() === 'order'" (click)="panel.set('order')">Ordre</button>
+        </div>
+        @if (panel() === 'analysis') {
+          <fa-analysis [symbol]="sym()" [candles]="data()?.candles ?? []" [interval]="interval().bar" [intervalLabel]="interval().barLabel"
+                       [price]="price()" [currency]="currency()" (order)="panel.set('order')" />
+        } @else {
+        <div class="ticket">
+        <div class="seg side" role="group" aria-label="Sens">
+          <button type="button" [class.on]="side() === 'BUY'" class="buy" (click)="setSide('BUY')">Acheter</button>
+          <button type="button" [class.on]="side() === 'SELL'" class="sell" (click)="setSide('SELL')" [disabled]="!position()">Vendre</button>
+        </div>
+
+        <label class="field"><span>Prix {{ side() === 'BUY' ? "d'entrée" : 'de vente' }} ({{ currency() }})</span>
+          <input type="number" step="any" min="0" [ngModel]="entry() ?? price()" (ngModelChange)="entry.set(num($event))" />
+          @if (entry() !== null) { <small><button type="button" class="link" (click)="entry.set(null)">suivre le cours</button></small> }
+        </label>
+
+        @if (side() === 'BUY') {
+          <label class="field"><span>Stop loss</span>
+            <input type="number" step="any" min="0" [ngModel]="stop()" (ngModelChange)="stop.set(num($event))" placeholder="obligatoire pour la taille" />
+          </label>
+          <div class="chips">
+            <button type="button" class="tag" (click)="stopAtr(1)" [disabled]="!atrValue()">1 ATR</button>
+            <button type="button" class="tag" (click)="stopAtr(1.5)" [disabled]="!atrValue()">1,5 ATR</button>
+            <button type="button" class="tag" (click)="stopAtr(2)" [disabled]="!atrValue()">2 ATR</button>
+            <button type="button" class="tag" (click)="stopPct(1)">−1 %</button>
+            <button type="button" class="tag" (click)="stopPct(2)">−2 %</button>
+            <button type="button" class="tag" (click)="stopDayLow()">plus bas jour</button>
+          </div>
+          <label class="check small"><input type="checkbox" [ngModel]="trailing()" (ngModelChange)="trailing.set($event)" /> Stop suiveur à
+            <input class="mini" type="number" step="0.1" min="0.1" [ngModel]="trailPct()" (ngModelChange)="trailPct.set(+$event || 1)" [disabled]="!trailing()" /> % sous le plus haut</label>
+
+          <label class="field"><span>Objectif (take profit)</span>
+            <input type="number" step="any" min="0" [ngModel]="target()" (ngModelChange)="target.set(num($event))" placeholder="facultatif" />
+          </label>
+          <div class="chips">
+            <button type="button" class="tag" (click)="targetR(1.5)" [disabled]="!stop()">1,5 R</button>
+            <button type="button" class="tag" (click)="targetR(2)" [disabled]="!stop()">2 R</button>
+            <button type="button" class="tag" (click)="targetR(3)" [disabled]="!stop()">3 R</button>
+          </div>
+
+          <div class="form-grid two">
+            <label class="field"><span>Risque (% capital)</span>
+              <input type="number" step="0.1" min="0.1" [ngModel]="effRiskPct()" (ngModelChange)="riskPct.set(num($event))" />
+            </label>
+            <label class="field"><span>Quantité</span>
+              <input type="number" step="1" min="0" [ngModel]="qty()" (ngModelChange)="qtyManual.set(num($event))" />
+              @if (qtyManual() !== null) { <small><button type="button" class="link" (click)="qtyManual.set(null)">taille auto</button></small> }
+              @else if (sizing(); as s) { <small>auto · limitée par {{ s.limitedBy === 'cash' ? 'les liquidités' : 'le risque' }}</small> }
+            </label>
+          </div>
+          <label class="check small"><input type="checkbox" [ngModel]="intraday()" (ngModelChange)="intraday.set($event)" /> Trade intraday (ordres valables la séance, sans TTF si soldé le jour même)</label>
+        } @else {
+          <label class="field"><span>Quantité (détenu : {{ position()?.qty }})</span>
+            <input type="number" step="1" min="0" [ngModel]="qty()" (ngModelChange)="qtyManual.set(num($event))" />
+          </label>
+        }
+
+        <dl class="recap">
+          <div><dt>Montant</dt><dd>{{ ticket().grossEur | money }}</dd></div>
+          @if (side() === 'BUY') {
+            <div><dt>Frais achat</dt><dd>{{ ticket().buyFees | money }}</dd></div>
+            <div><dt>Frais vente est.</dt><dd>{{ ticket().sellFees | money }}</dd></div>
+            <div><dt>Frais aller-retour</dt><dd>{{ ticket().feePct | pct: false }}</dd></div>
+            <div><dt>Perte au stop</dt><dd class="neg">{{ ticket().riskEur !== null ? '−' + (ticket().riskEur | money) : '—' }}
+              @if (riskOfCapital() !== null) { <small>({{ riskOfCapital() | pct: false }})</small> }</dd></div>
+            <div><dt>Gain à l'objectif</dt><dd class="pos">{{ ticket().rewardEur | money: 'EUR' : true }}</dd></div>
+            <div><dt>Ratio gain/risque</dt><dd [class.warn]="ticket().rr !== null && ticket().rr! < 1.5">{{ ticket().rr !== null ? (ticket().rr | num: 2) + ' R' : '—' }}</dd></div>
+            <div class="total"><dt>Débit total</dt><dd>{{ ticket().totalEur | money }}</dd></div>
+          } @else {
+            <div><dt>Frais</dt><dd>{{ ticket().sellFees | money }}</dd></div>
+            <div><dt>Plus/moins-value</dt><dd [class]="ticket().pnlEur | sign">{{ ticket().pnlEur | money: 'EUR' : true }}</dd></div>
+            <div class="total"><dt>Crédit net</dt><dd>{{ ticket().totalEur | money }}</dd></div>
+          }
+          <div><dt>Liquidités</dt><dd>{{ portfolio.cashEur() | money }}</dd></div>
+        </dl>
+
+        @if (ticketProblem(); as p) { <p class="warn small">{{ p }}</p> }
+        <button type="button" class="btn" [class.btn-buy]="side() === 'BUY'" [class.btn-sell]="side() === 'SELL'" [disabled]="!!ticketProblem()" (click)="execute()">
+          {{ side() === 'BUY' ? "Enregistrer l'achat" + (stop() || target() ? ' + stop/objectif' : '') : 'Enregistrer la vente' }}
+        </button>
+        @if (side() === 'BUY') {
+          <button type="button" class="btn btn-ghost" [disabled]="!!ticketProblem() || !entry()" (click)="placePending()"
+                  title="Saisissez un prix d'entrée différent du cours">Ordre d'achat en attente</button>
+        }
+        <p class="notice">Passez l'ordre chez votre courtier, puis enregistrez-le ici avec le prix et les frais réels.</p>
+        </div>
+        }
+      </aside>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head"><h2 class="card-title">Position et ordres</h2></div>
+        @if (position(); as p) {
+          <dl class="recap pos-recap">
+            <div><dt>Quantité</dt><dd>{{ p.qty | num: 0 }}</dd></div>
+            <div><dt>PRU (frais inclus)</dt><dd>{{ p.pru | price: currency() }}</dd></div>
+            <div><dt>Seuil de rentabilité</dt><dd>{{ p.breakEven | price: currency() }}</dd></div>
+            <div><dt>Valeur</dt><dd>{{ p.valueEur | money }}</dd></div>
+            <div><dt>+/− latente</dt><dd [class]="p.pnlEur | sign">{{ p.pnlEur | money: 'EUR' : true }} ({{ p.pnlPct | pct }})</dd></div>
+            <div><dt>Réalisé (cycle)</dt><dd [class]="p.realizedEur | sign">{{ p.realizedEur | money: 'EUR' : true }}</dd></div>
+          </dl>
+          @if (!p.stop) {
+            <p class="banner">Position sans stop.
+              <button type="button" class="btn btn-sm" (click)="addProtection()">Poser un stop à 1,5 ATR</button></p>
+          }
+        } @else {
+          <p class="faint">Aucune position sur cette valeur.</p>
+        }
+        @if (symOrders().length) {
+          <table class="data">
+            <thead><tr><th>Ordre</th><th class="num">Qté</th><th class="num">Seuil</th><th class="num">Distance</th><th>Validité</th><th></th></tr></thead>
+            <tbody>
+              @for (o of symOrders(); track o.id) {
+                <tr>
+                  <td>{{ labels[o.kind] }} @if (o.kind === 'TRAILING_STOP') { <small class="faint">{{ o.trailPct }} %</small> }
+                    @if (o.status === 'TRIGGERED') { <span class="tag hot">déclenché</span> }</td>
+                  <td class="num">{{ o.qty }}</td>
+                  <td class="num">{{ o.trigger | price }}</td>
+                  <td class="num">{{ dist(o) | pct: false }}</td>
+                  <td>{{ o.validity === 'DAY' ? 'Séance' : 'Révocation' }}</td>
+                  <td class="nowrap">
+                    @if (o.kind === 'STOP_LOSS' && position() && o.trigger < position()!.breakEven && price()! > position()!.breakEven) {
+                      <button type="button" class="btn btn-sm" (click)="stopToBreakEven(o)" title="Remonter le stop au seuil de rentabilité">→ BE</button>
+                    }
+                    <button type="button" class="btn btn-icon btn-sm" (click)="cancelOrder(o)" aria-label="Annuler l'ordre">✕</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+        <a routerLink="/ordres" class="small">Gérer tous les ordres et alertes →</a>
+
+        @if (symTx().length) {
+          <h3 class="label sub-title">Transactions sur {{ sym() }}</h3>
+          <table class="data">
+            <thead><tr><th>Date</th><th>Type</th><th class="num">Qté</th><th class="num">Prix</th><th class="num">Frais</th></tr></thead>
+            <tbody>
+              @for (t of symTx().slice(0, 12); track t.id) {
+                <tr>
+                  <td>{{ t.date | when }}</td>
+                  <td><span class="tag" [class.buy]="t.type === 'BUY'" [class.sell]="t.type === 'SELL'">{{ t.type === 'BUY' ? 'Achat' : t.type === 'SELL' ? 'Vente' : 'Div.' }}</span></td>
+                  <td class="num">{{ t.qty || '' }}</td>
+                  <td class="num">{{ t.price ? (t.price | price) : (t.amount | price) }}</td>
+                  <td class="num">{{ t.fees.commission + t.fees.ttf + t.fees.fx + t.fees.other | money }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+      <section class="card">
+        <div class="card-head"><h2 class="card-title">Actualité {{ sym() }}</h2></div>
+        <fa-news-list [symbols]="newsSymbols()" [names]="newsNames()" [limit]="14" />
+      </section>
+    </div>
+  }
+</div>

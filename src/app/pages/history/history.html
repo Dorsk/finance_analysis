@@ -1,0 +1,202 @@
+<div class="wrap page">
+  <header class="page-head">
+    <div class="stack" style="gap:4px">
+      <p class="eyebrow">Journal du compte</p>
+      <h1 class="page-title">Historique</h1>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" (click)="editor.open({ type: 'BUY' })">Nouvelle transaction</button>
+    </div>
+  </header>
+
+  <div class="seg tabs" role="tablist">
+    <button type="button" role="tab" [class.on]="tab() === 'evolution'" (click)="tab.set('evolution')">Évolution</button>
+    <button type="button" role="tab" [class.on]="tab() === 'transactions'" (click)="tab.set('transactions')">Transactions</button>
+    <button type="button" role="tab" [class.on]="tab() === 'ventes'" (click)="tab.set('ventes')">Plus/moins-values</button>
+    <button type="button" role="tab" [class.on]="tab() === 'trades'" (click)="tab.set('trades')">Trades et statistiques</button>
+  </div>
+
+  @if (tab() !== 'evolution') {
+    <div class="filters">
+      <label class="field"><span>Valeur</span>
+        <select [ngModel]="fSymbol()" (ngModelChange)="fSymbol.set($event)"><option value="">Toutes</option>
+          @for (s of allSymbols(); track s) { <option [value]="s">{{ s }}</option> }</select></label>
+      <label class="field"><span>Année</span>
+        <select [ngModel]="fYear()" (ngModelChange)="fYear.set($event)"><option value="">Toutes</option>
+          @for (y of years(); track y) { <option [value]="y">{{ y }}</option> }</select></label>
+      @if (tab() === 'transactions') {
+        <label class="field"><span>Type</span>
+          <select [ngModel]="fType()" (ngModelChange)="fType.set($event)"><option value="">Tous</option>
+            @for (t of txTypes; track t) { <option [value]="t">{{ labels[t] }}</option> }</select></label>
+      }
+    </div>
+  }
+
+  @switch (tab()) {
+    @case ('evolution') {
+      @if (!store.transactions().length) {
+        <p class="card empty">Aucune transaction : l'évolution du compte apparaîtra ici.</p>
+      } @else {
+        <section class="kpis">
+          <div class="kpi"><span class="label">Performance (hors apports)</span>
+            <span class="value" [class]="perf().gain | sign">{{ perf().gain | money: 'EUR' : true }}</span>
+            <span class="sub">{{ perf().pct | pct }} des apports nets</span></div>
+          <div class="kpi"><span class="label">Plus forte baisse</span><span class="value neg">{{ perf().drawdown | pct }}</span>
+            <span class="sub">depuis un sommet</span></div>
+          <div class="kpi"><span class="label">Réalisé total</span>
+            <span class="value" [class]="realizedTotal() | sign">{{ realizedTotal() | money: 'EUR' : true }}</span>
+            <span class="sub">{{ p.ledger().sales.length }} vente(s)</span></div>
+          <div class="kpi"><span class="label">Dividendes nets</span><span class="value">{{ p.ledger().dividendsEur - p.ledger().withholdingEur | money }}</span>
+            <span class="sub">Frais payés {{ p.ledger().feesEur | money }}</span></div>
+        </section>
+        @if (loadingCurves()) { <p class="faint">Chargement des cours historiques…</p> }
+        @if (curveErrors().length) { <p class="notice">Cours manquants (valorisés au dernier prix de transaction) : {{ curveErrors().join(' · ') }}</p> }
+
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">Valeur du compte et apports</h2></div>
+          <fa-time-chart [series]="valueSeries()" [height]="300" />
+        </section>
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">Répartition dans le temps</h2><span class="faint small">valeur de chaque ligne, empilée</span></div>
+          <fa-time-chart [series]="holdingSeries()" [stacked]="true" [height]="300" />
+        </section>
+        <div class="grid-2">
+          <section class="card">
+            <div class="card-head"><h2 class="card-title">Résultat réalisé par mois</h2></div>
+            @if (monthlySeries()[0].points.length) { <fa-time-chart [series]="monthlySeries()" [height]="240" /> }
+            @else { <p class="empty">Aucune vente.</p> }
+          </section>
+          <section class="card">
+            <div class="card-head"><h2 class="card-title">Positions au</h2>
+              <input type="date" [ngModel]="at()" (ngModelChange)="at.set($event)" style="width:auto" /></div>
+            @if (snapshot(); as s) {
+              <table class="data">
+                <thead><tr><th>Valeur</th><th class="num">Qté</th><th class="num">Valeur €</th><th class="num">Poids</th></tr></thead>
+                <tbody>
+                  @for (r of s.rows; track r.symbol) {
+                    <tr><td><a class="sym" [routerLink]="['/trading', r.symbol]">{{ r.symbol }}</a></td><td class="num">{{ r.qty | num: 0 }}</td>
+                      <td class="num">{{ r.valueEur | money }}</td><td class="num">{{ r.weight | pct: false : 1 }}</td></tr>
+                  }
+                  <tr><td>Liquidités</td><td></td><td class="num">{{ s.point.cashEur | money }}</td><td class="num">{{ (s.point.totalEur ? s.point.cashEur / s.point.totalEur * 100 : 0) | pct: false : 1 }}</td></tr>
+                </tbody>
+                <tfoot><tr><td colspan="2">Total</td><td class="num">{{ s.point.totalEur | money }}</td><td></td></tr></tfoot>
+              </table>
+            } @else { <p class="empty">Aucune donnée à cette date.</p> }
+          </section>
+        </div>
+      }
+    }
+
+    @case ('transactions') {
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">{{ filtered().length }} transaction(s)</h2>
+          <div class="row">
+            <button type="button" class="btn btn-sm" (click)="exportCsv()">Exporter CSV</button>
+            <label class="btn btn-sm">Importer CSV<input class="file" type="file" accept=".csv,text/csv" (change)="importCsv($any($event.target))" /></label>
+          </div>
+        </div>
+        @if (importMsg()) { <p class="notice">{{ importMsg() }}</p> }
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Date</th><th>Type</th><th>Valeur</th><th class="num">Qté</th><th class="num">Prix</th><th class="num">Montant €</th>
+              <th class="num">Frais</th><th>Setup</th><th>Note</th><th></th></tr></thead>
+            <tbody>
+              @for (t of filtered(); track t.id) {
+                <tr>
+                  <td class="mono">{{ t.date | when }}</td>
+                  <td><span class="tag" [class.buy]="t.type === 'BUY'" [class.sell]="t.type === 'SELL'">{{ labels[t.type] }}</span></td>
+                  <td>@if (t.symbol) { <a class="sym" [routerLink]="['/trading', t.symbol]">{{ t.symbol }}</a> }</td>
+                  <td class="num">{{ t.qty ? (t.qty | num: 0) : '' }}</td>
+                  <td class="num">{{ t.price ? (t.price | price) : '' }}</td>
+                  <td class="num">{{ (t.qty ? t.qty * t.price / t.fx : t.amount / (t.type === 'DIVIDEND' ? t.fx : 1)) | money }}</td>
+                  <td class="num">{{ totalFees(t.fees) | money }}</td>
+                  <td>{{ t.setup }}</td>
+                  <td class="note" [title]="t.note ?? ''">{{ t.note }}</td>
+                  <td class="nowrap">
+                    <button type="button" class="btn btn-icon btn-sm" (click)="edit(t)" aria-label="Modifier">✎</button>
+                    <button type="button" class="btn btn-icon btn-sm" (click)="remove(t)" aria-label="Supprimer">🗑</button>
+                  </td>
+                </tr>
+              } @empty { <tr><td colspan="10" class="empty">Aucune transaction.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+        <p class="notice">Format CSV : séparateur « ; », colonnes date;type;symbole;quantite;prix;montant;change;courtage;ttf;frais_change;autres_frais;retenue;setup;note;id
+          (types : BUY, SELL, DIVIDEND, DEPOSIT, WITHDRAWAL, FEE, INTEREST ou leurs noms français).</p>
+      </section>
+    }
+
+    @case ('ventes') {
+      <section class="card">
+        <div class="card-head"><h2 class="card-title">Cessions — méthode du prix moyen pondéré</h2>
+          <button type="button" class="btn btn-sm" (click)="exportSales()" [disabled]="!sales().length">Exporter CSV</button></div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Date</th><th>Valeur</th><th class="num">Qté</th><th class="num">Prix</th><th class="num">Cession nette</th>
+              <th class="num">Prix de revient</th><th class="num">+/− value</th><th class="num">%</th><th class="num">Frais vente</th></tr></thead>
+            <tbody>
+              @for (s of sales(); track s.txId) {
+                <tr><td class="mono">{{ s.date | when }}</td><td class="sym">{{ s.symbol }}</td><td class="num">{{ s.qty | num: 0 }}</td>
+                  <td class="num">{{ s.sellPrice | price }}</td><td class="num">{{ s.proceedsEur | money }}</td><td class="num">{{ s.costEur | money }}</td>
+                  <td class="num" [class]="s.pnlEur | sign">{{ s.pnlEur | money: 'EUR' : true }}</td><td class="num" [class]="s.pnlPct | sign">{{ s.pnlPct | pct }}</td>
+                  <td class="num">{{ s.feesEur | money }}</td></tr>
+              } @empty { <tr><td colspan="9" class="empty">Aucune vente.</td></tr> }
+            </tbody>
+            @if (sales().length) {
+              <tfoot><tr><td colspan="4">Total</td><td class="num">{{ salesTotal().proceeds | money }}</td><td></td>
+                <td class="num" [class]="salesTotal().pnl | sign">{{ salesTotal().pnl | money: 'EUR' : true }}</td><td></td><td class="num">{{ salesTotal().fees | money }}</td></tr></tfoot>
+            }
+          </table>
+        </div>
+      </section>
+    }
+
+    @case ('trades') {
+      @let s = stats();
+      <section class="stats">
+        <div class="kpi"><span class="label">Trades clôturés</span><span class="value">{{ s.count }}</span><span class="sub">{{ intradayShare() | pct: false : 0 }} intraday</span></div>
+        <div class="kpi"><span class="label">Taux de réussite</span><span class="value">{{ s.winRate | pct: false : 1 }}</span><span class="sub">{{ s.wins }} gagnants / {{ s.losses }} perdants</span></div>
+        <div class="kpi"><span class="label">Gain moyen</span><span class="value pos">{{ s.avgWin | money: 'EUR' : true }}</span><span class="sub">Perte moy. {{ s.avgLoss | money: 'EUR' : true }}</span></div>
+        <div class="kpi"><span class="label">Profit factor</span><span class="value" [class.warn]="s.profitFactor !== null && s.profitFactor < 1">{{ s.profitFactor | num: 2 }}</span><span class="sub">gains / pertes</span></div>
+        <div class="kpi"><span class="label">Espérance / trade</span><span class="value" [class]="s.expectancy | sign">{{ s.expectancy | money: 'EUR' : true }}</span><span class="sub">frais compris</span></div>
+        <div class="kpi"><span class="label">Durée moyenne</span><span class="value">{{ s.avgDurationMin | duration }}</span><span class="sub">Série de pertes max {{ s.maxLossStreak }}</span></div>
+        <div class="kpi"><span class="label">Meilleur / pire</span><span class="value pos">{{ s.best | money: 'EUR' : true }}</span><span class="sub neg">{{ s.worst | money: 'EUR' : true }}</span></div>
+        <div class="kpi"><span class="label">Frais des trades</span><span class="value">{{ s.totalFees | money }}</span><span class="sub">{{ (s.totalPnl + s.totalFees) > 0 ? (s.totalFees / (s.totalPnl + s.totalFees) * 100 | num: 0) + ' % du résultat brut' : '' }}</span></div>
+      </section>
+
+      @if (bySetup().length > 1 || (bySetup().length === 1 && bySetup()[0].setup !== '(sans)')) {
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">Par configuration</h2></div>
+          <table class="data">
+            <thead><tr><th>Setup</th><th class="num">Trades</th><th class="num">Réussite</th><th class="num">Profit factor</th><th class="num">Espérance</th><th class="num">Total</th></tr></thead>
+            <tbody>
+              @for (g of bySetup(); track g.setup) {
+                <tr><td>{{ g.setup }}</td><td class="num">{{ g.count }}</td><td class="num">{{ g.winRate | pct: false : 0 }}</td><td class="num">{{ g.profitFactor | num: 2 }}</td>
+                  <td class="num" [class]="g.expectancy | sign">{{ g.expectancy | money: 'EUR' : true }}</td><td class="num" [class]="g.totalPnl | sign">{{ g.totalPnl | money: 'EUR' : true }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      }
+
+      <section class="card">
+        <div class="card-head"><h2 class="card-title">Trades (ouverture → clôture)</h2></div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Valeur</th><th>Ouverture</th><th>Clôture</th><th class="num">Durée</th><th class="num">Qté max</th><th class="num">Investi</th>
+              <th class="num">Résultat</th><th class="num">%</th><th class="num">Frais</th><th>Setup</th></tr></thead>
+            <tbody>
+              @for (t of trips(); track t.symbol + t.closedAt) {
+                <tr><td><a class="sym" [routerLink]="['/trading', t.symbol]">{{ t.symbol }}</a></td><td class="mono">{{ t.openedAt | when }}</td><td class="mono">{{ t.closedAt | when }}</td>
+                  <td class="num">{{ t.durationMin | duration }}</td><td class="num">{{ t.maxQty | num: 0 }}</td><td class="num">{{ t.investedEur | money }}</td>
+                  <td class="num" [class]="t.pnlEur | sign">{{ t.pnlEur | money: 'EUR' : true }}</td><td class="num" [class]="t.pnlPct | sign">{{ t.pnlPct | pct }}</td>
+                  <td class="num">{{ t.feesEur | money }}</td><td>{{ t.setup }}</td></tr>
+              } @empty { <tr><td colspan="10" class="empty">Aucun trade clôturé.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</div>

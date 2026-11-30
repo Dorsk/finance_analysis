@@ -1,0 +1,75 @@
+<header class="site-header" [class.open]="menuOpen()">
+  <div class="bar wrap">
+    <a class="brand" routerLink="/">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24l8-9 5 5 11-13" /></svg>
+      <span>Finance<b>Analysis</b></span>
+    </a>
+
+    <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+      @for (link of links; track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: link.exact }">
+          {{ link.label }}
+          @if (link.path === '/ordres' && market.alerts().length) { <span class="badge">{{ market.alerts().length }}</span> }
+        </a>
+      }
+    </nav>
+
+    <div class="status">
+      <span class="equity mono" title="Valeur du compte">{{ portfolio.equityEur() | money }}</span>
+      <span class="dot" [class.ok]="!market.error() && store.status() !== 'error'" [class.bad]="store.status() === 'error'"
+            [title]="market.error() ?? store.error() ?? 'Cours à jour'"></span>
+      <span class="faint small mono">{{ updated() ?? '—' }}</span>
+    </div>
+
+    <button type="button" class="burger" (click)="menuOpen.set(!menuOpen())" aria-controls="main-nav"
+            [attr.aria-expanded]="menuOpen()" [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Menu'">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+@if (store.error(); as err) {
+  <div class="wrap"><p class="banner bad" role="alert">{{ err }}
+    @if (store.status() === 'error') { <button type="button" class="btn btn-sm" (click)="store.load()">Réessayer</button> }
+  </p></div>
+}
+
+@if (market.alerts().length) {
+  <section class="wrap alerts" aria-live="assertive">
+    <div class="banner">
+      <p class="label warn">Ordres déclenchés — à passer chez votre courtier s'ils ne l'ont pas été automatiquement</p>
+      @for (o of market.alerts(); track o.id) {
+        <div class="row alert-row">
+          <span class="tag hot">{{ labels[o.kind] }}</span>
+          <a class="sym" [routerLink]="['/trading', o.symbol]">{{ o.symbol }}</a>
+          <span class="mono">seuil {{ o.trigger | price }} · cours {{ o.triggeredPrice | price }} · {{ o.qty }} titre(s)</span>
+          <span class="faint small">{{ o.triggeredAt | when }}</span>
+          <span class="grow"></span>
+          @if (!o.kind.startsWith('ALERT')) {
+            <button type="button" class="btn btn-sm btn-primary" (click)="execute(o.id)">Enregistrer l'exécution</button>
+          }
+          <button type="button" class="btn btn-sm btn-ghost" (click)="dismiss(o.id)">{{ o.kind.startsWith('ALERT') ? 'Vu' : 'Ignorer' }}</button>
+        </div>
+      }
+    </div>
+  </section>
+}
+
+<main id="contenu">
+  @if (store.status() === 'loading') {
+    <p class="wrap empty">Chargement du portefeuille…</p>
+  } @else {
+    <router-outlet />
+  }
+</main>
+
+<footer class="site-footer wrap">
+  <p>Outil personnel d'aide à la gestion — pas un conseil en investissement. Cours Yahoo Finance, possiblement différés.
+    Les ordres de l'outil sont des alertes locales : placez vos stops réels chez votre courtier.</p>
+  <p class="mono">
+    @if (store.savedAt(); as s) { Enregistré {{ s | when }} } @else { Aucune donnée enregistrée }
+    @if (store.status() === 'saving') { · enregistrement… }
+  </p>
+</footer>
+
+<fa-tx-editor />
