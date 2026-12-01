@@ -1,0 +1,113 @@
+@let r = result();
+@let p = v();
+<div class="wrap page">
+  <header class="page-head">
+    <div class="stack" style="gap:4px">
+      <p class="eyebrow">Tools</p>
+      <h1 class="page-title">Calculateur d'intérêts composés</h1>
+      <p class="lede">Projetez votre épargne : versements réguliers, frais du support, fiscalité française à la sortie, krachs et inflation.</p>
+    </div>
+    <button type="button" class="btn btn-sm" (click)="reset()">Valeurs par défaut</button>
+  </header>
+
+  <div class="tool-layout">
+    <div class="stack">
+      <section class="card">
+        <h2 class="card-title">Épargne</h2>
+        <div class="form-grid">
+          <label class="field"><span>Capital initial (€)</span>
+            <input type="number" min="0" step="100" [ngModel]="p.initial" (ngModelChange)="set('initial', $event)" /></label>
+          <label class="field"><span>Versement mensuel (€)</span>
+            <input type="number" min="0" step="50" [ngModel]="p.monthly" (ngModelChange)="set('monthly', $event)" /></label>
+          <label class="field"><span>Rendement annuel (%)</span>
+            <input type="number" step="0.1" [ngModel]="p.ratePct" (ngModelChange)="set('ratePct', $event)" /></label>
+          <label class="field"><span>Durée (années)</span>
+            <input type="number" min="1" max="80" [ngModel]="p.years" (ngModelChange)="set('years', $event)" /></label>
+          <label class="field"><span>Hausse des versements (%/an)</span>
+            <input type="number" min="0" step="0.5" [ngModel]="p.raisePct" (ngModelChange)="set('raisePct', $event)" />
+            <small>Ex. suivre son salaire</small></label>
+          <label class="field"><span>Inflation (%/an)</span>
+            <input type="number" min="0" step="0.1" [ngModel]="p.inflationPct" (ngModelChange)="set('inflationPct', $event)" /></label>
+        </div>
+        <p class="notice small">Rendement historique indicatif : ~7 %/an pour les actions mondiales (dividendes réinvestis, avant inflation), sans garantie.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Fiscalité et frais</h2>
+        <div class="form-grid">
+          <label class="field wide"><span>Enveloppe</span>
+            <select [ngModel]="p.envelope" (ngModelChange)="set('envelope', $event)">
+              @for (e of envelopes; track e) { <option [value]="e">{{ envelopeLabels[e] }}</option> }
+            </select></label>
+          <label class="field wide"><span>Frais annuels du support : {{ p.feesPct | num: 1 }} %</span>
+            <input type="range" min="0" max="3" step="0.05" [ngModel]="p.feesPct" (ngModelChange)="set('feesPct', +$event)" />
+            <small>~0,2 % pour un ETF, ~1,5 à 2 % pour un fonds en banque ou une assurance-vie classique.</small></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Krachs</h2>
+        <label class="check"><input type="checkbox" [ngModel]="p.crash" (ngModelChange)="set('crash', $event)" /> Simuler des krachs périodiques</label>
+        @if (p.crash) {
+          <div class="form-grid" style="margin-top:12px">
+            <label class="field"><span>Fréquence</span>
+              <select [ngModel]="p.every" (ngModelChange)="set('every', +$event)">
+                <option [value]="3">Tous les 3 ans</option><option [value]="5">Tous les 5 ans</option>
+                <option [value]="8">Tous les 8 ans</option><option [value]="10">Tous les 10 ans</option>
+              </select></label>
+            <label class="field"><span>Baisse sur l'année : −{{ p.dropPct }} %</span>
+              <input type="range" min="5" max="50" step="5" [ngModel]="p.dropPct" (ngModelChange)="set('dropPct', +$event)" /></label>
+          </div>
+          <p class="notice small">L'année du krach remplace une année normale : le rendement moyen réel baisse d'autant.</p>
+        }
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="kpis">
+        <div class="kpi hero"><span class="label">Capital net après impôt</span><span class="value">{{ r.net | money: 'EUR' : false : 0 }}</span>
+          <span class="sub">soit {{ r.netReal | money: 'EUR' : false : 0 }} d'aujourd'hui</span></div>
+        <div class="kpi"><span class="label">Capital brut</span><span class="value">{{ r.gross | money: 'EUR' : false : 0 }}</span>
+          <span class="sub">dans {{ p.years }} ans</span></div>
+        <div class="kpi"><span class="label">Total versé</span><span class="value">{{ r.contributed | money: 'EUR' : false : 0 }}</span></div>
+        <div class="kpi"><span class="label">Intérêts gagnés</span><span class="value" [class]="r.gain | sign">{{ r.gain | money: 'EUR' : true : 0 }}</span>
+          <span class="sub">{{ gainShare() * 100 | num: 0 }} % du capital final</span></div>
+        <div class="kpi"><span class="label">Impôt à la sortie</span><span class="value neg">{{ -r.tax | money: 'EUR' : true : 0 }}</span>
+          <span class="sub">{{ r.taxRatePct | num: 1 }} % du gain</span></div>
+        <div class="kpi"><span class="label">Frais payés</span><span class="value neg">{{ -r.fees | money: 'EUR' : true : 0 }}</span>
+          <span class="sub">sur toute la durée</span></div>
+      </section>
+      <p class="notice small">{{ r.taxNote }}</p>
+
+      <section class="card">
+        <div class="card-head"><h2 class="card-title">Évolution</h2>
+          <div class="split-bar" role="img" [attr.aria-label]="'Versements ' + ((1 - gainShare()) * 100 | num: 0) + ' %, intérêts ' + (gainShare() * 100 | num: 0) + ' %'">
+            <span class="paid" [style.width.%]="(1 - gainShare()) * 100">Versements</span>
+            <span class="earned" [style.width.%]="gainShare() * 100">Intérêts</span>
+          </div></div>
+        <fa-time-chart [series]="series()" [height]="320" />
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Année par année</h2>
+        <div class="table-wrap year-table">
+          <table class="data">
+            <thead><tr><th>Année</th><th class="num">Versé</th><th class="num">Capital</th><th class="num">Intérêts</th><th class="num">Pouvoir d'achat</th><th></th></tr></thead>
+            <tbody>
+              @for (y of r.years; track y.year) {
+                <tr [class.crash]="y.crash">
+                  <td class="mono">{{ y.year }}</td>
+                  <td class="num">{{ y.contributed | money: 'EUR' : false : 0 }}</td>
+                  <td class="num"><b>{{ y.value | money: 'EUR' : false : 0 }}</b></td>
+                  <td class="num" [class]="y.gain | sign">{{ y.gain | money: 'EUR' : true : 0 }}</td>
+                  <td class="num faint">{{ y.real | money: 'EUR' : false : 0 }}</td>
+                  <td>@if (y.crash) { <span class="tag sell">Krach −{{ p.dropPct }} %</span> }</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

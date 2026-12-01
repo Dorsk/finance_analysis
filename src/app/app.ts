@@ -24,15 +24,17 @@ export class App {
 
   protected readonly links = [
     { path: '/trading', label: 'Trading', exact: false },
-    { path: '/tableau-de-bord', label: 'Tableau de bord', exact: false },
-    { path: '/hall-of-targets-v2', label: 'Hall of Targets v2', exact: false },
-    { path: '/hall-of-targets', label: 'Hall of Targets', exact: true },
+    { path: '/hall-of-targets-v2', label: 'Hall of Targets', exact: false },
     { path: '/pea', label: 'Suivi PEA', exact: false },
-    { path: '/ordres', label: 'Ordres', exact: false },
     { path: '/historique', label: 'Historique', exact: false },
     { path: '/fiscalite', label: 'Fiscalité', exact: false },
     { path: '/actualite', label: 'Actualité', exact: false },
     { path: '/parametres', label: 'Paramètres', exact: false },
+  ];
+  protected readonly toolsOpen = signal(false);
+  protected readonly tools = [
+    { path: '/outils/interets-composes', label: 'Calculateur d’intérêts composés', hint: 'Épargne, frais, fiscalité, inflation' },
+    { path: '/outils/simulateur-dca', label: 'Simulateur DCA', hint: 'Investissement programmé sur historique réel' },
   ];
 
   protected readonly updated = computed(() => {
@@ -41,7 +43,10 @@ export class App {
   });
 
   constructor() {
-    inject(Router).events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => this.menuOpen.set(false));
+    inject(Router).events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => {
+      this.menuOpen.set(false);
+      this.toolsOpen.set(false);
+    });
   }
 
   /** Ouvre l'éditeur prérempli pour enregistrer l'exécution d'un ordre déclenché. */

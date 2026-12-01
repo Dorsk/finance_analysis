@@ -27,9 +27,6 @@ Dans VS Code : tâche **dev** (Terminal → Exécuter la tâche) ou configuratio
 
 ## Fonctions
 
-- **Tableau de bord** : valeur du compte, liquidités, résultat du jour avec limite de perte journalière, latent, réalisé,
-  frais ; positions avec PRU frais inclus, seuil de rentabilité (frais de vente compris), stop et risque par ligne ;
-  liste de surveillance ; actualité des valeurs détenues.
 - **Poste de trading** : chandeliers 1 min → hebdo, EMA 9/21, MM 50/200, VWAP, Bollinger, volume, RSI, MACD ;
   niveaux PRU / seuil de rentabilité / ordres sur le graphique, marqueurs d'achats et de ventes.
 - **Analyse** (panneau à droite du graphique) : jauge **Achat fort / Achat / Neutre / Vente / Vente forte**
@@ -55,23 +52,25 @@ Dans VS Code : tâche **dev** (Terminal → Exécuter la tâche) ou configuratio
   lignes, fiscalité au retrait (PFU avant 5 ans, prélèvements sociaux après) et économie par rapport au CTO, journal.
 - **Hall of Targets** : présélection des meilleures cibles d'achat parmi ~1 100 actions (S&P 500, Nasdaq 100,
   Dow Jones, STOXX Europe 600), découpées par zone géographique (États-Unis, France, Allemagne, Royaume-Uni et Irlande,
-  Suisse, Benelux, pays nordiques, Europe du Sud, Europe centrale et de l'Est) : podium et répartition des signaux par
-  zone, classement complet triable, filtres (indice, secteur, capitalisation, signal), profils Équilibré / Momentum /
-  Value. Note = tendance (MM 50/200, perf. 1 an, position 52 semaines), consensus des analystes, valorisation
-  (PER prévisionnel, cours / actif net), croissance attendue du BPA. Composition : Wikipédia (S&P 500, Dow Jones),
+  Suisse, Benelux, pays nordiques, Europe du Sud, Europe centrale et de l'Est). Deux étages : note rapide de toutes les valeurs
+  (tendance, analystes, valorisation, croissance, profils Équilibré / Momentum / Value, climat de marché de la zone),
+  puis analyse complète des meilleures (mêmes piliers que le panneau Analyse). Climat de marché par zone, meilleures
+  convictions, pièges potentiels, révisions en hausse, résultats imminents, carte des secteurs, classement dépliable,
+  filtres (indice, secteur, capitalisation, cours, signal, confiance), export CSV. Composition : Wikipédia (S&P 500, Dow Jones),
   API Nasdaq (Nasdaq 100), positions de l'ETF iShares STOXX Europe 600 ; mise en cache 7 jours (`data/universe.json`).
 - **Ordre** (second onglet du panneau) : ticket avec stop (raccourcis ATR, %, plus bas du jour), objectif en multiples de R, stop suiveur,
   **taille de position calculée** pour que la perte au stop, frais aller-retour compris, reste sous le risque choisi,
   ratio gain/risque net de frais, ordre d'achat en attente (limite ou cassure).
-- **Favoris** (sous le graphique, partagés avec la liste de surveillance du tableau de bord) : actions, ETF, indices
+- **Favoris** (sous le graphique) : actions, ETF, indices
   avec cours, variation, volume et position dans la fourchette 52 semaines ; sections repliables, glisser-déposer,
   tri par colonne, filtre par type. **Import** d'un export de liste TradingView (.txt, sections « ### » comprises),
   d'un CSV ou d'une simple liste (fichier ou presse-papiers) : les symboles TradingView sont convertis
   (`EURONEXT:MC` → `MC.PA`, `TVC:VIX` → `^VIX`…), vérifiés, et recherchés si la conversion échoue ; aperçu avant
   d'ajouter ou de remplacer. **Export** au format TradingView (fichier ou presse-papiers) ou CSV.
-- **Ordres et alertes** : stop loss, objectif, stop suiveur (remonte automatiquement), achat limite / sur cassure,
-  alertes de cours ; OCO (stop + objectif s'annulent) ; validité séance ou jusqu'à révocation ; notification et son
-  au déclenchement, puis enregistrement de l'exécution en un clic. Un seul onglet surveille les ordres.
+- **Ordres et alertes** (gérés valeur par valeur dans le poste de trading) : stop loss, objectif, stop suiveur (remonte
+  automatiquement), achat limite / sur cassure, alertes de cours ; OCO (stop + objectif s'annulent) ; validité séance ou
+  jusqu'à révocation ; bandeau, notification et son au déclenchement, puis enregistrement de l'exécution en un clic.
+  Un seul onglet surveille les ordres.
 - **Historique** : évolution de la valeur du compte face aux apports, répartition des lignes dans le temps,
   positions à une date donnée, résultat réalisé par mois, journal des transactions (modification, import/export CSV),
   plus/moins-values par cession, trades complets avec statistiques (réussite, profit factor, espérance, durée,
@@ -108,7 +107,7 @@ server/            Node sans dépendance : API locale, persistance JSON, relais 
 src/app/core/      calculs purs et testés : frais, ledger (PMP), ordres, indicateurs, historique, fiscalité
 src/app/services/  état (signals) et persistance, cours en direct et surveillance des ordres, valorisation
 src/app/shared/    graphiques (lightweight-charts), éditeur de transaction, recherche, actualité, formats
-src/app/pages/     tableau de bord, trading, ordres, historique, fiscalité, actualité, paramètres
+src/app/pages/     trading, hall of targets, suivi PEA, historique, fiscalité, actualité, paramètres, tools
 ```
 
 Même socle que le site StellarForge : Angular 22 (composants autonomes, signals), CSS à variables, Vitest.

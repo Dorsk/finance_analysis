@@ -9,9 +9,19 @@
       @for (link of links; track link.path) {
         <a [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: link.exact }">
           {{ link.label }}
-          @if (link.path === '/ordres' && market.alerts().length) { <span class="badge">{{ market.alerts().length }}</span> }
         </a>
       }
+      <!-- Sous-menu : actif dès qu'une de ses pages l'est. -->
+      <div class="menu" routerLinkActive="active" [class.open]="toolsOpen()" (mouseenter)="toolsOpen.set(true)" (mouseleave)="toolsOpen.set(false)">
+        <button type="button" class="menu-btn" (click)="toolsOpen.set(!toolsOpen())" [attr.aria-expanded]="toolsOpen()" aria-controls="tools-menu">
+          Tools <span class="caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="submenu" id="tools-menu">
+          @for (t of tools; track t.path) {
+            <a [routerLink]="t.path" routerLinkActive="active">{{ t.label }}<small>{{ t.hint }}</small></a>
+          }
+        </div>
+      </div>
     </nav>
 
     <div class="status">

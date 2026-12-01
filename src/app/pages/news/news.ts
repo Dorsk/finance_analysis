@@ -3,7 +3,7 @@ import { StoreService } from '../../services/store';
 import { PortfolioService } from '../../services/portfolio';
 import { MarketService } from '../../services/market';
 import { NewsList } from '../../shared/news-list';
-import { shortName } from '../dashboard/dashboard';
+import { shortName } from '../../shared/format';
 
 @Component({
   selector: 'fa-news',

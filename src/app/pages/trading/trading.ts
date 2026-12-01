@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MarketService, ChartData } from '../../services/market';
 import { StoreService } from '../../services/store';
@@ -15,7 +15,7 @@ import { atr } from '../../core/indicators';
 import { estimateFees, guessTtf, positionSize } from '../../core/fees';
 import { ORDER_LABELS, distancePct, exitOrders } from '../../core/orders';
 import { Order, totalFees, uid } from '../../core/models';
-import { shortName } from '../dashboard/dashboard';
+import { shortName } from '../../shared/format';
 
 interface ChartView {
   id: string;
@@ -67,7 +67,7 @@ const round = (v: number, p: number) => Number(v.toFixed(priceDecimals(p)));
 
 @Component({
   selector: 'fa-trading',
-  imports: [FormsModule, RouterLink, SymbolSearch, NewsList, Favorites, AnalysisPanel, CandleChart, ...FORMAT_PIPES],
+  imports: [FormsModule, SymbolSearch, NewsList, Favorites, AnalysisPanel, CandleChart, ...FORMAT_PIPES],
   templateUrl: './trading.html',
   styleUrl: './trading.css',
 })

@@ -44,6 +44,8 @@ export class TimeChart implements OnDestroy {
   readonly series = input.required<TimeSeries[]>();
   readonly stacked = input(false);
   readonly height = input(320);
+  /** Devise des montants (axe et légende). */
+  readonly currency = input('EUR');
   private readonly host = viewChild.required<ElementRef<HTMLDivElement>>('host');
   protected readonly legend = signal<{ name: string; color: string; value: string }[]>([]);
   protected readonly day = signal('');
@@ -60,7 +62,7 @@ export class TimeChart implements OnDestroy {
         crosshair: { mode: CrosshairMode.Magnet },
         rightPriceScale: { borderColor: css('--rule-strong') },
         timeScale: { borderColor: css('--rule-strong') },
-        localization: { locale: 'fr-FR', priceFormatter: (p: number) => fmtMoney(p, 'EUR', false, 0) },
+        localization: { locale: 'fr-FR', priceFormatter: (p: number) => fmtMoney(p, this.currency(), false, 0) },
       });
       this.chart.subscribeCrosshairMove(p => this.updateLegend(p.time as string | undefined));
       this.render();
@@ -109,9 +111,9 @@ export class TimeChart implements OnDestroy {
     this.legend.set(list.map(s => {
       const v = pick(s)?.value;
       total += v ?? 0;
-      return { name: s.name, color: s.color, value: v === undefined ? '—' : fmtMoney(v, 'EUR', s.type === 'histogram') };
+      return { name: s.name, color: s.color, value: v === undefined ? '—' : fmtMoney(v, this.currency(), s.type === 'histogram') };
     }));
-    this.total.set(fmtMoney(total, 'EUR'));
+    this.total.set(fmtMoney(total, this.currency()));
   }
 
   ngOnDestroy(): void {

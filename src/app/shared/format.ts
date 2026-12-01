@@ -111,3 +111,8 @@ export function localIso(d = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
+
+/** Nom court pour la recherche d'actualité (« LVMH Moët Hennessy - Louis Vuitton, SE » → « LVMH Moët Hennessy »). */
+export function shortName(name: string): string {
+  return name.split(/[,(]| - /)[0].replace(/\b(S\.?A\.?|SE|Inc\.?|Corp(oration)?\.?|plc|N\.V\.|AG|Ltd\.?|Holdings?)\b\.?/gi, '').trim();
+}

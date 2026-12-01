@@ -32,6 +32,9 @@ export interface TargetStock {
   rating: number | null;
   ratingLabel: string | null;
   dividendYield: number | null;
+  /** Prochaine publication de résultats (secondes Unix) et date seulement estimée. */
+  nextEarnings?: number | null;
+  earningsEstimated?: boolean | null;
 }
 
 export type FactorId = 'trend' | 'analysts' | 'valuation' | 'growth';

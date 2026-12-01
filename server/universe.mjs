@@ -274,6 +274,9 @@ export async function getTargets(dataDir, force = false) {
         rating: Number.isFinite(rating) ? rating : null,
         ratingLabel: q.averageAnalystRating ?? null,
         dividendYield: q.dividendYield != null ? q.dividendYield / 100 : null,
+        // Prochains résultats : début de la fenêtre annoncée (earningsTimestamp est souvent la dernière publication).
+        nextEarnings: [q.earningsTimestampStart, q.earningsTimestamp].find(t => t && t > Date.now() / 1000 - 86400) ?? null,
+        earningsEstimated: q.isEarningsDateEstimate ?? null,
       }];
     });
     return { builtAt: universe.builtAt, at: new Date().toISOString(), counts: universe.counts, errors: universe.errors, stocks };

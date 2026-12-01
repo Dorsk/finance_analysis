@@ -1,0 +1,118 @@
+@let p = v();
+@let r = result();
+<div class="wrap page">
+  <header class="page-head">
+    <div class="stack" style="gap:4px">
+      <p class="eyebrow">Tools</p>
+      <h1 class="page-title">Simulateur DCA</h1>
+      <p class="lede">Et si vous aviez investi chaque mois ? Investissement programmé sur l'historique réel d'un indice, d'un ETF ou d'une action,
+        comparé à un placement en une seule fois.</p>
+    </div>
+    <button type="button" class="btn btn-sm" (click)="reset()">Valeurs par défaut</button>
+  </header>
+
+  <div class="tool-layout">
+    <div class="stack">
+      <section class="card">
+        <h2 class="card-title">Support</h2>
+        <div class="presets" role="group" aria-label="Supports prédéfinis">
+          @for (x of presets; track x.symbol) {
+            <button type="button" class="tag" [class.on]="p.symbol === x.symbol" (click)="set('symbol', x.symbol)">{{ x.label }}</button>
+          }
+        </div>
+        <fa-symbol-search placeholder="Autre action, ETF ou indice…" (picked)="set('symbol', $event.symbol)" />
+        <p class="small">
+          @if (data(); as d) { <b class="mono">{{ d.symbol }}</b> · {{ d.name }} · {{ d.currency }} · depuis {{ monthLabel(d.raw[0]?.month) }} }
+          @else if (loading()) { Chargement de l'historique… }
+        </p>
+        @if (preset(); as x) { <p class="notice small">{{ x.note }}</p> }
+        @if (error(); as e) { <p class="banner bad small">Historique indisponible : {{ e }}</p> }
+        @if (data()?.currency !== 'EUR') {
+          <label class="check"><input type="checkbox" [ngModel]="p.toEur" (ngModelChange)="set('toEur', $event)" />
+            Convertir en euros (effet de change inclus)</label>
+          @if (p.toEur && data()?.fxFrom && data()!.fxFrom! > (bounds()?.min ?? '')) {
+            <p class="notice small">Taux de change disponible depuis {{ monthLabel(data()!.fxFrom!) }} : le premier taux connu est utilisé avant cette date.</p>
+          }
+        }
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Stratégie</h2>
+        <div class="form-grid">
+          <label class="field"><span>Début</span>
+            <input type="month" [min]="bounds()?.min ?? ''" [max]="bounds()?.max ?? ''" [ngModel]="p.start" (ngModelChange)="set('start', $event)" /></label>
+          <label class="field"><span>Fin</span>
+            <input type="month" [min]="bounds()?.min ?? ''" [max]="bounds()?.max ?? ''" [ngModel]="p.end" (ngModelChange)="set('end', $event)" />
+            <small>Vide : jusqu'au dernier mois</small></label>
+        </div>
+        <div class="quick" role="group" aria-label="Période">
+          <span class="label">Depuis</span>
+          @for (y of [5, 10, 20, 30]; track y) { <button type="button" class="tag" (click)="since(y)">{{ y }} ans</button> }
+          <button type="button" class="tag" (click)="set('start', bounds()?.min ?? ''); set('end', '')">le début</button>
+        </div>
+        <div class="form-grid" style="margin-top:12px">
+          <label class="field"><span>Capital de départ ({{ unit() }})</span>
+            <input type="number" min="0" step="500" [ngModel]="p.initial" (ngModelChange)="set('initial', $event)" /></label>
+          <label class="field"><span>Versement ({{ unit() }})</span>
+            <input type="number" min="0" step="50" [ngModel]="p.amount" (ngModelChange)="set('amount', $event)" /></label>
+          <label class="field"><span>Fréquence</span>
+            <select [ngModel]="p.frequency" (ngModelChange)="set('frequency', $event)">
+              @for (f of frequencies; track f) { <option [value]="f">{{ frequencyLabels[f] }}</option> }
+            </select></label>
+          <label class="field"><span>Frais par achat (%)</span>
+            <input type="number" min="0" step="0.1" [ngModel]="p.buyFeePct" (ngModelChange)="set('buyFeePct', $event)" /></label>
+          <label class="field"><span>Frais annuels ETF (%)</span>
+            <input type="number" min="0" step="0.01" [ngModel]="p.terPct" (ngModelChange)="set('terPct', $event)" />
+            <small>À 0 pour un ETF (déjà dans son cours)</small></label>
+        </div>
+      </section>
+    </div>
+
+    <div class="stack">
+      @if (r) {
+        <section class="kpis">
+          <div class="kpi hero"><span class="label">Valeur finale</span><span class="value">{{ r.value | money: unit() : false : 0 }}</span>
+            <span class="sub">{{ monthLabel(r.points.at(-1)?.month) }}</span></div>
+          <div class="kpi"><span class="label">Total versé</span><span class="value">{{ r.invested | money: unit() : false : 0 }}</span>
+            <span class="sub">{{ r.purchases }} achats sur {{ r.years | num: 1 }} ans</span></div>
+          <div class="kpi"><span class="label">Plus-value</span><span class="value" [class]="r.gain | sign">{{ r.gain | money: unit() : true : 0 }}</span>
+            <span class="sub" [class]="r.perfPct | sign">{{ r.perfPct | pct: true : 1 }}</span></div>
+          <div class="kpi"><span class="label">Rendement annualisé</span><span class="value" [class]="r.irr | sign">{{ r.irr !== null ? (r.irr * 100 | pct: true : 2) : '—' }}</span>
+            <span class="sub">taux interne, dates de versement prises en compte</span></div>
+          <div class="kpi"><span class="label">Prix moyen d'achat</span><span class="value">{{ r.avgCost | price: unit() }}</span>
+            <span class="sub">dernier cours {{ r.lastPrice | price: unit() }}</span></div>
+          <div class="kpi"><span class="label">Plus forte baisse</span><span class="value neg">{{ r.maxDrawdown * 100 | pct: true : 1 }}</span>
+            <span class="sub">@if (r.worstLoss; as w) { pire moins-value {{ w.amount | money: unit() : true : 0 }} ({{ monthLabel(w.month) }}) } @else { jamais sous les versements }</span></div>
+        </section>
+
+        <section class="card versus">
+          <h2 class="card-title">DCA ou tout au départ ?</h2>
+          <p class="small muted">Même somme totale ({{ r.invested | money: unit() : false : 0 }}), mais investie en une fois au premier mois.</p>
+          <div class="vs">
+            <div><span class="label">DCA</span><b class="mono">{{ r.value | money: unit() : false : 0 }}</b>
+              <span class="small faint">{{ r.irr !== null ? (r.irr * 100 | pct: true : 2) + ' / an' : '' }}</span></div>
+            <div><span class="label">Tout au départ</span><b class="mono">{{ r.lumpSum.value | money: unit() : false : 0 }}</b>
+              <span class="small faint">{{ r.lumpSum.irr !== null ? (r.lumpSum.irr * 100 | pct: true : 2) + ' / an' : '' }}</span></div>
+          </div>
+          <p class="small">
+            @if (r.lumpSum.value > r.value) {
+              Sur cette période, <b>tout investir au départ</b> aurait rapporté {{ r.lumpSum.value - r.value | money: unit() : true : 0 }} de plus :
+              les marchés montent plus souvent qu'ils ne baissent. Le DCA réduit en revanche le risque d'entrer juste avant une chute.
+            } @else {
+              Sur cette période, <b>le DCA</b> a fait mieux de {{ r.value - r.lumpSum.value | money: unit() : true : 0 }} :
+              les achats échelonnés ont profité des baisses.
+            }
+          </p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">Évolution</h2>
+          <fa-time-chart [series]="series()" [height]="340" [currency]="unit()" />
+        </section>
+        <p class="notice small">Achats à la clôture de chaque mois, sans impôt. Les performances passées ne préjugent pas des performances futures.</p>
+      } @else if (!loading() && !error()) {
+        <p class="card empty">Choisissez un support pour lancer la simulation.</p>
+      }
+    </div>
+  </div>
+</div>

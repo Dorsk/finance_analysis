@@ -52,6 +52,10 @@ describe('Hall of Targets v2 : analyse complète', () => {
     const d = deepOf(entry, 'swing')!;
     expect(trapReason(0.5, d)).toBe('actualité et révisions négatives');
     expect(trapReason(0.1, d)).toBeNull();
+    // Sans actualité ni révisions négatives : piège si la note complète est bien plus basse.
+    const calm = { ...d, pillars: { ...d.pillars, news: 0.2, revisions: 0.1 } };
+    expect(trapReason(calm.synthesis.score + 0.35, calm)).toBe('analyse complète bien moins bonne');
+    expect(trapReason(calm.synthesis.score + 0.1, calm)).toBeNull();
   });
 
   it('signale les résultats proches', () => {

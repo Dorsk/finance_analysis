@@ -109,11 +109,15 @@ export function earningsWithin(t: number | null | undefined, days = 10, nowMs = 
 
 /** Piège potentiel : note rapide flatteuse contredite par l'actualité ou la dynamique. */
 export function trapReason(quick: number, deep: Deep | null): string | null {
-  if (!deep || quick < 0.3) return null;
+  // Note rapide ≥ 60/100, contredite par l'actualité, les révisions ou l'ensemble de l'analyse complète.
+  if (!deep || quick < 0.2) return null;
   const n = deep.pillars.news, r = deep.pillars.revisions;
-  if (n != null && n <= -0.25 && r != null && r <= -0.25) return 'actualité et révisions négatives';
-  if (n != null && n <= -0.25) return 'actualité négative';
-  if (r != null && r <= -0.25) return 'prévisions revues à la baisse';
+  const badNews = n != null && n <= -0.15, badRev = r != null && r <= -0.15;
+  if (badNews && badRev) return 'actualité et révisions négatives';
+  if (badNews) return 'actualité négative';
+  if (badRev) return 'prévisions revues à la baisse';
+  // 15 points de moins sur 100 : l'analyse complète voit nettement moins bien la valeur.
+  if (quick - deep.synthesis.score >= 0.3) return 'analyse complète bien moins bonne';
   return null;
 }
 

@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { LowerCasePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -38,11 +39,12 @@ export interface Row extends Scored {
 type SortKey = 'final' | 'quick' | 'deep' | 'symbol' | 'changePct' | 'range52w' | 'perf52w' | 'marketCapEur' | 'priceEur' | 'earnings' | PillarId;
 type Zone = 'all' | Region['zone'];
 const PREFS_KEY = 'fa-targets2-prefs';
-const AUTO_TOP = 20;
+const AUTO_TOP = 100;
+const AUTO_BOTTOM = 25;
 
 @Component({
   selector: 'fa-targets-v2',
-  imports: [FormsModule, ...FORMAT_PIPES],
+  imports: [FormsModule, LowerCasePipe, ...FORMAT_PIPES],
   templateUrl: './targets-v2.html',
   styleUrl: './targets-v2.css',
 })
@@ -74,7 +76,8 @@ export class TargetsV2Page {
   protected readonly useContext = signal<boolean>(this.prefs.useContext ?? true);
   protected readonly zone = signal<Zone>(this.prefs.zone ?? 'all');
   protected readonly region = signal('');
-  protected readonly indices = signal<IndexId[]>([]);
+  /** Nasdaq 100 par défaut ; le choix est ensuite mémorisé. */
+  protected readonly indices = signal<IndexId[]>(this.prefs.indices ?? ['NDX']);
   protected readonly sector = signal('');
   protected readonly minCap = signal<number>(this.prefs.minCap ?? 0);
   protected readonly minPrice = signal<number | null>(null);
@@ -132,7 +135,7 @@ export class TargetsV2Page {
       const quick = quickScore(s, useCtx && region ? ctx.get(region.zone) ?? null : null);
       const entry = entries[s.symbol];
       const deep = deepOf(entry, horizon);
-      const nextEarnings = entry?.nextEarnings ?? null;
+      const nextEarnings = entry?.nextEarnings ?? s.nextEarnings ?? null;
       return {
         ...s, region, quick, deep, status: entry?.status ?? null,
         final: deep?.synthesis.score ?? quick.score,
@@ -221,25 +224,31 @@ export class TargetsV2Page {
     this.deepDone()
       .filter(s => s.deep!.synthesis.score > 0.1 && s.deep!.synthesis.confidence !== 'Faible')
       .sort((a, b) => b.deep!.synthesis.score - a.deep!.synthesis.score)
-      .slice(0, 6),
+      .slice(0, 10),
   );
 
   protected readonly watch = computed(() => {
     const done = this.deepDone();
     return {
-      traps: done.map(s => ({ s, why: trapReason(s.quick.score, s.deep) })).filter(x => x.why).slice(0, 6),
-      rising: done.filter(s => (s.deep!.pillars.revisions ?? 0) >= 0.4)
-        .sort((a, b) => b.deep!.pillars.revisions! - a.deep!.pillars.revisions!).slice(0, 6),
-      earnings: done.filter(s => s.earningsIn !== null).sort((a, b) => a.nextEarnings! - b.nextEarnings!).slice(0, 6),
+      // Listes complètes (défilement dans chaque tuile).
+      // Pièges : du plus fort écart entre note rapide et note complète au plus faible.
+      traps: done.map(s => ({ s, why: trapReason(s.quick.score, s.deep) })).filter(x => x.why)
+        .sort((a, b) => (b.s.quick.score - b.s.final) - (a.s.quick.score - a.s.final)),
+      rising: done.filter(s => (s.deep!.pillars.revisions ?? 0) >= 0.3)
+        .sort((a, b) => b.deep!.pillars.revisions! - a.deep!.pillars.revisions!),
+      // Dates connues pour toutes les valeurs : la tuile couvre tout le périmètre, analysé ou non.
+      earnings: this.scoped().filter(s => s.earningsIn !== null).sort((a, b) => a.nextEarnings! - b.nextEarnings!),
       sells: done.filter(s => s.deep!.synthesis.score < -0.1 && s.deep!.synthesis.confidence !== 'Faible')
-        .sort((a, b) => a.deep!.synthesis.score - b.deep!.synthesis.score).slice(0, 6),
+        .sort((a, b) => a.deep!.synthesis.score - b.deep!.synthesis.score),
     };
   });
 
   /** Heatmap secteur × région : note finale moyenne. */
   protected readonly heatmap = computed(() => {
     const list = this.scoped();
-    const regions = this.visibleRegions().filter(r => list.some(s => s.region?.id === r.id));
+    const present = this.visibleRegions().filter(r => list.some(s => s.region?.id === r.id));
+    // Une seule région : sa colonne répéterait « Tout ».
+    const regions = present.length > 1 ? present : [];
     const sectors = [...new Set(list.map(s => s.sector))];
     const cell = (sector: string, region: string | null) => {
       const xs = list.filter(s => s.sector === sector && (!region || s.region?.id === region));
@@ -275,7 +284,7 @@ export class TargetsV2Page {
     effect(() => {
       const prefs = {
         profile: this.profile(), zone: this.zone(), minCap: this.minCap(), horizon: this.horizon(),
-        useContext: this.useContext(), deepCount: this.deepCount(),
+        useContext: this.useContext(), deepCount: this.deepCount(), indices: this.indices(),
       };
       try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* indisponible */ }
     });
@@ -289,8 +298,12 @@ export class TargetsV2Page {
       if (!this.all().length || this.deepSvc.autoStarted) return;
       this.deepSvc.autoStarted = true;
       void this.deepSvc.loadContext().then(() => {
-        const top = [...this.all()].sort((a, b) => b.quick.score - a.quick.score).slice(0, AUTO_TOP).map(s => s.symbol);
-        this.deepSvc.enqueue(top);
+        // Valeurs du périmètre affiché (indices, zone, filtres) : par défaut, le Nasdaq 100.
+        const sorted = [...this.scoped()].sort((a, b) => b.quick.score - a.quick.score);
+        // Meilleures notes, puis les plus mauvaises (pour repérer les ventes confirmées).
+        const top = sorted.slice(0, AUTO_TOP).map(s => s.symbol);
+        const bottom = sorted.slice(AUTO_TOP).slice(-AUTO_BOTTOM).map(s => s.symbol);
+        this.deepSvc.enqueue([...top, ...bottom]);
       });
     });
   }
@@ -436,7 +449,7 @@ export class TargetsV2Page {
   }
 }
 
-function loadPrefs(): { profile?: Profile; zone?: Zone; minCap?: number; horizon?: Horizon; useContext?: boolean; deepCount?: number } {
+function loadPrefs(): { profile?: Profile; zone?: Zone; minCap?: number; horizon?: Horizon; useContext?: boolean; deepCount?: number; indices?: IndexId[] } {
   try {
     return JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}');
   } catch {

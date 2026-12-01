@@ -32,7 +32,12 @@ export async function getChart(symbol, interval, range, prepost = false) {
   if (!INTERVALS.has(interval) || !RANGES.has(range)) throw Object.assign(new Error('Intervalle ou période invalide'), { status: 400 });
   const intraday = /m$|h$/.test(interval);
   return cached(`chart:${symbol}:${interval}:${range}:${prepost}`, intraday ? 15_000 : 600_000, async () => {
-    const url = `${YAHOO}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${interval}&range=${range}&includePrePost=${prepost}&events=div%2Csplit`;
+    // « max » en semaines / mois : Yahoo ne renvoie alors qu'un point par trimestre ; des dates explicites
+    // donnent l'historique complet à la granularité demandée.
+    const span = range === 'max' && (interval === '1mo' || interval === '1wk')
+      ? `period1=-2208988800&period2=${Math.floor(Date.now() / 1000)}`
+      : `range=${range}`;
+    const url = `${YAHOO}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${interval}&${span}&includePrePost=${prepost}&events=div%2Csplit`;
     const json = await fetchJson(url);
     const result = json?.chart?.result?.[0];
     if (!result) throw Object.assign(new Error(json?.chart?.error?.description ?? `Symbole inconnu : ${symbol}`), { status: 404 });

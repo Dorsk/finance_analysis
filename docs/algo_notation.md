@@ -240,19 +240,20 @@ Le score lui-même n'est pas modifié : l'aiguille de la jauge reste à sa place
 
 Les sources Yahoo ne sont pas officielles et leur format peut changer. Un module vide renvoie `{}`, que la fonction `raw()` convertit en `null`.
 
-## Hall of Targets v2
+## Hall of Targets
 
 La page `#/hall-of-targets-v2` applique cet algorithme à l'univers S&P 500, Nasdaq 100, Dow Jones et STOXX 600 (~1 100 valeurs), en deux étages.
 
 ```
  ~1 100 valeurs ──► NOTE RAPIDE (toutes)                         ──► classement, carte des secteurs
-                     facteurs v1 : tendance, analystes,
+                     facteurs : tendance, analystes,
                      valorisation, croissance (profil)
                      + 15 % contexte de marché de la zone
                      + garde-fou : « fort » si ≥ 3 facteurs
                        connus et ≥ 60 % dans le même sens
                           │
-                          ▼  top 20 automatique, puis « Analyser N de plus »
+                          ▼  100 meilleures + 25 plus mauvaises du périmètre automatiquement,
+                          ▼  puis « Analyser N de plus »
                      ANALYSE COMPLÈTE (même buildPillars que le panneau Trading,
                      technique sur bougies journalières, horizon Swing ou Long terme)
                           │
@@ -264,7 +265,7 @@ La page `#/hall-of-targets-v2` applique cet algorithme à l'univers S&P 500, Nas
 | Élément | Fichier |
 |---|---|
 | Note rapide v2, climat, synthèse d'une analyse, pièges, export CSV | [src/app/core/targets-v2.ts](../src/app/core/targets-v2.ts) |
-| Facteurs de la note rapide (v1) | [src/app/core/targets.ts](../src/app/core/targets.ts) |
+| Facteurs de la note rapide | [src/app/core/targets.ts](../src/app/core/targets.ts) |
 | File d'analyse complète (3 en parallèle, résultats gardés pendant la session) | [src/app/services/deep-analysis.ts](../src/app/services/deep-analysis.ts) |
 | Page | [src/app/pages/targets-v2/](../src/app/pages/targets-v2/) |
 | Assemblage commun des piliers | `buildPillars` dans [analysis.ts](../src/app/core/analysis.ts) |
@@ -284,9 +285,9 @@ Si la case « Contexte de marché » est cochée, la note rapide vaut `0,85 × f
 **Sections** :
 
 - **Meilleures convictions** : valeurs analysées en profondeur, avec une note > 0,1 et une confiance au moins moyenne.
-- **Pièges potentiels** : note rapide ≥ 0,3, alors que l'actualité ou la dynamique est ≤ −0,25.
+- **Pièges potentiels** : note rapide ≥ 0,2 (60/100), alors que l'actualité ou la dynamique est ≤ −0,15, ou que la note complète est inférieure d'au moins 0,3 (15 points).
 - **Révisions en hausse** : pilier dynamique ≥ 0,4.
-- **Résultats imminents** : publication dans moins de 10 jours.
+- **Résultats imminents** : publication dans moins de 10 jours, pour toutes les valeurs affichées (date issue des cotations groupées, `earningsTimestampStart`).
 - **Ventes confirmées** : note < −0,1, confiance au moins moyenne.
 - **Carte des secteurs** : note finale moyenne par secteur et par région.
 
@@ -299,7 +300,7 @@ Si la case « Contexte de marché » est cochée, la note rapide vaut `0,85 × f
 - Les seuils fondamentaux sont absolus : un PER de 35 est normal dans la tech et cher dans la banque.
 - La dynamique est pauvre hors des États-Unis : pas d'historique de recommandations, ni de données sur les initiés ou le découvert pour la plupart des valeurs européennes.
 - Aucun backtest : les poids et les seuils sont des choix raisonnés, pas des valeurs optimisées.
-- Le **Hall of Targets v1** n'utilise que la note rapide, sans contexte ni garde-fou. La v2 n'analyse en profondeur que les valeurs demandées : environ 1 s par valeur, 3 en parallèle.
+- Le **Hall of Targets** n'analyse en profondeur que les valeurs demandées : environ 1 s par valeur, 3 en parallèle. Les autres n'ont que la note rapide.
 - L'actualité des petites valeurs européennes est souvent trop maigre pour être notée : le pilier vaut alors « n.d. ».
 
 ## Pistes d'évolution
@@ -307,7 +308,7 @@ Si la case « Contexte de marché » est cochée, la note rapide vaut `0,85 × f
 1. **Notation de l'actualité par une IA** (API Claude), à la place ou en complément du lexique. Elle comprendrait le sens réel du titre et le lien avec la société. Il faut une clé API, et cela a un coût par appel : à mettre en cache par titre.
 2. **Fondamentaux comparés au secteur** : percentiles calculés sur l'univers du Hall of Targets, qui contient déjà les secteurs.
 3. **Backtest** : rejouer le score sur l'historique (techniques et tendance au moins) pour calibrer les poids et les seuils.
-4. **Hall of Targets v2** : garder les analyses complètes entre deux sessions (fichier côté serveur), pour ne pas tout relancer à chaque visite ; analyse planifiée chaque nuit du top 100.
+4. **Hall of Targets** : garder les analyses complètes entre deux sessions (fichier côté serveur), pour ne pas tout relancer à chaque visite ; analyse planifiée chaque nuit du top 100.
 5. **Régime de marché** : rendre la pondération dépendante du VIX, par exemple plus de poids au contexte quand VIX > 30.
 6. Enrichir le lexique à partir des faux positifs constatés. Chaque correction doit s'accompagner d'un cas dans `sentiment.spec.ts`.
 

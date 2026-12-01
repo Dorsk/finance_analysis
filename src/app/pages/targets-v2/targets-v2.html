@@ -1,8 +1,8 @@
 <div class="wrap page">
   <header class="page-head">
     <div class="stack" style="gap:4px">
-      <p class="eyebrow">S&amp;P 500 · Nasdaq 100 · Dow Jones · STOXX 600 · v2</p>
-      <h1 class="page-title">Hall of Targets v2</h1>
+      <p class="eyebrow">S&amp;P 500 · Nasdaq 100 · Dow Jones · STOXX 600</p>
+      <h1 class="page-title">Hall of Targets</h1>
       <p class="lede">Présélection rapide de {{ scored().length || '…' }} actions, puis <b>analyse complète</b> des meilleures :
         technique, tendance, fondamentaux, consensus, révisions, initiés, actualité de la société et contexte mondial.</p>
     </div>
@@ -133,7 +133,8 @@
       <span class="grow"></span>
       <label class="field inline narrow"><span>Suivantes du classement</span>
         <select [ngModel]="deepCount()" (ngModelChange)="deepCount.set(+$event)">
-          <option [value]="10">10</option><option [value]="25">25</option><option [value]="50">50</option><option [value]="100">100</option></select></label>
+          <option [value]="10">10</option><option [value]="25">25</option><option [value]="50">50</option><option [value]="100">100</option>
+          <option [value]="200">200</option><option [value]="500">500</option></select></label>
       <button type="button" class="btn btn-primary" (click)="analyzeTop()" [disabled]="!rows().length">Analyser {{ deepCount() }} de plus</button>
       @if (deepSvc.running()) { <button type="button" class="btn" (click)="deepSvc.cancel()">Arrêter</button> }
     </div>
@@ -191,57 +192,58 @@
     </section>
   }
 
-  <!-- À surveiller -->
-  @if (deepDone().length) {
-    <section class="watch" aria-label="Signaux à surveiller">
+  <!-- À surveiller + carte des secteurs, sur une même ligne -->
+  @if (deepDone().length || heatmap().rows.length > 1) {
+    <section class="watch" aria-label="Signaux à surveiller et carte des secteurs">
+      @if (deepDone().length) {
       <article class="card">
-        <p class="card-title">Pièges potentiels</p>
-        <p class="faint small">Bonne note rapide, mais l'analyse complète la contredit.</p>
+        <p class="card-title">Pièges potentiels <span class="count">{{ watch().traps.length }}</span></p>
+        <p class="faint small">Note rapide ≥ 60, contredite par l'actualité, les révisions ou l'analyse complète.</p>
         <ul class="wl">
           @for (x of watch().traps; track x.s.symbol) {
-            <li (click)="open(x.s.symbol)"><span class="sym">{{ x.s.symbol }}</span><span class="why">{{ x.why }}</span>
+            <li (click)="open(x.s.symbol)" [title]="x.s.name + ' : note rapide ' + note(x.s.quick.score) + ' → note complète ' + note(x.s.final)"><span class="sym">{{ x.s.symbol }}</span><span class="why"><span>{{ x.why }}</span><small>{{ x.s.name }}</small></span>
               <span class="mono" [class]="zoneClass(x.s.quick.score)">{{ note(x.s.quick.score) }}</span><span class="faint">→</span>
               <span class="mono" [class]="zoneClass(x.s.final)">{{ note(x.s.final) }}</span></li>
           } @empty { <li class="faint small">Aucun parmi les valeurs analysées.</li> }
         </ul>
       </article>
       <article class="card">
-        <p class="card-title">Révisions en hausse</p>
+        <p class="card-title">Révisions en hausse <span class="count">{{ watch().rising.length }}</span></p>
         <p class="faint small">Analystes qui relèvent prévisions et objectifs.</p>
         <ul class="wl">
           @for (s of watch().rising; track s.symbol) {
-            <li (click)="open(s.symbol)"><span class="sym">{{ s.symbol }}</span><span class="why">{{ s.name }}</span>
-              <span class="mono" [class]="zoneClass(s.deep!.pillars.revisions)">{{ s.deep!.pillars.revisions! | num: 2 : true }}</span></li>
+            <li (click)="open(s.symbol)"><span class="sym">{{ s.symbol }}</span><span class="why"><span>{{ s.name }}</span><small>{{ s.sector }} · note {{ note(s.final) }}</small></span>
+              <span class="mono" [class]="zoneClass(s.deep!.pillars.revisions)" title="Note du pilier Dynamique (−1 … +1)">{{ s.deep!.pillars.revisions! | num: 2 : true }}</span></li>
           } @empty { <li class="faint small">Aucune parmi les valeurs analysées.</li> }
         </ul>
       </article>
       <article class="card">
-        <p class="card-title">Résultats imminents</p>
-        <p class="faint small">Publication dans moins de 10 jours : volatilité.</p>
+        <p class="card-title">Résultats imminents <span class="count">{{ watch().earnings.length }}</span></p>
+        <p class="faint small">Publication dans moins de 10 jours : volatilité. Toutes les valeurs affichées.</p>
         <ul class="wl">
           @for (s of watch().earnings; track s.symbol) {
-            <li (click)="open(s.symbol)"><span class="sym">{{ s.symbol }}</span><span class="why">{{ s.nextEarnings | when: false }}</span>
+            <li (click)="open(s.symbol)"><span class="sym">{{ s.symbol }}</span><span class="why"><span>{{ s.nextEarnings | when: false }} · {{ s.earningsIn === 0 ? 'aujourd’hui' : 'J-' + s.earningsIn }}</span><small>{{ s.name }}</small></span>
+              <span class="mono" [class]="zoneClass(s.final)" title="Note finale sur 100">{{ note(s.final) }}</span>
               <span class="chip" [class]="verdictClass(s.verdictFinal)">{{ verdictLabels[s.verdictFinal] }}</span></li>
           } @empty { <li class="faint small">Aucun parmi les valeurs analysées.</li> }
         </ul>
       </article>
       <article class="card">
-        <p class="card-title">Ventes confirmées</p>
+        <p class="card-title">Ventes confirmées <span class="count">{{ watch().sells.length }}</span></p>
         <p class="faint small">Analyse complète à la vente, confiance au moins moyenne.</p>
         <ul class="wl">
           @for (s of watch().sells; track s.symbol) {
-            <li (click)="open(s.symbol)"><span class="sym">{{ s.symbol }}</span><span class="why">{{ s.name }}</span>
+            <li (click)="open(s.symbol)"><span class="sym">{{ s.symbol }}</span><span class="why"><span>{{ s.name }}</span><small>confiance {{ s.deep!.synthesis.confidence | lowercase }} · {{ s.changePct | pct }} aujourd’hui</small></span>
+              <span class="mono" [class]="zoneClass(s.final)" title="Note finale sur 100">{{ note(s.final) }}</span>
               <span class="chip" [class]="verdictClass(s.verdictFinal)">{{ verdictLabels[s.verdictFinal] }}</span></li>
           } @empty { <li class="faint small">Aucune parmi les valeurs analysées.</li> }
         </ul>
       </article>
-    </section>
-  }
-
-  <!-- Heatmap -->
-  @if (heatmap().rows.length > 1) {
-    <details class="card heat" open>
-      <summary class="card-title">Carte des secteurs <span class="faint small">note finale moyenne sur 100 · clic : filtrer</span></summary>
+      }
+      @if (heatmap().rows.length > 1) {
+      <article class="card heat">
+        <p class="card-title">Carte des secteurs</p>
+        <p class="faint small">Note finale moyenne sur 100 · clic : filtrer</p>
       <div class="table-wrap">
         <table class="heatmap">
           <thead><tr><th>Secteur</th><th class="num">Tout</th>
@@ -263,7 +265,9 @@
           </tbody>
         </table>
       </div>
-    </details>
+      </article>
+      }
+    </section>
   }
 
   <!-- Classement -->
@@ -408,9 +412,9 @@
       <li><b>Analyse complète</b> : exactement la même que le panneau Analyse du poste de trading (technique journalière, tendance et
         force relative, fondamentaux, consensus, dynamique des révisions et des initiés, actualité de la société, contexte mondial),
         avec ses garde-fous et son indice de confiance. Elle remplace la note rapide dans la « note finale ».</li>
-      <li>Les 20 meilleures notes rapides sont analysées automatiquement à la première visite ; le bouton « Analyser le top »
+      <li>Les 100 meilleures notes rapides du périmètre affiché (par défaut le Nasdaq 100) sont analysées automatiquement à la première visite, ainsi que les 25 plus mauvaises (pour les ventes) ; le bouton « Analyser le top »
         traite les premières lignes du classement affiché (3 en parallèle, environ 1 s par valeur). Résultats gardés pendant la session.</li>
-      <li><b>Pièges potentiels</b> : note rapide ≥ 65/100 mais actualité ou révisions franchement négatives.</li>
+      <li><b>Pièges potentiels</b> : note rapide ≥ 60/100, mais actualité ou révisions négatives (≤ −0,15), ou note complète inférieure d'au moins 15 points.</li>
       <li>Détail de l'algorithme : <code>docs/algo_notation.md</code>. Présélection, pas un conseil d'investissement.</li>
     </ul>
   </details>
