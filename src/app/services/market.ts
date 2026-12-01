@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Candle } from '../core/indicators';
 import { Fundamentals } from '../core/analysis';
+import { NewsHeadline } from '../core/sentiment';
 import { Order } from '../core/models';
 import { applyTicks, ORDER_LABELS } from '../core/orders';
 import { computeLedger } from '../core/ledger';
@@ -183,6 +184,13 @@ export class MarketService {
   /** Données fondamentales (actions) ou caractéristiques du fonds (ETF). */
   fundamentals(symbol: string): Promise<Fundamentals> {
     return firstValueFrom(this.http.get<Fundamentals>('/api/fundamentals', { params: { symbol } }));
+  }
+
+  /** Titres récents sur la société (si `symbol`) et sur le contexte économique mondial. */
+  sentiment(symbol: string | null, world = true): Promise<{ name: string | null; stock: NewsHeadline[]; world: NewsHeadline[] }> {
+    const params: Record<string, string> = symbol ? { symbol } : {};
+    if (!world) params['world'] = '0';
+    return firstValueFrom(this.http.get<{ name: string | null; stock: NewsHeadline[]; world: NewsHeadline[] }>('/api/sentiment', { params }));
   }
 
   /** Cours de plusieurs symboles (ajoutés au cache en direct). Les symboles inconnus reviennent avec `error`. */

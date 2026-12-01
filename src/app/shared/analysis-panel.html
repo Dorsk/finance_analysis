@@ -19,9 +19,16 @@
   @if (s) {
     <p class="score mono">{{ s.score | num: 2 : true }} <span class="faint">/ ±1</span></p>
     <p class="agree faint">{{ s.agreement.with }} pilier(s) sur {{ s.agreement.total }} dans ce sens · horizon {{ horizonLabels[horizon()] | lowercase }}</p>
+    <p class="confidence">Confiance <b [class]="s.confidence === 'Élevée' ? 'z-sb' : s.confidence === 'Moyenne' ? 'z-n' : 'z-s'">{{ s.confidence }}</b>
+      <span class="faint">· données {{ s.coverage * 100 | num: 0 }} %</span></p>
   }
 </div>
 
+@if (s?.capped) { <p class="notice">{{ s!.capped }}</p> }
+@if (earningsSoon(); as e) {
+  <p class="banner small">Résultats le <b>{{ e.date | when }}</b> ({{ e.days === 0 ? 'aujourd’hui' : 'dans ' + e.days + ' j' }}) :
+    forte volatilité possible, le signal est moins fiable autour de cette date.</p>
+}
 @if (error()) { <p class="notice">{{ error() }}</p> }
 
 <ul class="pillars">
@@ -53,8 +60,14 @@
             }
             <table class="sig">
               @for (x of g.signals; track x.name) {
-                <tr><td>{{ x.name }}</td><td class="num">{{ x.value }}</td>
-                  <td class="num"><span class="chip" [class]="zoneClass(x.score)">{{ voteLabel(x.score) }}</span></td></tr>
+                @if (x.link) {
+                  <tr class="headline"><td colspan="2"><a [href]="x.link" target="_blank" rel="noopener">{{ x.name }}</a>
+                    <span class="faint src">{{ x.value }}</span></td>
+                    <td class="num"><span class="chip" [class]="zoneClass(x.score)">{{ voteLabel(x.score) }}</span></td></tr>
+                } @else {
+                  <tr><td>{{ x.name }}</td><td class="num">{{ x.value }}</td>
+                    <td class="num"><span class="chip" [class]="zoneClass(x.score)">{{ voteLabel(x.score) }}</span></td></tr>
+                }
               }
             </table>
           }

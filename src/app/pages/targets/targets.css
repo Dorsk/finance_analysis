@@ -52,3 +52,5 @@
 .score-bar { display: inline-block; width: 70px; vertical-align: middle; }
 .range { display: inline-block; position: relative; width: 60px; height: 4px; border-radius: 2px; background: var(--rule-strong); vertical-align: middle; }
 .range .mark { position: absolute; top: -3px; width: 3px; height: 10px; margin-left: -1.5px; border-radius: 1px; background: var(--ink); }
+.price-range .row { gap: 6px; flex-wrap: nowrap; }
+.price-range input { width: 84px; }

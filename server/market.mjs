@@ -134,8 +134,8 @@ const decode = s =>
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&')
     .replace(/<[^>]+>/g, '').trim();
 
-function parseRss(xml, symbol, source) {
-  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 15).map(([, item]) => {
+function parseRss(xml, symbol, source, limit = 15) {
+  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, limit).map(([, item]) => {
     const tag = name => decode(item.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`))?.[1] ?? '');
     const title = tag('title');
     const publisher = tag('source') || source;
@@ -150,8 +150,8 @@ function parseRss(xml, symbol, source) {
   });
 }
 
-async function yahooNews(symbol) {
-  const json = await fetchJson(`${YAHOO}/v1/finance/search?q=${encodeURIComponent(symbol)}&quotesCount=0&newsCount=12`);
+async function yahooNews(symbol, count = 12) {
+  const json = await fetchJson(`${YAHOO}/v1/finance/search?q=${encodeURIComponent(symbol)}&quotesCount=0&newsCount=${count}`);
   // La recherche Yahoo renvoie aussi des articles sans rapport : on garde ceux qui citent la valeur.
   return (json.news ?? []).filter(n => n.relatedTickers?.includes(symbol)).map(n => ({
     id: n.uuid ?? n.link,
@@ -163,9 +163,10 @@ async function yahooNews(symbol) {
   }));
 }
 
-async function googleNews(query, symbol) {
-  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=fr&gl=FR&ceid=FR:fr`;
-  return parseRss(await fetchText(url), symbol, 'Google Actualités');
+async function googleNews(query, symbol, lang = 'fr', limit = 15) {
+  const loc = lang === 'en' ? 'hl=en-US&gl=US&ceid=US:en' : 'hl=fr&gl=FR&ceid=FR:fr';
+  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&${loc}`;
+  return parseRss(await fetchText(url), symbol, 'Google Actualités', limit).map(n => ({ ...n, lang }));
 }
 
 /**
@@ -208,7 +209,55 @@ export async function yahooSession(force = false) {
 /** Valeur brute Yahoo ({ raw, fmt } ou nombre) ; null si absente. */
 const raw = v => (v && typeof v === 'object' ? (typeof v.raw === 'number' ? v.raw : null) : typeof v === 'number' ? v : null);
 
-const MODULES = 'financialData,defaultKeyStatistics,summaryDetail,recommendationTrend,fundProfile,assetProfile,price';
+const MODULES = 'financialData,defaultKeyStatistics,summaryDetail,recommendationTrend,fundProfile,assetProfile,price,' +
+  'earningsTrend,upgradeDowngradeHistory,netSharePurchaseActivity,calendarEvents,earningsHistory';
+
+/** Note moyenne d'une ligne de recommandations (1 = achat fort … 5 = vente forte). */
+function recoMean(t) {
+  if (!t) return null;
+  const n = t.strongBuy + t.buy + t.hold + t.sell + t.strongSell;
+  return n ? (t.strongBuy + 2 * t.buy + 3 * t.hold + 4 * t.sell + 5 * t.strongSell) / n : null;
+}
+
+/** Dynamique des estimations, des recommandations et des initiés. */
+function momentumData(x) {
+  const now = Date.now() / 1000;
+  // Révisions du BPA (exercice en cours et suivant) : analystes ayant relevé / abaissé sur 30 jours,
+  // et évolution de l'estimation moyenne sur 90 jours.
+  const years = (x.earningsTrend?.trend ?? []).filter(t => t.period === '0y' || t.period === '+1y');
+  let up30 = 0, down30 = 0;
+  const drift = {};
+  for (const t of years) {
+    up30 += raw(t.epsRevisions?.upLast30days) ?? 0;
+    down30 += raw(t.epsRevisions?.downLast30days) ?? 0;
+    const cur = raw(t.epsTrend?.current), ago = raw(t.epsTrend?.['90daysAgo']);
+    drift[t.period] = cur !== null && ago ? cur / ago - 1 : null;
+  }
+  // Relèvements / abaissements de recommandation et d'objectif sur 90 jours.
+  const all = x.upgradeDowngradeHistory?.history ?? [];
+  const hist = all.filter(h => h.epochGradeDate > now - 90 * 86400);
+  const trend = x.recommendationTrend?.trend ?? [];
+  const ins = x.netSharePurchaseActivity ?? {};
+  const buys = raw(ins.buyInfoCount) ?? 0, sells = raw(ins.sellInfoCount) ?? 0;
+  const dates = (x.calendarEvents?.earnings?.earningsDate ?? []).map(raw).filter(d => d && d > now - 86400);
+  return {
+    epsRevisions: years.some(t => raw(t.epsTrend?.current) !== null)
+      ? { up30, down30, drift0y: drift['0y'] ?? null, drift1y: drift['+1y'] ?? null }
+      : null,
+    gradeChanges: all.length
+      ? {
+          up: hist.filter(h => h.action === 'up').length,
+          down: hist.filter(h => h.action === 'down').length,
+          ptRaised: hist.filter(h => h.priceTargetAction === 'Raises').length,
+          ptLowered: hist.filter(h => h.priceTargetAction === 'Lowers').length,
+        }
+      : null,
+    recoTrend: trend.length > 1 ? { now: recoMean(trend[0]), before: recoMean(trend.at(-1)), months: trend.length - 1 } : null,
+    insiders: buys + sells > 0 ? { buys, sells } : null,
+    nextEarnings: dates.length ? Math.min(...dates) : null,
+    surprises: (x.earningsHistory?.history ?? []).map(e => raw(e.surprisePercent)).filter(v => v !== null),
+  };
+}
 
 export async function getFundamentals(symbol) {
   return cached(`fund:${symbol}`, 6 * 3600_000, async () => {
@@ -230,6 +279,7 @@ export async function getFundamentals(symbol) {
     const trend = x.recommendationTrend?.trend?.find(t => t.period === '0m') ?? null;
     return {
       symbol,
+      name: x.price?.longName ?? x.price?.shortName ?? null,
       type: x.price?.quoteType ?? '',
       sector: x.assetProfile?.sector ?? null,
       industry: x.assetProfile?.industry ?? null,
@@ -265,6 +315,62 @@ export async function getFundamentals(symbol) {
       ytdReturn: raw(ks.ytdReturn),
       threeYearReturn: raw(ks.threeYearAverageReturn),
       fiveYearReturn: raw(ks.fiveYearAverageReturn),
+      shortFloat: raw(ks.shortPercentOfFloat),
+      shortRatio: raw(ks.shortRatio),
+      ...momentumData(x),
     };
   });
+}
+
+// ---- Actualité pour l'analyse de sentiment ---------------------------------------------------------
+// Titres bruts (notés côté application) : la société en français et en anglais, et le contexte mondial.
+
+/** Nom de société sans forme juridique, pour des recherches plus larges. */
+const LEGAL = /[,.]?\s+(inc|corp|corporation|company|co|ltd|limited|plc|s\.?a|s\.?e|n\.?v|a\.?g|se|sa|ag|nv|group|holdings?|incorporated)\.?$/i;
+const cleanName = n => {
+  let s = n.trim();
+  for (let i = 0; i < 3 && LEGAL.test(s); i++) s = s.replace(LEGAL, '').trim();
+  return s || n;
+};
+
+const WORLD_QUERIES = [
+  ['stock market when:1d', 'en'],
+  ['global economy OR recession OR inflation when:2d', 'en'],
+  ['Federal Reserve OR ECB interest rates when:3d', 'en'],
+  ['war OR tariffs OR sanctions markets when:2d', 'en'],
+  ['bourse marchés actions when:1d', 'fr'],
+  ['économie mondiale OR BCE OR Fed when:2d', 'fr'],
+];
+
+const dedupe = list => {
+  const seen = new Set();
+  return list
+    .filter(n => n.title && !seen.has(n.title.toLowerCase()) && seen.add(n.title.toLowerCase()))
+    .sort((a, b) => (b.time ?? 0) - (a.time ?? 0));
+};
+
+async function worldNews() {
+  const settled = await Promise.allSettled(WORLD_QUERIES.map(([q, lang]) => googleNews(q, null, lang, 20)));
+  return dedupe(settled.flatMap(s => (s.status === 'fulfilled' ? s.value : []))).slice(0, 100);
+}
+
+/** Titres récents sur la société (Yahoo + Google FR/EN) et sur le contexte mondial. */
+export async function getSentiment(symbol, includeWorld = true) {
+  const worldJob = includeWorld ? cached('sent:world', 900_000, worldNews) : Promise.resolve([]);
+  let name = null;
+  let stock = [];
+  if (symbol) {
+    name = (await getFundamentals(symbol).catch(() => null))?.name ?? null;
+    // « LVMH Moët Hennessy - Louis Vuitton, Société Européenne » → « LVMH Moët Hennessy ».
+    const short = name ? cleanName(name.split(/,| - /)[0]) : null;
+    const jobs = [cached(`sent:y:${symbol}`, 600_000, async () => (await yahooNews(symbol, 25)).map(n => ({ ...n, lang: 'en' })))];
+    if (short) {
+      jobs.push(cached(`sent:gfr:${short}`, 600_000, () => googleNews(`"${short}" when:7d`, symbol, 'fr', 25)));
+      jobs.push(cached(`sent:gen:${short}`, 600_000, () => googleNews(`"${short}" stock OR shares when:7d`, symbol, 'en', 25)));
+    }
+    const settled = await Promise.allSettled(jobs);
+    stock = dedupe(settled.flatMap(s => (s.status === 'fulfilled' ? s.value : []))).slice(0, 80);
+  }
+  const world = await worldJob.catch(() => []);
+  return { symbol, name, stock, world };
 }

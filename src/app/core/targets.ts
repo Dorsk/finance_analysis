@@ -15,6 +15,8 @@ export interface TargetStock {
   indices: IndexId[];
   currency: string;
   price: number;
+  /** Cours converti en euros (absent si la devise est inconnue). */
+  priceEur?: number | null;
   changePct: number | null;
   marketCapEur: number | null;
   forwardPE: number | null;

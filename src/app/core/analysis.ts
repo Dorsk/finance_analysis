@@ -8,15 +8,22 @@
 //    pour un ETF, qualité du fonds (frais, encours, liquidité).
 //  - Pondération selon l'horizon (intraday, swing, long terme) ; un pilier sans données est ignoré.
 //  - Seuils : > 0,5 achat fort · > 0,1 achat · ±0,1 neutre · < −0,1 vente · < −0,5 vente forte.
+//  - Dynamique : révisions des bénéfices attendus, relèvements / abaissements, surprises de résultats, initiés,
+//    ventes à découvert (les révisions de BPA font partie des signaux les plus étudiés en finance).
+//  - Actualité de la société et contexte mondial (VIX, indice de référence, actualité macro / géopolitique),
+//    notés par mots-clés (voir sentiment.ts).
+//  - Garde-fous : un verdict « fort » exige que la majorité des piliers aillent dans le même sens et une
+//    couverture suffisante des données ; sinon il est ramené à achat / vente simple.
 // Les seuils fondamentaux sont absolus (pas de comparaison sectorielle) : à interpréter avec le secteur.
 
+import { SentimentSummary } from './sentiment';
 import {
   Candle, adx, atr, awesome, cci, ema, hma, ichimoku, macd, momentum, rsi, sma, stochRsi, stochastic, ultimate, vwma, williamsR,
 } from './indicators';
 
 export type Verdict = 'STRONG_BUY' | 'BUY' | 'NEUTRAL' | 'SELL' | 'STRONG_SELL';
 export type Horizon = 'intraday' | 'swing' | 'long';
-export type PillarId = 'technical' | 'trend' | 'fundamentals' | 'consensus' | 'fund';
+export type PillarId = 'technical' | 'trend' | 'fundamentals' | 'consensus' | 'fund' | 'revisions' | 'news' | 'macro';
 
 export const VERDICT_LABELS: Record<Verdict, string> = {
   STRONG_BUY: 'Achat fort', BUY: 'Achat', NEUTRAL: 'Neutre', SELL: 'Vente', STRONG_SELL: 'Vente forte',
@@ -37,6 +44,8 @@ export interface Signal {
   /** −1 (vente) … +1 (achat). */
   score: number;
   group?: string;
+  /** Lien de l'article (titres d'actualité). */
+  link?: string;
 }
 
 export interface Pillar {
@@ -128,7 +137,27 @@ export function technicalPillar(candles: Candle[], label = 'Technique'): Pillar 
 
 // ---- Tendance de fond / momentum (bougies journalières) ------------------------------------------
 
-export function trendPillar(daily: Candle[]): Pillar {
+/** Dernière clôture à la date `t` ou avant (calendriers de cotation différents). */
+function closeAt(candles: Candle[], t: number): number | null {
+  for (let i = candles.length - 1; i >= 0; i--) if (candles[i].t <= t) return candles[i].c;
+  return null;
+}
+
+/** Indice de référence selon la place de cotation (suffixe Yahoo). */
+export function benchmarkFor(symbol: string): { symbol: string; label: string } {
+  const sfx = symbol.includes('.') ? symbol.slice(symbol.lastIndexOf('.') + 1).toUpperCase() : '';
+  const map: Record<string, [string, string]> = {
+    PA: ['^FCHI', 'CAC 40'], DE: ['^GDAXI', 'DAX'], F: ['^GDAXI', 'DAX'], L: ['^FTSE', 'FTSE 100'], SW: ['^SSMI', 'SMI'],
+    AS: ['^AEX', 'AEX'], BR: ['^BFX', 'BEL 20'], MI: ['FTSEMIB.MI', 'FTSE MIB'], MC: ['^IBEX', 'IBEX 35'], ST: ['^OMX', 'OMXS30'],
+    TO: ['^GSPTSE', 'TSX'], T: ['^N225', 'Nikkei 225'], HK: ['^HSI', 'Hang Seng'],
+  };
+  const hit = map[sfx];
+  if (hit) return { symbol: hit[0], label: hit[1] };
+  if (sfx && sfx !== 'US') return { symbol: '^STOXX', label: 'STOXX 600' };
+  return { symbol: '^GSPC', label: 'S&P 500' };
+}
+
+export function trendPillar(daily: Candle[], bench: Candle[] = [], benchLabel = 'indice'): Pillar {
   if (daily.length < 60) return { id: 'trend', label: 'Tendance de fond', score: null, signals: [], note: 'Moins de 3 mois d’historique.' };
   const closes = daily.map(c => c.c);
   const price = closes.at(-1)!;
@@ -148,6 +177,17 @@ export function trendPillar(daily: Candle[]): Pillar {
   if (hi > lo) {
     const pos = (price - lo) / (hi - lo);
     signals.push({ name: 'Position 52 semaines', value: `${Math.round(pos * 100)} %`, score: clamp((pos - 0.5) * 2) });
+  }
+  // Force relative : l'action fait-elle mieux que son marché ? (même période calendaire)
+  if (bench.length > 60) {
+    for (const [label, days] of [['3 mois', 63], ['6 mois', 126]] as const) {
+      if (closes.length <= days) continue;
+      const t0 = daily[daily.length - 1 - days].t;
+      const b0 = closeAt(bench, t0), b1 = bench.at(-1)!.c;
+      if (!b0) continue;
+      const diff = (price / closes[closes.length - 1 - days] - 1) - (b1 / b0 - 1);
+      signals.push({ name: `Force relative ${label} vs ${benchLabel}`, value: pct(diff), score: clamp(diff / 0.1) });
+    }
   }
   const ad = last(adx(daily, 14).adx);
   if (ad !== null) signals.push({ name: 'Force de tendance (ADX)', value: `${f2(ad, 0)} ${ad > 25 ? 'forte' : ad > 20 ? 'modérée' : 'faible'}`, score: 0 });
@@ -192,6 +232,22 @@ export interface Fundamentals {
   ytdReturn: number | null;
   threeYearReturn: number | null;
   fiveYearReturn: number | null;
+  // Dynamique (absents sur les anciennes réponses ou les ETF)
+  name?: string | null;
+  shortFloat?: number | null;
+  shortRatio?: number | null;
+  /** Analystes ayant relevé / abaissé leur BPA sur 30 j (exercices en cours et suivant), dérive de l'estimation sur 90 j. */
+  epsRevisions?: { up30: number; down30: number; drift0y: number | null; drift1y: number | null } | null;
+  /** Sur 90 jours : relèvements / abaissements de recommandation et d'objectif de cours. */
+  gradeChanges?: { up: number; down: number; ptRaised: number; ptLowered: number } | null;
+  /** Recommandation moyenne (1 = achat fort … 5 = vente forte) aujourd'hui et il y a `months` mois. */
+  recoTrend?: { now: number | null; before: number | null; months: number } | null;
+  /** Transactions des dirigeants sur 6 mois (nombre d'opérations). */
+  insiders?: { buys: number; sells: number } | null;
+  /** Prochaine publication de résultats (secondes Unix). */
+  nextEarnings?: number | null;
+  /** Surprises de BPA des derniers trimestres (0,05 = +5 %). */
+  surprises?: number[];
 }
 
 export function fundamentalsPillar(f: Fundamentals | null): Pillar {
@@ -237,6 +293,119 @@ export function consensusPillar(f: Fundamentals | null, price: number | null): P
     p.signals.push({ name: 'Potentiel vers l’objectif moyen', value: pct(up), score: clamp(up / 0.25) });
   }
   p.score = mean(p.signals.map(s => s.score));
+  return p;
+}
+
+// ---- Dynamique : révisions, recommandations, surprises, initiés ------------------------------------
+
+export function revisionsPillar(f: Fundamentals | null): Pillar {
+  const p: Pillar = { id: 'revisions', label: 'Dynamique (révisions, initiés)', score: null, signals: [] };
+  if (!f) return { ...p, note: 'Données indisponibles.' };
+  const add = (group: string, name: string, value: string, score: number) => p.signals.push({ group, name, value, score });
+  const r = f.epsRevisions;
+  if (r) {
+    const n = r.up30 + r.down30;
+    if (n >= 3) add('Estimations', 'Révisions du BPA sur 30 j', `${r.up30} ↑ · ${r.down30} ↓`, clamp((r.up30 - r.down30) / n));
+    const drift = r.drift1y ?? r.drift0y;
+    if (drift !== null) add('Estimations', 'BPA attendu vs il y a 90 j', pct(drift), clamp(drift / 0.05));
+  }
+  const g = f.gradeChanges;
+  if (g) {
+    if (g.up + g.down > 0) add('Analystes', 'Relèvements / abaissements (90 j)', `${g.up} ↑ · ${g.down} ↓`, clamp((g.up - g.down) / Math.max(2, g.up + g.down)));
+    if (g.ptRaised + g.ptLowered >= 2) {
+      add('Analystes', 'Objectifs relevés / abaissés (90 j)', `${g.ptRaised} ↑ · ${g.ptLowered} ↓`, clamp((g.ptRaised - g.ptLowered) / (g.ptRaised + g.ptLowered)));
+    }
+  }
+  const t = f.recoTrend;
+  if (t?.now != null && t.before != null) {
+    // Note plus basse = plus acheteur.
+    const d = t.before - t.now;
+    add('Analystes', `Recommandation vs il y a ${t.months} mois`, `${f2(t.before, 2)} → ${f2(t.now, 2)}`, clamp(d / 0.25));
+  }
+  const s = (f.surprises ?? []).slice(-4);
+  if (s.length >= 2) {
+    const avg = s.reduce((a, b) => a + b, 0) / s.length;
+    const beats = s.filter(v => v > 0).length;
+    add('Résultats', `Surprises de BPA (${s.length} trimestres)`, `${beats}/${s.length} battus · moy. ${pct(avg)}`, clamp(avg / 0.05) * 0.5 + ((beats / s.length) * 2 - 1) * 0.5);
+  }
+  const ins = f.insiders;
+  if (ins && ins.buys + ins.sells >= 3) {
+    // Les ventes des dirigeants sont souvent routinières (rémunération) : leur poids est réduit.
+    const net = (ins.buys - ins.sells) / (ins.buys + ins.sells);
+    add('Initiés et vendeurs à découvert', 'Dirigeants : achats / ventes (6 mois)', `${ins.buys} / ${ins.sells}`, net > 0 ? net : net * 0.4);
+  }
+  if (f.shortFloat !== null && f.shortFloat !== undefined) {
+    add('Initiés et vendeurs à découvert', 'Vendu à découvert (% du flottant)', pct(f.shortFloat), band(-f.shortFloat, [[-0.03, 0.3], [-0.08, 0], [-0.15, -0.5]], -1));
+  }
+  p.score = p.signals.length >= 2 ? mean(p.signals.map(x => x.score)) : null;
+  if (p.score === null) p.note = 'Peu de données de suivi pour cette valeur (fréquent hors États-Unis).';
+  return p;
+}
+
+// ---- Actualité de la société ------------------------------------------------------------------------
+
+const ago = (t: number | null) => {
+  if (!t) return '';
+  const h = (Date.now() / 1000 - t) / 3600;
+  return h < 1 ? 'il y a < 1 h' : h < 48 ? `il y a ${Math.round(h)} h` : `il y a ${Math.round(h / 24)} j`;
+};
+
+/** Titres les plus marquants (forte note et récents) sous forme de signaux. */
+function headlineSignals(s: SentimentSummary, group: string, max: number): Signal[] {
+  const now = Date.now() / 1000;
+  // Impact = intensité du titre, atténuée avec l'âge (un jour divise par deux).
+  const impact = (n: SentimentSummary['items'][number]) => Math.abs(n.score) / (1 + (now - (n.time ?? now - 7 * 86400)) / 86400);
+  return [...s.items]
+    .filter(n => Math.abs(n.score) >= 0.05)
+    .sort((a, b) => impact(b) - impact(a))
+    .slice(0, max)
+    .map(n => ({ group, name: n.title, value: [n.publisher, ago(n.time)].filter(Boolean).join(' · '), score: n.score, link: n.link }));
+}
+
+export function newsPillar(s: SentimentSummary | null): Pillar {
+  const p: Pillar = { id: 'news', label: 'Actualité de la société', score: null, signals: [] };
+  if (!s) return { ...p, note: 'Actualité indisponible.' };
+  p.signals.push({ group: 'Synthèse', name: 'Titres analysés (7 j)', value: `${s.total} · ${s.positive} + · ${s.negative} −`, score: s.score ?? 0 });
+  p.signals.push({ group: 'Synthèse', name: 'Titres des dernières 24 h', value: String(s.last24h), score: 0 });
+  p.signals.push(...headlineSignals(s, 'Titres les plus marquants', 8));
+  p.score = s.score;
+  if (p.score === null) p.note = 'Trop peu de titres porteurs d’une opinion pour conclure.';
+  else p.note = 'Notation par mots-clés des titres (français et anglais), les plus récents pèsent davantage.';
+  return p;
+}
+
+// ---- Contexte de marché et actualité mondiale -----------------------------------------------------------
+
+export function macroPillar(vix: Candle[], bench: Candle[], benchLabel: string, world: SentimentSummary | null): Pillar {
+  const p: Pillar = { id: 'macro', label: 'Contexte mondial', score: null, signals: [] };
+  const add = (group: string, name: string, value: string, score: number) => p.signals.push({ group, name, value, score });
+  if (vix.length > 20) {
+    const v = vix.at(-1)!.c;
+    // Peur faible = environnement porteur ; panique (> 30) = prudence.
+    add('Marché', 'VIX (indice de la peur)', f2(v, 1), band(-v, [[-15, 1], [-20, 0.5], [-25, 0], [-30, -0.5]], -1));
+    const m20 = last(sma(vix.map(c => c.c), 20));
+    if (m20 !== null) add('Marché', 'VIX vs moyenne 20 j', pct(v / m20 - 1), clamp(-(v / m20 - 1) / 0.25));
+  }
+  if (bench.length > 60) {
+    const closes = bench.map(c => c.c), price = closes.at(-1)!;
+    const m200 = last(sma(closes, 200)), m50 = last(sma(closes, 50));
+    if (m200 !== null) add('Marché', `${benchLabel} / MM 200 j`, pct(price / m200 - 1), price > m200 ? 1 : -1);
+    if (m50 !== null) add('Marché', `${benchLabel} / MM 50 j`, pct(price / m50 - 1), price > m50 ? 1 : -1);
+    if (closes.length > 21) {
+      const perf = price / closes[closes.length - 22] - 1;
+      add('Marché', `${benchLabel} sur 1 mois`, pct(perf), clamp(perf / 0.05));
+    }
+  }
+  const market = mean(p.signals.map(x => x.score));
+  if (world) {
+    add('Actualité mondiale', 'Climat de l’actualité économique', `${world.total} titres · ${world.positive} + · ${world.negative} −`, world.score ?? 0);
+    p.signals.push(...headlineSignals(world, 'Titres mondiaux marquants', 6));
+  }
+  const parts = [{ label: 'Marché', score: market }, { label: 'Actualité mondiale', score: world?.score ?? null }];
+  p.parts = parts;
+  // Le marché (mesuré) pèse plus que l'actualité (interprétée par mots-clés).
+  p.score = market !== null && world?.score != null ? market * 0.65 + world.score * 0.35 : market ?? world?.score ?? null;
+  if (p.score === null) p.note = 'Contexte de marché indisponible.';
   return p;
 }
 
@@ -294,13 +463,56 @@ export function riskProfile(daily: Candle[]): Risk {
   };
 }
 
+// ---- Assemblage des piliers (panneau Trading et Hall of Targets v2) --------------------------------
+
+export type InstrumentKind = 'equity' | 'etf' | 'other';
+
+export function kindOf(f: Fundamentals | null): InstrumentKind {
+  const t = f?.type ?? '';
+  return t === 'ETF' || t === 'MUTUALFUND' ? 'etf' : t === 'EQUITY' ? 'equity' : 'other';
+}
+
+export interface PillarInputs {
+  symbol: string;
+  /** Bougies de la notation technique (unité de temps affichée, ou journalier). */
+  candles: Candle[];
+  techLabel: string;
+  daily: Candle[];
+  fund: Fundamentals | null;
+  price: number | null;
+  /** Indice de référence (journalier) et son libellé. */
+  bench: Candle[];
+  benchSymbol: string;
+  benchLabel: string;
+  vix: Candle[];
+  stockNews: SentimentSummary | null;
+  worldNews: SentimentSummary | null;
+  /** Type forcé (sinon déduit des fondamentaux). */
+  kind?: InstrumentKind;
+}
+
+/** Liste des piliers applicables à un titre, dans l'ordre d'affichage. */
+export function buildPillars(x: PillarInputs): Pillar[] {
+  const kind = x.kind ?? kindOf(x.fund);
+  // Un indice n'a pas de force relative face à lui-même.
+  const relBench = x.benchSymbol === x.symbol ? [] : x.bench;
+  const list: Pillar[] = [technicalPillar(x.candles, x.techLabel), trendPillar(x.daily, relBench, x.benchLabel)];
+  if (kind === 'equity') {
+    list.push(fundamentalsPillar(x.fund), consensusPillar(x.fund, x.price), revisionsPillar(x.fund), newsPillar(x.stockNews));
+  } else if (kind === 'etf') list.push(fundPillar(x.fund, x.daily));
+  list.push(macroPillar(x.vix, x.bench, x.benchLabel, x.worldNews));
+  return list;
+}
+
 // ---- Synthèse -------------------------------------------------------------------------------------
 
 export const WEIGHTS: Record<Horizon, Record<PillarId, number>> = {
-  intraday: { technical: 0.65, trend: 0.25, fundamentals: 0.05, consensus: 0.05, fund: 0.05 },
-  swing: { technical: 0.4, trend: 0.3, fundamentals: 0.15, consensus: 0.15, fund: 0.15 },
-  long: { technical: 0.1, trend: 0.25, fundamentals: 0.4, consensus: 0.25, fund: 0.4 },
+  intraday: { technical: 0.45, trend: 0.15, fundamentals: 0.03, consensus: 0.03, fund: 0.03, revisions: 0.04, news: 0.15, macro: 0.12 },
+  swing: { technical: 0.22, trend: 0.2, fundamentals: 0.1, consensus: 0.1, fund: 0.1, revisions: 0.15, news: 0.1, macro: 0.1 },
+  long: { technical: 0.05, trend: 0.15, fundamentals: 0.3, consensus: 0.12, fund: 0.3, revisions: 0.18, news: 0.05, macro: 0.1 },
 };
+
+export type Confidence = 'Élevée' | 'Moyenne' | 'Faible';
 
 export const HORIZON_LABELS: Record<Horizon, string> = { intraday: 'Intraday', swing: 'Swing', long: 'Long terme' };
 
@@ -311,12 +523,18 @@ export interface Synthesis {
   weights: Partial<Record<PillarId, number>>;
   /** Piliers allant dans le sens du verdict / piliers disponibles. */
   agreement: { with: number; total: number };
+  /** Part du poids théorique couverte par des piliers disponibles (0…1). */
+  coverage: number;
+  confidence: Confidence;
+  /** Verdict « fort » ramené à achat / vente faute de consensus ou de données. */
+  capped: string | null;
 }
 
 export function synthesize(pillars: Pillar[], horizon: Horizon): Synthesis | null {
   const avail = pillars.filter(p => p.score !== null);
   if (!avail.length) return null;
   const total = avail.reduce((s, p) => s + WEIGHTS[horizon][p.id], 0);
+  const expected = pillars.reduce((s, p) => s + WEIGHTS[horizon][p.id], 0);
   const weights: Partial<Record<PillarId, number>> = {};
   let score = 0;
   for (const p of avail) {
@@ -324,10 +542,28 @@ export function synthesize(pillars: Pillar[], horizon: Horizon): Synthesis | nul
     weights[p.id] = w;
     score += w * p.score!;
   }
-  const verdict = verdictOf(score);
+  let verdict = verdictOf(score);
   const dir = Math.sign(verdict === 'NEUTRAL' ? 0 : score);
   const agree = avail.filter(p => (dir === 0 ? Math.abs(p.score!) <= 0.1 : Math.sign(p.score!) === dir && Math.abs(p.score!) > 0.1)).length;
-  return { score, verdict, weights, agreement: { with: agree, total: avail.length } };
+  // Piliers qui contredisent franchement le sens du score.
+  const against = avail.filter(p => dir !== 0 && Math.sign(p.score!) === -dir && Math.abs(p.score!) > 0.25).length;
+  const coverage = expected ? total / expected : 0;
+  const ratio = agree / avail.length;
+
+  // Garde-fous : un signal « fort » doit être large (majorité de piliers d'accord), peu contesté et bien documenté.
+  let capped: string | null = null;
+  if (verdict === 'STRONG_BUY' || verdict === 'STRONG_SELL') {
+    const why = ratio < 0.5 ? 'moins de la moitié des piliers vont dans ce sens'
+      : against >= 2 ? `${against} piliers indiquent nettement l’inverse`
+      : coverage < 0.6 ? 'trop de données manquantes'
+      : null;
+    if (why) {
+      verdict = verdict === 'STRONG_BUY' ? 'BUY' : 'SELL';
+      capped = `Ramené à « ${VERDICT_LABELS[verdict]} » : ${why}.`;
+    }
+  }
+  const confidence: Confidence = coverage >= 0.8 && ratio >= 0.6 && against === 0 ? 'Élevée' : coverage >= 0.6 && ratio >= 0.4 ? 'Moyenne' : 'Faible';
+  return { score, verdict, weights, agreement: { with: agree, total: avail.length }, coverage, confidence, capped };
 }
 
 /** Horizon par défaut selon l'unité de temps du graphique. */

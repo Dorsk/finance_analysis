@@ -57,6 +57,9 @@ export class TargetsPage {
   protected readonly indices = signal<IndexId[]>([]);
   protected readonly sector = signal('');
   protected readonly minCap = signal<number>(this.prefs.minCap ?? 0);
+  /** Fourchette de cours en euros (null = pas de borne). */
+  protected readonly minPrice = signal<number | null>(null);
+  protected readonly maxPrice = signal<number | null>(null);
   protected readonly onlyBuys = signal<'all' | 'buy' | 'strong'>('all');
   protected readonly query = signal('');
   protected readonly sort = signal<{ key: SortKey; dir: 1 | -1 }>({ key: 'score', dir: -1 });
@@ -77,12 +80,19 @@ export class TargetsPage {
     const sector = this.sector();
     const min = this.minCap() * 1e9;
     const only = this.onlyBuys();
+    const pMin = this.minPrice(), pMax = this.maxPrice();
     return this.scored().filter(s => {
       const r = regionOf(s.country);
       if (!r || !regions.has(r.id)) return false;
       if (idx.length && !s.indices.some(i => idx.includes(i))) return false;
       if (sector && s.sector !== sector) return false;
       if (min && (s.marketCapEur ?? 0) < min) return false;
+      if (pMin !== null || pMax !== null) {
+        const p = s.priceEur;
+        if (p === null || p === undefined) return false;
+        if (pMin !== null && p < pMin) return false;
+        if (pMax !== null && p > pMax) return false;
+      }
       if (only === 'buy' && s.score <= 0.1) return false;
       if (only === 'strong' && s.score <= 0.5) return false;
       if (q && !s.symbol.toLowerCase().includes(q) && !s.name.toLowerCase().includes(q)) return false;
@@ -160,6 +170,12 @@ export class TargetsPage {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Champ vide ou invalide : pas de borne. */
+  protected setPrice(which: 'min' | 'max', v: unknown): void {
+    const n = v === '' || v === null || v === undefined ? null : Number(v);
+    (which === 'min' ? this.minPrice : this.maxPrice).set(n !== null && Number.isFinite(n) && n >= 0 ? n : null);
   }
 
   protected setZone(z: Zone): void {

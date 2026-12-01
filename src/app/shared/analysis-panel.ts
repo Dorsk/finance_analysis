@@ -4,9 +4,10 @@ import { MarketService } from '../services/market';
 import { FORMAT_PIPES } from './format';
 import { Candle } from '../core/indicators';
 import {
-  Fundamentals, HORIZON_LABELS, Horizon, Pillar, VERDICT_LABELS, Verdict, consensusPillar, fundPillar, fundamentalsPillar,
-  horizonFor, riskProfile, synthesize, technicalPillar, trendPillar,
+  Fundamentals, HORIZON_LABELS, Horizon, Pillar, VERDICT_LABELS, Verdict, benchmarkFor, buildPillars, horizonFor, kindOf, riskProfile,
+  synthesize,
 } from '../core/analysis';
+import { SentimentSummary, summarize } from '../core/sentiment';
 
 const HORIZON_KEY = 'fa-analysis-horizon';
 
@@ -58,21 +59,28 @@ export class AnalysisPanel {
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly open = signal<string | null>(null);
+  protected readonly bench = computed(() => benchmarkFor(this.symbol()));
+  protected readonly benchDaily = signal<Candle[]>([]);
+  protected readonly vix = signal<Candle[]>([]);
+  protected readonly stockNews = signal<SentimentSummary | null>(null);
+  protected readonly worldNews = signal<SentimentSummary | null>(null);
 
-  protected readonly kind = computed(() => {
-    const t = this.fund()?.type ?? '';
-    return t === 'ETF' || t === 'MUTUALFUND' ? 'etf' : t === 'EQUITY' ? 'equity' : 'other';
-  });
+  protected readonly kind = computed(() => kindOf(this.fund()));
 
   protected readonly pillars = computed<Pillar[]>(() => {
-    const daily = this.daily();
-    const f = this.fund();
-    // En journalier ou hebdo, le graphique et la tendance utilisent les mêmes bougies : la technique suffit.
-    const tech = technicalPillar(this.candles(), `Technique (${this.intervalLabel()})`);
-    const list: Pillar[] = [tech, trendPillar(daily)];
-    if (this.kind() === 'equity') list.push(fundamentalsPillar(f), consensusPillar(f, this.price()));
-    else if (this.kind() === 'etf') list.push(fundPillar(f, daily));
-    return list;
+    const b = this.bench();
+    return buildPillars({
+      symbol: this.symbol(), candles: this.candles(), techLabel: `Technique (${this.intervalLabel()})`, daily: this.daily(),
+      fund: this.fund(), price: this.price(), bench: this.benchDaily(), benchSymbol: b.symbol, benchLabel: b.label,
+      vix: this.vix(), stockNews: this.stockNews(), worldNews: this.worldNews(),
+    });
+  });
+  /** Publication de résultats imminente : forte volatilité possible, signal moins fiable. */
+  protected readonly earningsSoon = computed(() => {
+    const t = this.fund()?.nextEarnings;
+    if (!t) return null;
+    const days = (t * 1000 - Date.now()) / 86400000;
+    return days <= 10 ? { date: t, days: Math.max(0, Math.ceil(days)) } : null;
   });
   protected readonly synthesis = computed(() => synthesize(this.pillars(), this.horizon()));
   protected readonly needle = computed(() => {
@@ -118,12 +126,31 @@ export class AnalysisPanel {
     this.error.set(null);
     this.daily.set([]);
     this.fund.set(null);
+    this.benchDaily.set([]);
+    this.stockNews.set(null);
+    // Contexte (indice, VIX, actualité) chargé en parallèle, sans retarder la jauge.
+    void this.loadContext(sym, id);
     const [daily, fund] = await Promise.allSettled([this.market.chart(sym, '1d', '2y'), this.market.fundamentals(sym)]);
     if (id !== this.seq) return;
     if (daily.status === 'fulfilled') this.daily.set(daily.value.candles);
     if (fund.status === 'fulfilled') this.fund.set(fund.value);
     if (daily.status === 'rejected') this.error.set('Historique journalier indisponible.');
     this.loading.set(false);
+  }
+
+  private async loadContext(sym: string, id: number): Promise<void> {
+    const [bench, vix, news] = await Promise.allSettled([
+      this.market.chart(benchmarkFor(sym).symbol, '1d', '2y'),
+      this.vix().length ? Promise.resolve(null) : this.market.chart('^VIX', '1d', '6mo'),
+      this.market.sentiment(sym),
+    ]);
+    if (id !== this.seq) return;
+    if (bench.status === 'fulfilled') this.benchDaily.set(bench.value.candles);
+    if (vix.status === 'fulfilled' && vix.value) this.vix.set(vix.value.candles);
+    if (news.status === 'fulfilled') {
+      this.stockNews.set(summarize(news.value.stock, 48));
+      this.worldNews.set(summarize(news.value.world, 24));
+    }
   }
 
   protected setHorizon(h: Horizon): void {

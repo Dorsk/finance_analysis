@@ -257,6 +257,8 @@ export async function getTargets(dataDir, force = false) {
         name: q.longName ?? q.shortName ?? s.name,
         currency: q.currency,
         price: q.regularMarketPrice,
+        // Cours converti en euros (fx.GBp gère les titres cotés en pence), pour filtrer toutes devises confondues.
+        priceEur: fx[q.currency] ? q.regularMarketPrice / fx[q.currency] : null,
         changePct: q.regularMarketChangePercent ?? null,
         marketCapEur: q.marketCap && rate ? q.marketCap / rate : null,
         forwardPE: q.forwardPE ?? null,

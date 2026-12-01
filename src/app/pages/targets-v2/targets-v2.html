@@ -1,0 +1,417 @@
+<div class="wrap page">
+  <header class="page-head">
+    <div class="stack" style="gap:4px">
+      <p class="eyebrow">S&amp;P 500 · Nasdaq 100 · Dow Jones · STOXX 600 · v2</p>
+      <h1 class="page-title">Hall of Targets v2</h1>
+      <p class="lede">Présélection rapide de {{ scored().length || '…' }} actions, puis <b>analyse complète</b> des meilleures :
+        technique, tendance, fondamentaux, consensus, révisions, initiés, actualité de la société et contexte mondial.</p>
+    </div>
+    <div class="row">
+      @if (data(); as d) { <span class="faint small">Cours de {{ d.at | when }} · composition du {{ d.builtAt | when: false }}</span> }
+      <button type="button" class="btn btn-sm" (click)="exportCsv()" [disabled]="!rows().length">Exporter CSV</button>
+      <button type="button" class="btn btn-sm" (click)="load(true)" [disabled]="loading()">{{ loading() ? 'Chargement…' : 'Actualiser' }}</button>
+    </div>
+  </header>
+
+  @if (error(); as e) { <p class="banner bad">Données indisponibles : {{ e }}</p> }
+  @if (data()?.errors?.length) { <p class="notice">{{ data()!.errors.join(' · ') }}</p> }
+
+  <!-- Climat de marché -->
+  <section class="context" aria-label="Climat de marché">
+    @for (z of zoneContext(); track z.zone) {
+      <article class="card ctx">
+        <header>
+          <div><p class="label">{{ z.zone }} · {{ z.bench.label }}</p>
+            <h2 [class]="z.regime.cls">{{ z.regime.label }}</h2></div>
+          <span class="bar wide" [title]="z.pillar.score !== null ? 'Note ' + (z.pillar.score | num: 2 : true) : 'non noté'">
+            @if (z.pillar.score !== null) {
+              <span class="fill" [class]="zoneClass(z.pillar.score)" [style.left.%]="barLeft(z.pillar.score)" [style.width.%]="Math.abs(z.pillar.score) * 50"></span>
+            }
+          </span>
+        </header>
+        <dl class="kv">
+          <div><dt>VIX (peur)</dt><dd [class]="zoneClass(z.vix?.score)">{{ z.vix?.value ?? '—' }}</dd></div>
+          <div><dt>Indice / MM 200 j</dt><dd [class]="zoneClass(z.ma200?.score)">{{ z.ma200?.value ?? '—' }}</dd></div>
+          <div><dt>Indice sur 1 mois</dt><dd [class]="zoneClass(z.month?.score)">{{ z.month?.value ?? '—' }}</dd></div>
+          <div><dt>Actualité mondiale</dt><dd [class]="zoneClass(deepSvc.world()?.score)">{{ deepSvc.world()?.score !== null && deepSvc.world()?.score !== undefined ? (deepSvc.world()!.score! | num: 2 : true) : '—' }}</dd></div>
+        </dl>
+      </article>
+    }
+    <article class="card ctx news">
+      <p class="label">Actualité mondiale marquante @if (deepSvc.world(); as w) { · {{ w.total }} titres · {{ w.positive }} + · {{ w.negative }} − }</p>
+      @if (worldHeadlines().length) {
+        <ul class="heads">
+          @for (n of worldHeadlines(); track n.title) {
+            <li><span class="chip" [class]="zoneClass(n.score)">{{ voteLabel(n.score) }}</span>
+              <a [href]="n.link" target="_blank" rel="noopener">{{ n.title }}</a></li>
+          }
+        </ul>
+      } @else { <p class="faint small">{{ deepSvc.contextError() ?? 'Chargement…' }}</p> }
+    </article>
+  </section>
+
+  <!-- Filtres -->
+  <section class="card filters">
+    <div class="frow">
+      <div class="seg" role="group" aria-label="Zone">
+        <button type="button" [class.on]="zone() === 'all'" (click)="setZone('all')">Toutes zones</button>
+        <button type="button" [class.on]="zone() === 'Amérique du Nord'" (click)="setZone('Amérique du Nord')">Amérique du Nord</button>
+        <button type="button" [class.on]="zone() === 'Europe'" (click)="setZone('Europe')">Europe</button>
+      </div>
+      <div class="chips" role="group" aria-label="Région">
+        @for (r of regions; track r.id) {
+          @if (zone() === 'all' || r.zone === zone()) {
+            <button type="button" class="tag" [class.on]="region() === r.id" (click)="setRegion(r.id)">{{ r.label }} <small>{{ countryCounts().get(r.id) ?? 0 }}</small></button>
+          }
+        }
+      </div>
+    </div>
+    <div class="frow">
+      <div class="chips" role="group" aria-label="Indices">
+        <span class="label">Indices</span>
+        @for (i of indexIds; track i) {
+          <button type="button" class="tag" [class.on]="indices().includes(i)" (click)="toggleIndex(i)" [attr.aria-pressed]="indices().includes(i)">
+            {{ indexLabels[i] }} <small>{{ data()?.counts?.[i] ?? '' }}</small></button>
+        }
+      </div>
+      <label class="field inline"><span>Secteur</span>
+        <select [ngModel]="sector()" (ngModelChange)="sector.set($event)"><option value="">Tous</option>
+          @for (s of sectors(); track s) { <option [value]="s">{{ s }}</option> }</select></label>
+      <label class="field inline"><span>Capitalisation</span>
+        <select [ngModel]="minCap()" (ngModelChange)="minCap.set(+$event)">
+          <option [value]="0">Toutes</option><option [value]="2">&gt; 2 Md€</option><option [value]="10">&gt; 10 Md€</option>
+          <option [value]="50">&gt; 50 Md€</option><option [value]="200">&gt; 200 Md€</option></select></label>
+      <div class="field inline price-range"><span id="v2-price-label">Cours (€)</span>
+        <div class="row" role="group" aria-labelledby="v2-price-label">
+          <input type="number" min="0" step="any" inputmode="decimal" placeholder="Min" aria-label="Cours minimum en euros"
+            [ngModel]="minPrice()" (ngModelChange)="setPrice('min', $event)" />
+          <span class="faint">–</span>
+          <input type="number" min="0" step="any" inputmode="decimal" placeholder="Max" aria-label="Cours maximum en euros"
+            [ngModel]="maxPrice()" (ngModelChange)="setPrice('max', $event)" />
+        </div></div>
+      <label class="field inline grow"><span>Recherche</span>
+        <input type="search" [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Nom ou symbole" /></label>
+    </div>
+    <div class="frow">
+      <label class="field inline"><span>Signal (note finale)</span>
+        <select [ngModel]="signalFilter()" (ngModelChange)="signalFilter.set($event)">
+          <option value="all">Tous</option><option value="buy">Achat et achat fort</option><option value="strong">Achat fort</option>
+          <option value="sell">Vente et vente forte</option></select></label>
+      <label class="field inline"><span>Confiance</span>
+        <select [ngModel]="minConfidence()" (ngModelChange)="minConfidence.set($event)">
+          <option value="all">Toutes</option><option value="medium">Moyenne ou élevée</option><option value="high">Élevée</option></select></label>
+      <label class="check"><input type="checkbox" [ngModel]="onlyDeep()" (ngModelChange)="onlyDeep.set($event)" /> Analysées en profondeur</label>
+      <label class="check"><input type="checkbox" [ngModel]="hideEarnings()" (ngModelChange)="hideEarnings.set($event)" /> Exclure résultats &lt; 10 j</label>
+      <label class="check" title="Décale la note rapide selon le climat de marché de la zone (15 %)">
+        <input type="checkbox" [ngModel]="useContext()" (ngModelChange)="useContext.set($event)" /> Contexte de marché</label>
+    </div>
+    <div class="frow">
+      <div class="seg" role="group" aria-label="Profil de la note rapide">
+        @for (p of profiles; track p) {
+          <button type="button" [class.on]="profile() === p" (click)="profile.set(p)">{{ profileLabels[p] }}</button>
+        }
+      </div>
+      <div class="seg" role="group" aria-label="Horizon de l'analyse complète">
+        <button type="button" [class.on]="horizon() === 'swing'" (click)="horizon.set('swing')">{{ horizonLabels.swing }}</button>
+        <button type="button" [class.on]="horizon() === 'long'" (click)="horizon.set('long')">{{ horizonLabels.long }}</button>
+      </div>
+      <span class="grow"></span>
+      <div class="dist mini" role="img" aria-label="Répartition des verdicts du périmètre">
+        @for (d of distribution(); track d.v) { @if (d.n) { <span [class]="verdictClass(d.v)" [style.width.%]="d.pct" [title]="verdictLabels[d.v] + ' : ' + d.n"></span> } }
+      </div>
+      <b class="mono">{{ filtered().length }}</b> <span class="faint small">valeur(s)</span>
+    </div>
+  </section>
+
+  <!-- Analyse complète -->
+  <section class="card deepbar">
+    <div class="frow">
+      <div class="stack" style="gap:2px">
+        <p class="card-title">Analyse complète</p>
+        <p class="faint small">{{ analyzedCount() }} valeur(s) analysée(s) cette session · même méthode que le panneau Trading</p>
+      </div>
+      <span class="grow"></span>
+      <label class="field inline narrow"><span>Suivantes du classement</span>
+        <select [ngModel]="deepCount()" (ngModelChange)="deepCount.set(+$event)">
+          <option [value]="10">10</option><option [value]="25">25</option><option [value]="50">50</option><option [value]="100">100</option></select></label>
+      <button type="button" class="btn btn-primary" (click)="analyzeTop()" [disabled]="!rows().length">Analyser {{ deepCount() }} de plus</button>
+      @if (deepSvc.running()) { <button type="button" class="btn" (click)="deepSvc.cancel()">Arrêter</button> }
+    </div>
+    @if (deepSvc.batch().total) {
+      <div class="progress" role="progressbar" [attr.aria-valuenow]="progress()" aria-valuemin="0" aria-valuemax="100">
+        <span [style.width.%]="progress()"></span>
+      </div>
+      <p class="faint small">{{ deepSvc.batch().done }} / {{ deepSvc.batch().total }}
+        @if (deepSvc.running()) { · environ {{ Math.ceil((deepSvc.batch().total - deepSvc.batch().done) * 0.5) }} s restantes } @else { · terminé }</p>
+    }
+  </section>
+
+  @if (loading() && !data()) {
+    <p class="card empty">Première construction de l'univers (composition des indices, ~1 100 cotations) : quelques secondes…</p>
+  }
+
+  <!-- Convictions -->
+  @if (convictions().length) {
+    <section aria-label="Meilleures convictions">
+      <h2 class="section-title">Meilleures convictions <span class="faint small">analyse complète · horizon {{ horizonLabels[horizon()] }}</span></h2>
+      <div class="convictions">
+        @for (s of convictions(); track s.symbol; let i = $index) {
+          <article class="card conv" (click)="open(s.symbol)" tabindex="0" (keydown.enter)="open(s.symbol)">
+            <header>
+              <span class="rank">{{ i + 1 }}</span>
+              <div class="who"><span class="sym">{{ s.symbol }}</span><span class="nm">{{ s.name }}</span>
+                <span class="faint small">{{ s.country }} · {{ s.sector }}</span></div>
+              <div class="score">
+                <span class="note mono" [class]="zoneClass(s.final)">{{ note(s.final) }}</span>
+                <span class="chip" [class]="verdictClass(s.verdictFinal)">{{ verdictLabels[s.verdictFinal] }}</span>
+              </div>
+            </header>
+            <div class="pmini">
+              @for (c of cols; track c.id) {
+                <div [title]="c.label + ' : ' + (s.deep!.pillars[c.id] !== null && s.deep!.pillars[c.id] !== undefined ? (s.deep!.pillars[c.id]! | num: 2 : true) : 'n.d.')">
+                  <span class="faint">{{ c.short }}</span>
+                  <span class="bar">@if (s.deep!.pillars[c.id] !== null && s.deep!.pillars[c.id] !== undefined) {
+                    <span class="fill" [class]="zoneClass(s.deep!.pillars[c.id])" [style.left.%]="barLeft(s.deep!.pillars[c.id]!)" [style.width.%]="Math.abs(s.deep!.pillars[c.id]!) * 50"></span> }</span>
+                </div>
+              }
+            </div>
+            <ul class="args">
+              @for (x of s.deep!.pros; track x) { <li class="pro">{{ x }}</li> }
+              @for (x of s.deep!.cons; track x) { <li class="con">{{ x }}</li> }
+            </ul>
+            <footer class="small">
+              <span>Confiance <b [class]="confClass(s.deep!.synthesis.confidence)">{{ s.deep!.synthesis.confidence }}</b></span>
+              <span class="mono">{{ s.price | price: s.currency }}</span>
+              @if (s.earningsIn !== null) { <span class="warn">Résultats {{ s.earningsIn === 0 ? 'aujourd’hui' : 'dans ' + s.earningsIn + ' j' }}</span> }
+            </footer>
+            @if (s.deep!.synthesis.capped) { <p class="faint small">{{ s.deep!.synthesis.capped }}</p> }
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- À surveiller -->
+  @if (deepDone().length) {
+    <section class="watch" aria-label="Signaux à surveiller">
+      <article class="card">
+        <p class="card-title">Pièges potentiels</p>
+        <p class="faint small">Bonne note rapide, mais l'analyse complète la contredit.</p>
+        <ul class="wl">
+          @for (x of watch().traps; track x.s.symbol) {
+            <li (click)="open(x.s.symbol)"><span class="sym">{{ x.s.symbol }}</span><span class="why">{{ x.why }}</span>
+              <span class="mono" [class]="zoneClass(x.s.quick.score)">{{ note(x.s.quick.score) }}</span><span class="faint">→</span>
+              <span class="mono" [class]="zoneClass(x.s.final)">{{ note(x.s.final) }}</span></li>
+          } @empty { <li class="faint small">Aucun parmi les valeurs analysées.</li> }
+        </ul>
+      </article>
+      <article class="card">
+        <p class="card-title">Révisions en hausse</p>
+        <p class="faint small">Analystes qui relèvent prévisions et objectifs.</p>
+        <ul class="wl">
+          @for (s of watch().rising; track s.symbol) {
+            <li (click)="open(s.symbol)"><span class="sym">{{ s.symbol }}</span><span class="why">{{ s.name }}</span>
+              <span class="mono" [class]="zoneClass(s.deep!.pillars.revisions)">{{ s.deep!.pillars.revisions! | num: 2 : true }}</span></li>
+          } @empty { <li class="faint small">Aucune parmi les valeurs analysées.</li> }
+        </ul>
+      </article>
+      <article class="card">
+        <p class="card-title">Résultats imminents</p>
+        <p class="faint small">Publication dans moins de 10 jours : volatilité.</p>
+        <ul class="wl">
+          @for (s of watch().earnings; track s.symbol) {
+            <li (click)="open(s.symbol)"><span class="sym">{{ s.symbol }}</span><span class="why">{{ s.nextEarnings | when: false }}</span>
+              <span class="chip" [class]="verdictClass(s.verdictFinal)">{{ verdictLabels[s.verdictFinal] }}</span></li>
+          } @empty { <li class="faint small">Aucun parmi les valeurs analysées.</li> }
+        </ul>
+      </article>
+      <article class="card">
+        <p class="card-title">Ventes confirmées</p>
+        <p class="faint small">Analyse complète à la vente, confiance au moins moyenne.</p>
+        <ul class="wl">
+          @for (s of watch().sells; track s.symbol) {
+            <li (click)="open(s.symbol)"><span class="sym">{{ s.symbol }}</span><span class="why">{{ s.name }}</span>
+              <span class="chip" [class]="verdictClass(s.verdictFinal)">{{ verdictLabels[s.verdictFinal] }}</span></li>
+          } @empty { <li class="faint small">Aucune parmi les valeurs analysées.</li> }
+        </ul>
+      </article>
+    </section>
+  }
+
+  <!-- Heatmap -->
+  @if (heatmap().rows.length > 1) {
+    <details class="card heat" open>
+      <summary class="card-title">Carte des secteurs <span class="faint small">note finale moyenne sur 100 · clic : filtrer</span></summary>
+      <div class="table-wrap">
+        <table class="heatmap">
+          <thead><tr><th>Secteur</th><th class="num">Tout</th>
+            @for (r of heatmap().regions; track r.id) { <th class="num">{{ r.label }}</th> }</tr></thead>
+          <tbody>
+            @for (h of heatmap().rows; track h.sector) {
+              <tr>
+                <th scope="row"><button type="button" class="th" [class.on]="sector() === h.sector" (click)="pickCell(h.sector, null)">{{ h.sector }}</button></th>
+                <td class="num"><button type="button" class="cell" [style.background]="heatStyle(h.total.avg)" (click)="pickCell(h.sector, null)"
+                  [title]="h.sector + ' : ' + h.total.n + ' valeurs'">{{ note(h.total.avg) }}<small>{{ h.total.n }}</small></button></td>
+                @for (c of h.cells; track c.region.id) {
+                  <td class="num">@if (c.c; as v) {
+                    <button type="button" class="cell" [style.background]="heatStyle(v.avg)" (click)="pickCell(h.sector, c.region.id)"
+                      [title]="h.sector + ' · ' + c.region.label + ' : ' + v.n + ' valeurs'">{{ note(v.avg) }}<small>{{ v.n }}</small></button>
+                  } @else { <span class="faint">·</span> }</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
+  }
+
+  <!-- Classement -->
+  @if (rows().length) {
+    <section class="card">
+      <div class="card-head"><h2 class="card-title">Classement</h2>
+        <span class="faint small">▸ détail de l'analyse · clic sur le symbole : poste de trading · ☆ favoris</span></div>
+      <div class="table-wrap">
+        <table class="data rank-table">
+          <thead><tr>
+            <th>#</th><th></th><th></th>
+            <th><button type="button" class="th" (click)="sortBy('symbol')">Valeur{{ mark('symbol') }}</button></th>
+            <th class="num"><button type="button" class="th" (click)="sortBy('priceEur')">Cours{{ mark('priceEur') }}</button></th>
+            <th class="num"><button type="button" class="th" (click)="sortBy('changePct')">Jour{{ mark('changePct') }}</button></th>
+            <th><button type="button" class="th" (click)="sortBy('final')" title="Valeurs analysées en profondeur d'abord (note complète), puis les autres (note rapide)">Note finale{{ mark('final') }}</button></th>
+            <th><button type="button" class="th" (click)="sortBy('quick')">Rapide{{ mark('quick') }}</button></th>
+            <th>Confiance</th>
+            @for (c of cols; track c.id) {
+              <th class="pc"><button type="button" class="th" (click)="sortBy(c.id)" [title]="c.label">{{ c.short }}{{ mark(c.id) }}</button></th>
+            }
+            <th><button type="button" class="th" (click)="sortBy('range52w')">52 sem.{{ mark('range52w') }}</button></th>
+            <th class="num"><button type="button" class="th" (click)="sortBy('perf52w')">1 an{{ mark('perf52w') }}</button></th>
+            <th><button type="button" class="th" (click)="sortBy('earnings')">Résultats{{ mark('earnings') }}</button></th>
+            <th class="num"><button type="button" class="th" (click)="sortBy('marketCapEur')">Capi.{{ mark('marketCapEur') }}</button></th>
+          </tr></thead>
+          <tbody>
+            @for (s of rows().slice(0, shown()); track s.symbol; let i = $index) {
+              <tr class="clickable" [class.open]="expanded() === s.symbol" (click)="toggleRow(s.symbol)">
+                <td class="num faint">{{ i + 1 }}</td>
+                <td><span class="caret" aria-hidden="true">{{ expanded() === s.symbol ? '▾' : '▸' }}</span></td>
+                <td><button type="button" class="star" [class.on]="favorites().has(s.symbol)" (click)="toggleFavorite(s, $event)"
+                    [attr.aria-label]="(favorites().has(s.symbol) ? 'Retirer des favoris ' : 'Ajouter aux favoris ') + s.symbol">{{ favorites().has(s.symbol) ? '★' : '☆' }}</button></td>
+                <td><a class="sym" href (click)="$event.preventDefault(); open(s.symbol, $event)">{{ s.symbol }}</a>
+                  <span class="sym-name">{{ s.name }} · {{ s.country }}</span></td>
+                <td class="num">{{ s.price | price: s.currency }}</td>
+                <td class="num" [class]="s.changePct | sign">{{ s.changePct | pct }}</td>
+                <td [title]="verdictLabels[s.verdictFinal] + ' · ' + note(s.final) + ' / 100' + (s.deep ? ' (analyse complète)' : ' (note rapide)')">
+                  <span class="scorecell">
+                    <span class="bar score-bar" [class.thin]="!s.deep">
+                      <span class="fill" [class]="zoneClass(s.final)" [style.left.%]="barLeft(s.final)" [style.width.%]="Math.abs(s.final) * 50"></span>
+                    </span>
+                    @if (s.status === 'running' || s.status === 'queued') { <span class="spin" [title]="s.status === 'running' ? 'Analyse en cours' : 'En attente'">⟳</span> }
+                    @else if (!s.deep) { <button type="button" class="link" (click)="analyzeOne(s, $event)" title="Lancer l'analyse complète">analyser</button> }
+                  </span>
+                </td>
+                <td [title]="'Note rapide ' + note(s.quick.score) + ' / 100' + (s.quick.capped ? ' · ' + s.quick.capped : '')">
+                  <span class="bar score-bar thin"><span class="fill" [class]="zoneClass(s.quick.score)" [style.left.%]="barLeft(s.quick.score)" [style.width.%]="Math.abs(s.quick.score) * 50"></span></span>
+                </td>
+                <td class="small">@if (s.deep) { <span [class]="confClass(s.deep.synthesis.confidence)">{{ s.deep.synthesis.confidence }}</span> } @else { <span class="faint">—</span> }</td>
+                @for (c of cols; track c.id) {
+                  <td class="pc">@if (s.deep?.pillars?.[c.id] !== null && s.deep?.pillars?.[c.id] !== undefined) {
+                    <span class="sq" [class]="zoneClass(s.deep!.pillars[c.id])" [title]="c.label + ' : ' + (s.deep!.pillars[c.id]! | num: 2 : true)"></span>
+                  } @else { <span class="faint">·</span> }</td>
+                }
+                <td>@if (s.range52w !== null) {
+                  <span class="range" [title]="'Plus bas ' + (s.low52w | price) + ' · plus haut ' + (s.high52w | price)"><span class="mark" [style.left.%]="s.range52w * 100"></span></span>
+                }</td>
+                <td class="num" [class]="s.perf52w | sign">{{ s.perf52w !== null ? (s.perf52w * 100 | pct: true : 0) : '—' }}</td>
+                <td class="small" [class.warn]="s.earningsIn !== null">{{ s.nextEarnings ? (s.nextEarnings | when: false) : '' }}</td>
+                <td class="num">{{ compact(s.marketCapEur) }}</td>
+              </tr>
+              @if (expanded() === s.symbol) {
+                <tr class="detail-row"><td [attr.colspan]="13 + cols.length">
+                  <div class="detail">
+                    <div class="dcol">
+                      <p class="label">Note rapide (présélection)</p>
+                      <p class="small">{{ note(s.quick.score) }} / 100 · {{ verdictLabels[s.quick.verdict] }} · {{ s.quick.agree }} facteur(s) sur {{ s.quick.avail }} dans ce sens
+                        @if (s.quick.capped) { · <span class="faint">« fort » retiré : {{ s.quick.capped }}</span> }</p>
+                      <ul class="args">
+                        @for (x of s.pros; track x) { <li class="pro">{{ x }}</li> }
+                        @for (x of s.cons; track x) { <li class="con">{{ x }}</li> }
+                      </ul>
+                      <div class="row">
+                        <button type="button" class="btn btn-sm btn-primary" (click)="open(s.symbol, $event)">Ouvrir dans Trading</button>
+                        <button type="button" class="btn btn-sm" (click)="analyzeOne(s, $event)" [disabled]="s.status === 'running' || s.status === 'queued'">
+                          {{ s.deep ? 'Réanalyser' : 'Analyse complète' }}</button>
+                      </div>
+                    </div>
+                    @if (s.deep; as d) {
+                      <div class="dcol">
+                        <p class="label">Analyse complète · {{ verdictLabels[d.synthesis.verdict] }} · {{ note(d.synthesis.score) }} / 100</p>
+                        <p class="small">{{ d.synthesis.agreement.with }} pilier(s) sur {{ d.synthesis.agreement.total }} dans ce sens ·
+                          confiance <b [class]="confClass(d.synthesis.confidence)">{{ d.synthesis.confidence }}</b> · données {{ d.synthesis.coverage * 100 | num: 0 }} %</p>
+                        @if (d.synthesis.capped) { <p class="notice small">{{ d.synthesis.capped }}</p> }
+                        <ul class="plist">
+                          @for (p of pillarsOf(s.symbol); track p.id) {
+                            <li>
+                              <span class="pname">{{ p.label }}</span>
+                              <span class="pw faint mono">{{ d.synthesis.weights[p.id] ? ((d.synthesis.weights[p.id]! * 100) | num: 0) + ' %' : 'n.d.' }}</span>
+                              <span class="bar">@if (p.score !== null) { <span class="fill" [class]="zoneClass(p.score)" [style.left.%]="barLeft(p.score)" [style.width.%]="Math.abs(p.score) * 50"></span> }</span>
+                              <span class="plabel" [class]="zoneClass(p.score)">{{ p.score === null ? 'n.d.' : voteLabel(p.score) }}</span>
+                            </li>
+                          }
+                        </ul>
+                      </div>
+                      <div class="dcol">
+                        <p class="label">Signaux clés</p>
+                        <table class="sig">
+                          @for (p of pillarsOf(s.symbol); track p.id) {
+                            @for (x of keySignals(p); track x.name) {
+                              @if (p.id === 'revisions' || p.id === 'consensus' || p.id === 'fundamentals' || p.id === 'trend') {
+                                <tr><td>{{ x.name }}</td><td class="num">{{ x.value }}</td><td class="num"><span class="chip" [class]="zoneClass(x.score)">{{ voteLabel(x.score) }}</span></td></tr>
+                              }
+                            }
+                          }
+                        </table>
+                      </div>
+                      <div class="dcol">
+                        <p class="label">Actualité marquante</p>
+                        <ul class="heads">
+                          @for (n of headlines(s.symbol); track n.name) {
+                            <li><span class="chip" [class]="zoneClass(n.score)">{{ voteLabel(n.score) }}</span>
+                              <a [href]="n.link" target="_blank" rel="noopener" (click)="$event.stopPropagation()">{{ n.name }}</a>
+                              <span class="faint src">{{ n.value }}</span></li>
+                          } @empty { <li class="faint small">Pas de titre porteur d'opinion.</li> }
+                        </ul>
+                      </div>
+                    } @else if (s.status === 'error') {
+                      <p class="notice">Analyse impossible : {{ deepSvc.entries()[s.symbol]?.error }}</p>
+                    }
+                  </div>
+                </td></tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (rows().length > shown()) {
+        <button type="button" class="btn more" (click)="shown.set(shown() + 100)">Afficher 100 de plus ({{ rows().length - shown() }} restantes)</button>
+      }
+    </section>
+  } @else if (data() && !loading()) {
+    <p class="card empty">Aucune valeur ne correspond aux filtres.</p>
+  }
+
+  <details class="card method">
+    <summary class="card-title">Méthode et limites</summary>
+    <ul class="muted">
+      <li><b>Note rapide</b> (toutes les valeurs) : facteurs tendance, analystes, valorisation et croissance selon le profil choisi,
+        décalés de 15 % par le climat de marché de la zone si « Contexte de marché » est coché. Un « fort » exige au moins 3 facteurs
+        connus dont 60 % vont dans le même sens.</li>
+      <li><b>Analyse complète</b> : exactement la même que le panneau Analyse du poste de trading (technique journalière, tendance et
+        force relative, fondamentaux, consensus, dynamique des révisions et des initiés, actualité de la société, contexte mondial),
+        avec ses garde-fous et son indice de confiance. Elle remplace la note rapide dans la « note finale ».</li>
+      <li>Les 20 meilleures notes rapides sont analysées automatiquement à la première visite ; le bouton « Analyser le top »
+        traite les premières lignes du classement affiché (3 en parallèle, environ 1 s par valeur). Résultats gardés pendant la session.</li>
+      <li><b>Pièges potentiels</b> : note rapide ≥ 65/100 mais actualité ou révisions franchement négatives.</li>
+      <li>Détail de l'algorithme : <code>docs/algo_notation.md</code>. Présélection, pas un conseil d'investissement.</li>
+    </ul>
+  </details>
+</div>

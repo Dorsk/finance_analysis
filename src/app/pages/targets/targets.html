@@ -45,6 +45,14 @@
         <select [ngModel]="minCap()" (ngModelChange)="minCap.set(+$event)">
           <option [value]="0">Toutes</option><option [value]="2">&gt; 2 Md€</option><option [value]="10">&gt; 10 Md€</option>
           <option [value]="50">&gt; 50 Md€</option><option [value]="200">&gt; 200 Md€</option></select></label>
+      <div class="field inline price-range"><span id="price-range-label">Cours (€)</span>
+        <div class="row" role="group" aria-labelledby="price-range-label">
+          <input type="number" min="0" step="any" inputmode="decimal" placeholder="Min" aria-label="Cours minimum en euros"
+            [ngModel]="minPrice()" (ngModelChange)="setPrice('min', $event)" />
+          <span class="faint">–</span>
+          <input type="number" min="0" step="any" inputmode="decimal" placeholder="Max" aria-label="Cours maximum en euros"
+            [ngModel]="maxPrice()" (ngModelChange)="setPrice('max', $event)" />
+        </div></div>
       <label class="field inline"><span>Signal</span>
         <select [ngModel]="onlyBuys()" (ngModelChange)="onlyBuys.set($event)">
           <option value="all">Tous</option><option value="buy">Achat et achat fort</option><option value="strong">Achat fort</option></select></label>

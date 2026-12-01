@@ -37,12 +37,17 @@ Dans VS Code : tâche **dev** (Terminal → Exécuter la tâche) ou configuratio
   - *Technique* sur l'unité de temps affichée, méthode des « Technical Ratings » de TradingView : 15 moyennes
     mobiles (MMS/MME 10 à 200, Ichimoku, VWMA, Hull) et 11 oscillateurs (RSI, stochastique, CCI, ADX, Awesome,
     momentum, MACD, Stoch RSI, Williams %R, Bull Bear Power, Ultimate) votent achat / neutre / vente ;
-  - *Tendance de fond* (journalier) : cours / MM 50 et 200, croisement, performances 1 à 12 mois, position 52 semaines ;
-  - actions : *Fondamentaux* (valorisation, croissance, rentabilité, santé financière) et *Consensus analystes*
-    (recommandation moyenne, potentiel vers l'objectif, répartition, fourchette d'objectifs) ;
+  - *Tendance de fond* (journalier) : cours / MM 50 et 200, croisement, performances 1 à 12 mois, position 52 semaines,
+    force relative face à l'indice de référence ;
+  - actions : *Fondamentaux* (valorisation, croissance, rentabilité, santé financière), *Consensus analystes*
+    (recommandation moyenne, potentiel vers l'objectif, répartition, fourchette d'objectifs), *Dynamique*
+    (révisions du BPA, relèvements / abaissements, surprises de résultats, initiés, vente à découvert) et
+    *Actualité de la société* (titres français et anglais notés par mots-clés) ;
   - ETF : *Qualité du fonds* (frais, encours, liquidité, rendement 3 ans) ;
-  - pondération selon l'horizon (intraday 65 % technique… long terme 40 % fondamentaux), risque (volatilité,
-    ATR, plus forte baisse, bêta) et ratios clés. Les seuils fondamentaux sont absolus, sans comparaison sectorielle.
+  - tous : *Contexte mondial* (VIX, indice de référence, actualité économique et géopolitique) ;
+  - pondération selon l'horizon, garde-fous (un verdict « fort » exige un consensus large des piliers), indice de
+    confiance, alerte avant publication de résultats, risque (volatilité, ATR, plus forte baisse, bêta) et ratios clés.
+  - Détail complet de l'algorithme : [docs/algo_notation.md](docs/algo_notation.md).
 - **Suivi PEA** : enveloppe séparée du compte-titres (les autres pages ne montrent que le CTO). Reprise d'un PEA existant
   (date d'ouverture, versements, espèces, lignes au PRU), puis valeur, gain total, rendement annualisé pondéré par les
   dates de versement (TRI), gain du jour et depuis janvier, plafond des versements, ancienneté et date des 5 ans,

@@ -5,7 +5,7 @@ import { mkdir, readFile, rename, writeFile, copyFile, readdir, unlink, stat } f
 import { existsSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getChart, getQuotes, getNews, searchSymbols, getFundamentals } from './market.mjs';
+import { getChart, getQuotes, getNews, searchSymbols, getFundamentals, getSentiment } from './market.mjs';
 import { getTargets } from './universe.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -85,6 +85,7 @@ const routes = {
   'GET /api/news': async q => getNews(splitSymbols(q.get('symbols')), q.get('names')?.split('|').filter(Boolean) ?? []),
   'GET /api/search': async q => searchSymbols(required(q, 'q')),
   'GET /api/fundamentals': async q => getFundamentals(required(q, 'symbol')),
+  'GET /api/sentiment': async q => getSentiment(q.get('symbol')?.trim().toUpperCase() || null, q.get('world') !== '0'),
   'GET /api/targets': async q => getTargets(DATA_DIR, q.get('refresh') === '1'),
 };
 
