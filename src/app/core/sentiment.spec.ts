@@ -1,5 +1,5 @@
-import { scoreHeadline, summarize } from './sentiment';
-import { Pillar, macroPillar, revisionsPillar, synthesize } from './analysis';
+import { credibility, scoreHeadline, summarize } from './sentiment';
+import { Pillar, breadthOf, macroPillar, revisionsPillar, synthesize } from './analysis';
 import { Candle } from './indicators';
 
 describe('sentiment des titres', () => {
@@ -39,6 +39,44 @@ describe('sentiment des titres', () => {
   });
 });
 
+describe('garde-fous du sentiment (pas d’emballement)', () => {
+  const now = 1_800_000_000;
+  const ctx = { names: ['Apple'], symbol: 'AAPL' };
+  const h = (title: string, extra: object = {}) => ({ title, time: now - 3600, ...extra });
+
+  it('donne un poids moitié aux communiqués, et un quart s’ils ne citent la société qu’au passage', () => {
+    expect(credibility(h('Apple Reports Record Quarterly Revenue', { kind: 'pr' }), ctx).weight).toBe(0.5);
+    expect(credibility(h('Global Content Filtering Market Report 2026 | Capitalize on $6.5B as Apple, Google and Meta Accelerate', { kind: 'pr' }), ctx).weight).toBe(0.25);
+    expect(credibility(h('Apple shares jump after earnings'), ctx).weight).toBe(1);
+  });
+
+  it('minore les accroches et les titres qui ne citent pas la société', () => {
+    expect(credibility(h('3 Nasdaq Stocks That Performed Exceptionally Well During the Last Market Crash')).flags).toContain('opinion / accroche');
+    expect(credibility(h('Should You Buy Apple Stock Now?'), ctx).weight).toBe(0.5);
+    expect(credibility(h('Tech stocks slide as yields rise'), ctx).flags).toContain('ne cite pas la société');
+    expect(credibility(h('Newsmax teams up with Apple’s Siri to expand news reach'), ctx).weight).toBe(1);
+    expect(credibility(h('L’Oréal relève ses objectifs'), { names: ['L’Oréal'], symbol: 'OR.PA' }).weight).toBe(1);
+    expect(credibility(h('Coca-Cola beats estimates'), { names: ['Coca-Cola'], symbol: 'KO' }).weight).toBe(1);
+    expect(credibility(h('LVMH : faut-il acheter le titre ?'), { names: ['LVMH'], symbol: 'MC.PA' }).weight).toBe(0.5);
+  });
+
+  it('un flot de communiqués positifs pèse moins que la même quantité d’articles de presse', () => {
+    const pr = Array.from({ length: 6 }, (_, i) => h(`Apple announces record growth ${i}`, { kind: 'pr' }));
+    const press = Array.from({ length: 6 }, (_, i) => h(`Apple shares plunge on weak demand ${i}`));
+    const s = summarize([...pr, ...press], 48, now, 3, ctx);
+    expect(s.score!).toBeLessThan(0);
+    expect(s.pressReleases).toBe(6);
+  });
+
+  it('ramène la note vers 0 quand les preuves sont minces', () => {
+    const few = summarize([h('Apple soars'), h('Apple surges'), h('Apple jumps')], 48, now, 3, ctx);
+    const many = summarize(Array.from({ length: 20 }, (_, i) => h(`Apple soars ${i}`)), 48, now, 3, ctx);
+    expect(few.raw!).toBeCloseTo(many.raw!, 1);
+    expect(few.score!).toBeLessThan(many.score! * 0.7);
+    expect(few.confidence).toBeCloseTo(0.5);
+  });
+});
+
 describe('dynamique et contexte', () => {
   const base = { epsRevisions: { up30: 12, down30: 2, drift0y: 0.03, drift1y: 0.04 }, gradeChanges: { up: 3, down: 0, ptRaised: 6, ptLowered: 1 },
     recoTrend: { now: 1.9, before: 2.3, months: 3 }, surprises: [0.06, 0.04, 0.05, 0.02], insiders: { buys: 1, sells: 6 }, shortFloat: 0.01 };
@@ -54,6 +92,25 @@ describe('dynamique et contexte', () => {
     const vix: Candle[] = Array.from({ length: 40 }, (_, i) => ({ t: i, o: 20, h: 20, l: 20, c: i < 30 ? 20 : 38, v: 0 }));
     const bench: Candle[] = Array.from({ length: 250 }, (_, i) => ({ t: i, o: 0, h: 0, l: 0, c: 100 - i * 0.1, v: 0 }));
     expect(macroPillar(vix, bench, 'S&P 500', null).score!).toBeLessThan(-0.5);
+  });
+
+  it('gradue l’écart aux moyennes mobiles au lieu du tout ou rien', () => {
+    // Indice stable à 100 pendant 250 jours puis +0,6 % : à peine au-dessus de sa MM 200.
+    const flat: Candle[] = Array.from({ length: 251 }, (_, i) => ({ t: i, o: 100, h: 100, l: 100, c: i === 250 ? 100.6 : 100, v: 0 }));
+    const ma200 = macroPillar([], flat, 'X', null).signals.find(s => s.name.includes('MM 200'))!;
+    expect(ma200.score).toBeGreaterThan(0);
+    expect(ma200.score).toBeLessThan(0.2);
+  });
+
+  it('mesure la participation et donne le même poids à chaque famille', () => {
+    const stocks = Array.from({ length: 40 }, (_, i) => ({ price: 100, ma50: i < 30 ? 90 : 110, ma200: i < 10 ? 90 : 110 }));
+    const b = breadthOf(stocks)!;
+    expect(b.above200).toBeCloseTo(0.25);
+    expect(b.above50).toBeCloseTo(0.75);
+    const p = macroPillar([], [], 'X', null, b);
+    expect(p.signals.filter(s => s.group === 'Participation').map(s => s.score)).toEqual([-1, 1]);
+    expect(p.score).toBeCloseTo(0);
+    expect(breadthOf(stocks.slice(0, 5))).toBeNull();
   });
 });
 

@@ -42,7 +42,13 @@
 .g { margin-top: 4px; text-transform: none; letter-spacing: .04em; }
 .sig { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .sig td { padding: 3px 0; border-bottom: 1px solid #1d2a5280; }
-.sig td.num { text-align: right; font-family: var(--f-mono); padding-left: 8px; white-space: nowrap; }
+.sig { table-layout: fixed; }
+.sig td:first-child { width: 48%; }
+.sig td:last-child { width: 74px; }
+/* Valeurs longues (sources, titres) : retour à la ligne plutôt que débordement hors du panneau. */
+.sig td.num { text-align: right; font-family: var(--f-mono); padding-left: 8px; white-space: normal; overflow-wrap: anywhere; }
+.sig td.num:last-child { white-space: nowrap; }
+.headline td:first-child { width: auto; }
 .chip { font: 600 10px var(--f-mono); text-transform: uppercase; letter-spacing: .05em; padding: 1px 5px; border: 1px solid currentColor; border-radius: 2px; }
 
 .block { display: grid; gap: 6px; }

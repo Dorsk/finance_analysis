@@ -141,3 +141,34 @@ th.pc, td.pc { text-align: center; }
 
 .method summary { cursor: pointer; }
 .method ul { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+.sym .ext { font-size: 10px; color: var(--ink-faint); }
+a.sym:hover .ext { color: var(--cyan); }
+
+/* Climat de marché : détail des signaux */
+.ctx-sig { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.ctx-sig td, .ctx-sig th { padding: 2px 0; text-align: left; font-weight: 400; }
+.ctx-sig .num { text-align: right; font-family: var(--f-mono); white-space: nowrap; padding-left: 8px; }
+.ctx-sig td:first-child { color: var(--ink-dim); padding-left: 10px; }
+.ctx-sig .fam th { padding-top: 6px; font: 600 10.5px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); }
+.ctx-sig .fam th.num { font-size: 12px; letter-spacing: 0; }
+.ctx-sig .total th { border-top: 1px solid var(--rule-strong); padding-top: 6px; font-weight: 600; color: var(--ink); }
+.ctx-sig td.num b { display: inline-block; min-width: 46px; margin-left: 10px; text-align: right; }
+
+/* Actualité mondiale : liste complète défilante */
+.news-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; }
+.seg.mini button { padding: 3px 8px; font-size: 11.5px; }
+.heads.scroll { max-height: 430px; overflow-y: auto; overflow-x: hidden; padding-right: 6px; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
+.heads.scroll li { padding-bottom: 6px; border-bottom: 1px solid #1d2a5280; }
+
+/* Liste compacte : étiquette, titre et source sur la même ligne (retour à la ligne seulement si le titre est long). */
+.heads.scroll { gap: 0; }
+.heads.scroll li { display: block; padding: 4px 0; line-height: 1.35; }
+.heads.scroll .chip { display: inline-block; margin: 0 8px 0 0; vertical-align: 1px; font-size: 9.5px; padding: 0 4px; }
+.heads.scroll .src { display: inline; margin-left: 8px; font-size: 11px; white-space: nowrap; }
+
+/* Grand écran (les 3 tuiles sur une ligne) : les cartes de climat fixent la hauteur de la ligne ;
+   la tuile d'actualité ne compte pas dans ce calcul (contain: size) et sa liste remplit l'espace restant. */
+@media (min-width: 1200px) {
+  .context .news { contain: size; display: flex; flex-direction: column; min-height: 0; }
+  .context .news .heads.scroll { flex: 1 1 0; min-height: 0; max-height: none; }
+}

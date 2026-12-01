@@ -1,8 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { MarketService } from './market';
 import { Candle } from '../core/indicators';
-import { benchmarkFor, buildPillars } from '../core/analysis';
-import { SentimentSummary, summarize } from '../core/sentiment';
+import { Breadth, benchmarkFor, buildPillars } from '../core/analysis';
+import { SentimentSummary, subjectOf, summarize } from '../core/sentiment';
 import { DeepEntry } from '../core/targets-v2';
 
 /** Analyses simultanées : assez pour avancer vite, assez peu pour ne pas se faire bloquer par Yahoo / Google. */
@@ -21,6 +21,8 @@ export class DeepAnalysisService {
   readonly world = signal<SentimentSummary | null>(null);
   readonly benches = signal<Record<string, Candle[]>>({});
   readonly contextError = signal<string | null>(null);
+  /** Participation par zone, calculée par le Hall of Targets à partir de l'univers. */
+  readonly breadth = signal<Partial<Record<'Amérique du Nord' | 'Europe', Breadth | null>>>({});
   /** Lot en cours : valeurs demandées et terminées. */
   readonly batch = signal({ total: 0, done: 0 });
   readonly running = computed(() => this.batch().done < this.batch().total);
@@ -125,9 +127,11 @@ export class DeepAnalysisService {
     const pillars = buildPillars({
       symbol, candles, techLabel: 'Technique (journalier)', daily: candles, fund: f, price: candles.at(-1)?.c ?? null,
       bench: bench.status === 'fulfilled' ? bench.value : [], benchSymbol: b.symbol, benchLabel: b.label, vix: this.vix(),
-      stockNews: news.status === 'fulfilled' ? summarize(news.value.stock, 48) : null, worldNews: this.world(),
+      stockNews: news.status === 'fulfilled' ? summarize(news.value.stock, 48, undefined, 3, subjectOf(symbol, news.value)) : null, worldNews: this.world(),
       // L'univers ne contient que des actions : pas d'attente du type renvoyé par les fondamentaux.
       kind: 'equity',
+      // Univers : valeurs américaines sans suffixe, européennes avec (.PA, .DE…).
+      breadth: this.breadth()[symbol.includes('.') ? 'Europe' : 'Amérique du Nord'] ?? null,
     });
     return { symbol, status: 'done', at: Date.now(), pillars, nextEarnings: f?.nextEarnings ?? null };
   }

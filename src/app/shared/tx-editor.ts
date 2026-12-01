@@ -1,4 +1,4 @@
-import { Component, ElementRef, Injectable, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, Injectable, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ACCOUNT_LABELS, AccountId, FeeBreakdown, NO_FEES, Transaction, TxType, accountOf, totalFees, uid } from '../core/models';
 import { estimateFees, guessTtf } from '../core/fees';
@@ -139,7 +139,7 @@ export class TxEditorService {
             <textarea rows="2" [ngModel]="t.note ?? ''" (ngModelChange)="patch({ note: $event || undefined })" name="note" placeholder="Raison du trade, contexte, actualité…"></textarea>
           </label>
 
-          @if (ttfNotice()) { <p class="notice">Achat du jour soumis à la TTF : si vous soldez la position aujourd'hui, la TTF n'est pas due — corrigez les frais de l'achat dans l'historique.</p> }
+          @if (ttfNotice()) { <p class="notice">Achat du jour soumis à la TTF : si vous soldez la position aujourd'hui, la TTF n'est pas due — corrigez les frais de l'achat depuis les transactions de la valeur (poste de trading).</p> }
           @if (problem(); as p) { <p class="neg small">{{ p }}</p> }
           <footer class="row">
             <span class="grow"></span>
@@ -228,19 +228,23 @@ export class TxEditor {
   });
 
   constructor() {
+    // Ne réagit qu'à l'ouverture / la fermeture de l'éditeur. Le préremplissage lit et réécrit `tx` (frais, change)
+    // et lit les cours en direct : suivi, il relancerait l'effet en boucle (gel de la page) ou écraserait la saisie.
     effect(() => {
       const cur = this.editor.current();
       const dlg = this.dlg()?.nativeElement;
-      if (cur) {
-        this.tx.set(cur.tx);
-        this.isNew.set(cur.isNew);
-        this.autoFees.set(cur.isNew);
-        this.intraday.set(false);
-        if (cur.isNew) this.prepare();
-        if (dlg && !dlg.open) dlg.showModal();
-      } else if (dlg?.open) {
-        dlg.close();
-      }
+      untracked(() => {
+        if (cur) {
+          this.tx.set(cur.tx);
+          this.isNew.set(cur.isNew);
+          this.autoFees.set(cur.isNew);
+          this.intraday.set(false);
+          if (cur.isNew) this.prepare();
+          if (dlg && !dlg.open) dlg.showModal();
+        } else if (dlg?.open) {
+          dlg.close();
+        }
+      });
     });
   }
 

@@ -6,8 +6,16 @@
 //    le texte pour éviter un double comptage ;
 //  - une négation juste avant (« not », « pas », « sans »…) inverse partiellement le sens ;
 //  - note du titre = tanh(somme / 1,5), entre −1 et +1 ;
-//  - agrégat : moyenne pondérée par la fraîcheur (demi-vie réglable), les titres neutres comptent pour moitié.
+//  - agrégat : moyenne pondérée, les titres neutres comptent pour moitié ;
+//  - garde-fous contre l'emballement (« pas de hype ») : chaque titre a un poids de crédibilité :
+//      · communiqué rédigé par la société (GlobeNewswire, Business Wire…) : ½, et ¼ s'il ne la cite qu'au passage ;
+//      · titre d'opinion ou piège à clics (question, « 3 actions à acheter », « should you buy »…) : ½ ;
+//      · actualité société dont le titre ne cite ni la société ni son symbole : ½ ;
+//      · fraîcheur : demi-vie réglable (48 h pour une société, 24 h pour le monde) ;
+//    puis la note est ramenée vers 0 quand les preuves sont minces : × n / (n + 3), n = poids des titres non neutres.
 // Limites : ni ironie ni contexte ; un titre peut citer la société sans la concerner directement.
+
+export type HeadlineKind = 'press' | 'pr';
 
 export interface NewsHeadline {
   title: string;
@@ -16,12 +24,20 @@ export interface NewsHeadline {
   /** Secondes Unix. */
   time: number | null;
   lang?: string;
+  /** Média ou flux d'origine (Reuters, Yahoo Finance…). */
+  source?: string;
+  /** Article de presse ou communiqué de la société. */
+  kind?: HeadlineKind;
 }
 
 export interface ScoredHeadline extends NewsHeadline {
   score: number;
   /** Termes reconnus, pour l'explication. */
   hits: string[];
+  /** Poids de crédibilité (hors fraîcheur), de 0 à 1. */
+  weight: number;
+  /** Raisons d'un poids réduit. */
+  flags: string[];
 }
 
 export interface SentimentSummary {
@@ -33,7 +49,32 @@ export interface SentimentSummary {
   /** Titres des dernières 24 h. */
   last24h: number;
   items: ScoredHeadline[];
+  /** Note avant le rappel vers 0, et facteur de ce rappel (0…1). */
+  raw: number | null;
+  confidence: number;
+  /** Nombre de titres par source, du plus fourni au moins fourni. */
+  sources: { name: string; n: number }[];
+  pressReleases: number;
+  opinions: number;
+  offTopic: number;
 }
+
+/** Contexte d'une actualité société : noms et symbole pour vérifier que le titre parle bien d'elle. */
+export interface SubjectContext {
+  names: string[];
+  symbol: string;
+}
+
+/** Poids d'un communiqué de la société (presque toujours positif). */
+export const PR_WEIGHT = 0.5;
+/** Poids d'un titre d'opinion ou piège à clics. */
+export const OPINION_WEIGHT = 0.5;
+/** Poids d'un titre société qui ne cite pas la société. */
+export const OFF_TOPIC_WEIGHT = 0.5;
+/** Rappel vers 0 : avec n titres utiles, la note est multipliée par n / (n + SHRINK). */
+export const SHRINK = 3;
+
+const OPINION = /\?\s*$|\b\d+\s+(?:\w+\s+){0,3}(?:stocks?|shares|reasons?|things|ways|picks?|actions|valeurs|raisons)\b|\b(?:i'?d buy|i would buy|i'?m (?:buying|selling)|my (?:downgrade|upgrade|top|favorite|portfolio)|here'?s why|here is why|what to know|explained)\b|\b(?:should you|is it time|time to buy|to buy now|buy now|could|might|may soon|millionaire|no-brainer|top picks?|best stocks?)\b|(?:faut-il|à acheter|a acheter|que faire)/i;
 
 type Entry = [pattern: string, weight: number];
 
@@ -52,7 +93,7 @@ const PHRASES: Entry[] = [
   ['short seller', -1], ['class action', -0.9], ['job cuts', -0.5], ['chapter 11', -2], ['going concern', -1.6],
   ['inflation (?:cools|eases|slows)', 0.8], ['(?:hot|sticky|rising) inflation', -0.8], ['strong demand', 0.8], ['weak demand', -0.9],
   ['top pick', 1], ['buy rating', 1], ['sell rating', -1], ['fda approv\\w*', 1.2], ['wins? (?:contract|deal|order)', 0.9],
-  ['market crash', -1.5], ['bear market', -1], ['bull market', 0.8], ['risk[- ]off', -0.8], ['risk[- ]on', 0.6],
+  ['market crash', -1.5], ['clouds? (?:over|on)', -0.7], ['weighs? on', -0.6], ['(?:has been |remains |stays )?immune', 0.8], ['resilien', 0.6], ['bear market', -1], ['bull market', 0.8], ['risk[- ]off', -0.8], ['risk[- ]on', 0.6],
   // Français (sans accents)
   ['superieurs? aux attentes', 1.3], ['au[- ]dessus des attentes', 1.2], ['depasse (?:les attentes|le consensus)', 1.3],
   ['bat (?:les attentes|le consensus)', 1.3], ['inferieurs? aux attentes', -1.3], ['en dessous des attentes', -1.2],
@@ -127,29 +168,82 @@ export function scoreHeadline(title: string): { score: number; hits: string[] } 
   return { score: Math.tanh(sum / 1.5), hits };
 }
 
+/** Le titre cite-t-il l'un des noms (mot entier, sans accents) ou le symbole ? */
+export function mentions(title: string, ctx: SubjectContext): boolean {
+  // Apostrophes et tirets séparent les mots : « Apple's » et « l'Oréal » citent bien Apple et L'Oréal.
+  const text = normalize(title).replace(/['\-]/g, ' ');
+  const base = ctx.symbol.split('.')[0].toLowerCase();
+  // Premier mot seulement pour le nom principal (« Apple Inc » → Apple ; pas « Louis » pour Louis Vuitton).
+  const main = ctx.names[0]?.split(/\s+/)[0] ?? '';
+  const terms = [...[...ctx.names, main].map(n => normalize(n).replace(/['\-]/g, ' ').replace(/\s+/g, ' ').trim()), base]
+    .filter(t => t.length >= 2 && !/^\^/.test(t));
+  return terms.some(t => text.includes(` ${t} `));
+}
+
+/** Poids de crédibilité d'un titre (hors fraîcheur) et raisons d'une réduction. */
+export function credibility(n: NewsHeadline, ctx?: SubjectContext): { weight: number; flags: string[] } {
+  let weight = 1;
+  const flags: string[] = [];
+  const cited = ctx ? mentions(n.title, ctx) : true;
+  if (n.kind === 'pr') {
+    // Un communiqué qui ne nomme la société qu'en fin de titre (étude de marché, liste d'acteurs) ne la concerne pas.
+    const subject = ctx ? mentions(n.title.slice(0, 60), ctx) : true;
+    weight *= subject ? PR_WEIGHT : PR_WEIGHT / 2;
+    flags.push(subject ? 'communiqué' : 'communiqué, citée au passage');
+  } else if (ctx && !cited) {
+    weight *= OFF_TOPIC_WEIGHT;
+    flags.push('ne cite pas la société');
+  }
+  if (OPINION.test(n.title)) {
+    weight *= OPINION_WEIGHT;
+    flags.push('opinion / accroche');
+  }
+  return { weight, flags };
+}
+
 /**
- * Sentiment agrégé d'une liste de titres. Les plus récents pèsent davantage (demi-vie en heures) ;
- * il faut au moins `minScored` titres non neutres pour conclure.
+ * Sentiment agrégé d'une liste de titres : moyenne pondérée par la crédibilité et la fraîcheur, ramenée vers 0
+ * quand les titres utiles sont peu nombreux. Il faut au moins `minScored` titres non neutres pour conclure.
  */
-export function summarize(list: NewsHeadline[], halfLifeHours = 48, nowSec = Date.now() / 1000, minScored = 3): SentimentSummary {
-  const items = list.map(n => ({ ...n, ...scoreHeadline(n.title) }));
-  let num = 0, den = 0;
+export function summarize(
+  list: NewsHeadline[], halfLifeHours = 48, nowSec = Date.now() / 1000, minScored = 3, ctx?: SubjectContext,
+): SentimentSummary {
+  const items: ScoredHeadline[] = list.map(n => ({ ...n, ...scoreHeadline(n.title), ...credibility(n, ctx) }));
+  let num = 0, den = 0, evidence = 0;
   for (const n of items) {
     const age = n.time ? Math.max(0, (nowSec - n.time) / 3600) : 7 * 24;
-    const w = Math.pow(0.5, age / halfLifeHours) * (Math.abs(n.score) < 0.05 ? 0.5 : 1);
+    const neutral = Math.abs(n.score) < 0.05;
+    const w = Math.pow(0.5, age / halfLifeHours) * n.weight * (neutral ? 0.5 : 1);
     num += w * n.score;
     den += w;
+    if (!neutral) evidence += n.weight;
   }
   const positive = items.filter(n => n.score >= 0.05).length;
   const negative = items.filter(n => n.score <= -0.05).length;
-  // Un flux équilibré au mot près reste neutre ; on amplifie l'écart (×2) car la moyenne est tassée par les neutres.
-  const score = positive + negative >= minScored && den > 0 ? Math.max(-1, Math.min(1, (num / den) * 2)) : null;
+  // ×2 : la moyenne est tassée par les titres neutres ; rappel vers 0 quand les preuves sont minces.
+  const raw = positive + negative >= minScored && den > 0 ? Math.max(-1, Math.min(1, (num / den) * 2)) : null;
+  const confidence = evidence / (evidence + SHRINK);
+  const counts = new Map<string, number>();
+  for (const n of items) counts.set(n.source ?? n.publisher ?? '?', (counts.get(n.source ?? n.publisher ?? '?') ?? 0) + 1);
   return {
-    score,
+    score: raw === null ? null : raw * confidence,
+    raw,
+    confidence,
     total: items.length,
     positive,
     negative,
     last24h: items.filter(n => n.time && nowSec - n.time < 86400).length,
     items,
+    sources: [...counts].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n),
+    pressReleases: items.filter(n => n.kind === 'pr').length,
+    opinions: items.filter(n => n.flags.includes('opinion / accroche')).length,
+    offTopic: items.filter(n => n.flags.some(f => f.startsWith('ne cite') || f.endsWith('au passage'))).length,
   };
+}
+
+/** Contexte « société » à partir de la réponse du serveur (nom court de recherche et nom complet). */
+export function subjectOf(symbol: string, r: { name?: string | null; short?: string | null }): SubjectContext {
+  // Toutes les parties du nom : « LVMH Moët Hennessy - Louis Vuitton, SE » → LVMH Moët Hennessy, Louis Vuitton.
+  const parts = (r.name ?? '').split(' - ').map(p => p.split(',')[0].trim()).filter(p => p.length >= 3);
+  return { symbol, names: [...new Set([r.short, ...parts].filter((x): x is string => !!x))] };
 }

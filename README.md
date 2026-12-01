@@ -71,12 +71,6 @@ Dans VS Code : tâche **dev** (Terminal → Exécuter la tâche) ou configuratio
   automatiquement), achat limite / sur cassure, alertes de cours ; OCO (stop + objectif s'annulent) ; validité séance ou
   jusqu'à révocation ; bandeau, notification et son au déclenchement, puis enregistrement de l'exécution en un clic.
   Un seul onglet surveille les ordres.
-- **Historique** : évolution de la valeur du compte face aux apports, répartition des lignes dans le temps,
-  positions à une date donnée, résultat réalisé par mois, journal des transactions (modification, import/export CSV),
-  plus/moins-values par cession, trades complets avec statistiques (réussite, profit factor, espérance, durée,
-  séries de pertes, résultat par configuration).
-- **Fiscalité** : plus-values au prix moyen pondéré (règle française), report des moins-values sur 10 ans,
-  dividendes et retenue à la source, estimation au PFU (31,4 % par défaut).
 - **Paramètres** : grilles de frais du courtier (paliers, minimum, change, autres frais), risque, TTF, PFU,
   sauvegarde / restauration JSON.
 
@@ -107,7 +101,7 @@ server/            Node sans dépendance : API locale, persistance JSON, relais 
 src/app/core/      calculs purs et testés : frais, ledger (PMP), ordres, indicateurs, historique, fiscalité
 src/app/services/  état (signals) et persistance, cours en direct et surveillance des ordres, valorisation
 src/app/shared/    graphiques (lightweight-charts), éditeur de transaction, recherche, actualité, formats
-src/app/pages/     trading, hall of targets, suivi PEA, historique, fiscalité, actualité, paramètres, tools
+src/app/pages/     trading, hall of targets, suivi PEA, actualité, paramètres, tools
 ```
 
 Même socle que le site StellarForge : Angular 22 (composants autonomes, signals), CSS à variables, Vitest.

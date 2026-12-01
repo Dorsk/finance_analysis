@@ -1,6 +1,6 @@
 .small { font-size: 12.5px; }
 small { font-size: 11.5px; }
-.setup { max-width: 1100px; }
+.setup, .restore { max-width: 1100px; }
 .lines input { max-width: 150px; text-align: right; }
 .lines input[type="date"] { text-align: left; }
 .kv { margin: 0; display: grid; gap: 2px; }
@@ -12,3 +12,11 @@ small { font-size: 11.5px; }
 .file { display: none; }
 .msg { display: flex; align-items: center; justify-content: space-between; }
 .import { border-color: var(--volt); display: grid; gap: 8px; }
+
+/* Démarrage : restaurer une sauvegarde ou créer le suivi. */
+.restore { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; border-color: var(--volt); }
+.restore .card-title { margin: 0; }
+.or { max-width: 1100px; text-align: center; margin: -8px 0; font: 600 11px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; }
+.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+.danger:hover { border-color: var(--bad); }
+.clear { max-width: 1100px; }

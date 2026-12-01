@@ -7,7 +7,7 @@ import {
   Fundamentals, HORIZON_LABELS, Horizon, Pillar, VERDICT_LABELS, Verdict, benchmarkFor, buildPillars, horizonFor, kindOf, riskProfile,
   synthesize,
 } from '../core/analysis';
-import { SentimentSummary, summarize } from '../core/sentiment';
+import { SentimentSummary, subjectOf, summarize } from '../core/sentiment';
 
 const HORIZON_KEY = 'fa-analysis-horizon';
 
@@ -148,7 +148,7 @@ export class AnalysisPanel {
     if (bench.status === 'fulfilled') this.benchDaily.set(bench.value.candles);
     if (vix.status === 'fulfilled' && vix.value) this.vix.set(vix.value.candles);
     if (news.status === 'fulfilled') {
-      this.stockNews.set(summarize(news.value.stock, 48));
+      this.stockNews.set(summarize(news.value.stock, 48, undefined, 3, subjectOf(sym, news.value)));
       this.worldNews.set(summarize(news.value.world, 24));
     }
   }
@@ -165,6 +165,11 @@ export class AnalysisPanel {
   protected zoneClass(score: number | null): string {
     if (score === null) return '';
     return score > 0.5 ? 'z-sb' : score > 0.1 ? 'z-b' : score >= -0.1 ? 'z-n' : score >= -0.5 ? 'z-s' : 'z-ss';
+  }
+
+  /** Ton d'un titre d'actualité (ce n'est pas une recommandation). */
+  protected toneLabel(score: number): string {
+    return score >= 0.05 ? 'Positif' : score <= -0.05 ? 'Négatif' : 'Neutre';
   }
 
   protected voteLabel(score: number): string {

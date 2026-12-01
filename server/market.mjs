@@ -137,6 +137,10 @@ export async function searchSymbols(q) {
 const decode = s =>
   s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&')
+    // Entités numériques (« &#xE9; », « &#8217; »), parfois doublement encodées par les flux (« &amp;#xE9; »).
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&nbsp;/g, ' ')
     .replace(/<[^>]+>/g, '').trim();
 
 function parseRss(xml, symbol, source, limit = 15) {
@@ -328,7 +332,10 @@ export async function getFundamentals(symbol) {
 }
 
 // ---- Actualité pour l'analyse de sentiment ---------------------------------------------------------
-// Titres bruts (notés côté application) : la société en français et en anglais, et le contexte mondial.
+// Titres bruts (notés côté application). Uniquement des flux publics prévus pour être repris (RSS des éditeurs)
+// et Google Actualités (qui indexe Reuters, AFP, GlobeNewswire…). Chaque titre porte sa source et son type :
+//  - 'press' : article de presse ;
+//  - 'pr'    : communiqué rédigé par la société elle-même (poids réduit côté notation : il est presque toujours positif).
 
 /** Nom de société sans forme juridique, pour des recherches plus larges. */
 const LEGAL = /[,.]?\s+(inc|corp|corporation|company|co|ltd|limited|plc|s\.?a|s\.?e|n\.?v|a\.?g|se|sa|ag|nv|group|holdings?|incorporated)\.?$/i;
@@ -338,44 +345,103 @@ const cleanName = n => {
   return s || n;
 };
 
-const WORLD_QUERIES = [
-  ['stock market when:1d', 'en'],
-  ['global economy OR recession OR inflation when:2d', 'en'],
-  ['Federal Reserve OR ECB interest rates when:3d', 'en'],
-  ['war OR tariffs OR sanctions markets when:2d', 'en'],
-  ['bourse marchés actions when:1d', 'fr'],
-  ['économie mondiale OR BCE OR Fed when:2d', 'fr'],
-];
+/** Diffuseurs de communiqués de presse (contenu écrit par l'émetteur). */
+const PR_WIRES = /globe ?newswire|business ?wire|pr ?newswire|accesswire|newsfile|eqs|cision|actusnews|notified/i;
+const kindOf = n => (PR_WIRES.test(`${n.publisher ?? ''} ${n.link ?? ''}`) ? 'pr' : 'press');
+
+/** Flux RSS publics d'éditeurs. */
+const FEEDS = {
+  yahooTicker: s => `https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(s)}&region=US&lang=en-US`,
+  seekingAlpha: s => `https://seekingalpha.com/api/sa/combined/${encodeURIComponent(s)}.xml`,
+  businessWire: 'https://feed.businesswire.com/rss/home/?rss=G1QFDERJXkJeGVtRWA==',
+  invezzEn: 'https://invezz.com/feed/',
+  invezzFr: 'https://invezz.com/fr/feed/',
+  cnbc: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664',
+  marketWatch: 'https://feeds.content.dowjones.io/public/rss/mw_topstories',
+  investingFr: 'https://fr.investing.com/rss/news.rss',
+  abcBourse: 'https://www.abcbourse.com/rss/displaynewsrss',
+  france24Eco: 'https://www.france24.com/fr/%C3%A9co-tech/rss',
+};
+
+/** Lit un flux RSS (mis en cache) ; un flux indisponible renvoie une liste vide. */
+async function feed(url, source, lang, ttl = 900_000, limit = 100) {
+  return cached(`feed:${url}`, ttl, async () =>
+    parseRss(await fetchText(url), null, source, limit).map(n => ({ ...n, lang, source })),
+  ).catch(() => []);
+}
+
+const tagged = (list, source) => list.map(n => ({ ...n, source: n.source ?? source, kind: kindOf(n) }));
+
+/** Le titre cite-t-il la société (mot entier) ? */
+function mentions(title, short, symbol) {
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const words = [short, short.split(/\s+/)[0]].filter(w => w && w.length >= 3);
+  const base = symbol.split('.')[0];
+  const re = new RegExp(`\\b(${[...new Set(words)].map(esc).join('|')})\\b${base.length >= 2 ? `|\\b${esc(base)}\\b` : ''}`, 'i');
+  return re.test(title);
+}
 
 const dedupe = list => {
   const seen = new Set();
+  // Même dépêche reprise par plusieurs médias : clé sur le début du titre normalisé.
+  const key = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 70);
   return list
-    .filter(n => n.title && !seen.has(n.title.toLowerCase()) && seen.add(n.title.toLowerCase()))
+    .filter(n => n.title && !seen.has(key(n.title)) && seen.add(key(n.title)))
     .sort((a, b) => (b.time ?? 0) - (a.time ?? 0));
 };
 
 async function worldNews() {
-  const settled = await Promise.allSettled(WORLD_QUERIES.map(([q, lang]) => googleNews(q, null, lang, 20)));
-  return dedupe(settled.flatMap(s => (s.status === 'fulfilled' ? s.value : []))).slice(0, 100);
+  const jobs = [
+    // Reuters (pas de flux public : via Google Actualités) et grands médias financiers.
+    googleNews('site:reuters.com (markets OR stocks OR economy OR Fed) when:1d', null, 'en', 60).then(l => tagged(l, 'Reuters')),
+    googleNews('Federal Reserve OR ECB OR "central bank" rates when:2d', null, 'en', 25).then(l => tagged(l, 'Google Actualités')),
+    feed(FEEDS.cnbc, 'CNBC', 'en').then(l => tagged(l, 'CNBC')),
+    feed(FEEDS.marketWatch, 'MarketWatch', 'en').then(l => tagged(l, 'MarketWatch')),
+    feed(FEEDS.invezzEn, 'Invezz', 'en').then(l => tagged(l, 'Invezz')),
+    feed(FEEDS.invezzFr, 'Invezz', 'fr').then(l => tagged(l, 'Invezz')),
+    feed(FEEDS.investingFr, 'Investing.com', 'fr').then(l => tagged(l, 'Investing.com')),
+    feed(FEEDS.abcBourse, 'ABC Bourse', 'fr').then(l => tagged(l, 'ABC Bourse')),
+    feed(FEEDS.france24Eco, 'France 24 (AFP)', 'fr').then(l => tagged(l, 'France 24 (AFP)')),
+  ];
+  const settled = await Promise.allSettled(jobs);
+  // L'actualité mondiale exclut les communiqués de sociétés.
+  return dedupe(settled.flatMap(s => (s.status === 'fulfilled' ? s.value : []))).filter(n => n.kind !== 'pr').slice(0, 250);
 }
 
-/** Titres récents sur la société (Yahoo + Google FR/EN) et sur le contexte mondial. */
+/** Titres récents sur la société (presse et communiqués) et sur le contexte mondial. */
 export async function getSentiment(symbol, includeWorld = true) {
   const worldJob = includeWorld ? cached('sent:world', 900_000, worldNews) : Promise.resolve([]);
   let name = null;
+  let short = null;
   let stock = [];
   if (symbol) {
     name = (await getFundamentals(symbol).catch(() => null))?.name ?? null;
     // « LVMH Moët Hennessy - Louis Vuitton, Société Européenne » → « LVMH Moët Hennessy ».
-    const short = name ? cleanName(name.split(/,| - /)[0]) : null;
-    const jobs = [cached(`sent:y:${symbol}`, 600_000, async () => (await yahooNews(symbol, 25)).map(n => ({ ...n, lang: 'en' })))];
+    short = name ? cleanName(name.split(/,| - /)[0]) : null;
+    const us = !symbol.includes('.') && !symbol.startsWith('^');
+    const byName = list => (short ? list.filter(n => mentions(n.title, short, symbol)) : []);
+    const ttl = 600_000;
+    const jobs = [
+      cached(`sent:y:${symbol}`, ttl, async () => tagged((await yahooNews(symbol, 25)).map(n => ({ ...n, lang: 'en' })), 'Yahoo Finance')),
+      feed(FEEDS.yahooTicker(symbol), 'Yahoo Finance', 'en', ttl).then(l => tagged(l, 'Yahoo Finance')),
+      us ? feed(FEEDS.seekingAlpha(symbol), 'Seeking Alpha', 'en', ttl).then(l => tagged(l, 'Seeking Alpha')) : Promise.resolve([]),
+      feed(FEEDS.businessWire, 'Business Wire', 'en').then(l => tagged(byName(l), 'Business Wire')),
+      feed(FEEDS.invezzEn, 'Invezz', 'en').then(l => tagged(byName(l), 'Invezz')),
+      feed(FEEDS.invezzFr, 'Invezz', 'fr').then(l => tagged(byName(l), 'Invezz')),
+    ];
     if (short) {
-      jobs.push(cached(`sent:gfr:${short}`, 600_000, () => googleNews(`"${short}" when:7d`, symbol, 'fr', 25)));
-      jobs.push(cached(`sent:gen:${short}`, 600_000, () => googleNews(`"${short}" stock OR shares when:7d`, symbol, 'en', 25)));
+      const q = `"${short}"`;
+      jobs.push(
+        cached(`sent:gfr:${short}`, ttl, () => googleNews(`${q} when:7d`, symbol, 'fr', 30)).then(l => tagged(l, 'Google Actualités')),
+        cached(`sent:gen:${short}`, ttl, () => googleNews(`${q} stock OR shares when:7d`, symbol, 'en', 30)).then(l => tagged(l, 'Google Actualités')),
+        cached(`sent:reu:${short}`, ttl, () => googleNews(`${q} site:reuters.com when:7d`, symbol, 'en', 40)).then(l => tagged(l, 'Reuters')),
+        cached(`sent:pr:${short}`, ttl, () => googleNews(`${q} (site:globenewswire.com OR site:businesswire.com) when:14d`, symbol, 'en', 20))
+          .then(l => tagged(l, 'Communiqué')),
+      );
     }
     const settled = await Promise.allSettled(jobs);
-    stock = dedupe(settled.flatMap(s => (s.status === 'fulfilled' ? s.value : []))).slice(0, 80);
+    stock = dedupe(settled.flatMap(s => (s.status === 'fulfilled' ? s.value : []))).slice(0, 200);
   }
   const world = await worldJob.catch(() => []);
-  return { symbol, name, stock, world };
+  return { symbol, name, short, stock, world };
 }

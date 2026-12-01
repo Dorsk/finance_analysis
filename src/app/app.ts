@@ -25,9 +25,6 @@ export class App {
   protected readonly links = [
     { path: '/trading', label: 'Trading', exact: false },
     { path: '/hall-of-targets-v2', label: 'Hall of Targets', exact: false },
-    { path: '/pea', label: 'Suivi PEA', exact: false },
-    { path: '/historique', label: 'Historique', exact: false },
-    { path: '/fiscalite', label: 'Fiscalité', exact: false },
     { path: '/actualite', label: 'Actualité', exact: false },
     { path: '/parametres', label: 'Paramètres', exact: false },
   ];
@@ -35,6 +32,7 @@ export class App {
   protected readonly tools = [
     { path: '/outils/interets-composes', label: 'Calculateur d’intérêts composés', hint: 'Épargne, frais, fiscalité, inflation' },
     { path: '/outils/simulateur-dca', label: 'Simulateur DCA', hint: 'Investissement programmé sur historique réel' },
+    { path: '/pea', label: 'Suivi PEA', hint: 'Valeur, rendement, fiscalité et journal de votre PEA' },
   ];
 
   protected readonly updated = computed(() => {

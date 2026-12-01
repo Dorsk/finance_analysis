@@ -5,19 +5,31 @@
       <h1 class="page-title">Suivi PEA</h1>
     </div>
     <div class="row">
+      @if (txs().length) {
       <label class="btn btn-ghost" title="Sauvegarde JSON du suivi PEA, sauvegarde complète de l'outil ou journal CSV">
         Importer<input class="file" type="file" accept=".json,.csv,application/json,text/csv" (change)="importFile($any($event.target))" />
       </label>
-      @if (txs().length) {
         <button type="button" class="btn btn-ghost" (click)="exportJson()" title="Sauvegarde complète du suivi PEA, à réimporter telle quelle">Exporter</button>
         <button type="button" class="btn btn-ghost" (click)="exportCsv()" title="Journal du PEA pour Excel (réimportable)">CSV</button>
         <button type="button" class="btn" (click)="add('DEPOSIT')">Versement</button>
         <button type="button" class="btn btn-sell" (click)="add('SELL')">Vente</button>
         <button type="button" class="btn btn-buy" (click)="add('BUY')">Achat</button>
+        <button type="button" class="btn btn-ghost danger" (click)="confirmClear.set(true)" [disabled]="confirmClear()" title="Supprimer tout le suivi PEA">Effacer</button>
       }
     </div>
   </header>
 
+  @if (confirmClear()) {
+    <section class="banner bad clear" role="alertdialog" aria-labelledby="clear-title">
+      <p id="clear-title"><b>Effacer tout le suivi PEA ?</b> Les {{ txs().length }} transaction(s) du PEA et sa date d'ouverture seront supprimées.
+        Le compte-titres n'est pas touché. Sans sauvegarde, c'est définitif.</p>
+      <div class="row">
+        <button type="button" class="btn btn-primary btn-sm" (click)="clearPea(true)">Exporter puis effacer</button>
+        <button type="button" class="btn btn-sell btn-sm" (click)="clearPea(false)">Effacer sans sauvegarde</button>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="confirmClear.set(false)">Annuler</button>
+      </div>
+    </section>
+  }
   @if (importMsg(); as m) {
     <p class="notice msg">{{ m }} <button type="button" class="btn btn-icon btn-sm" (click)="importMsg.set(null)" aria-label="Fermer">✕</button></p>
   }
@@ -41,6 +53,20 @@
   }
 
   @if (!txs().length) {
+    <!-- Restauration d'une sauvegarde : l'autre façon de démarrer. -->
+    @if (!pending()) {
+      <section class="card restore">
+        <div class="stack" style="gap:4px">
+          <h2 class="card-title">Vous avez déjà une sauvegarde ?</h2>
+          <p class="muted small">Fichier exporté depuis cette page (JSON ou CSV), ou sauvegarde complète de l'outil (Paramètres → Exporter tout).
+            Un aperçu s'affiche avant d'importer.</p>
+        </div>
+        <label class="btn btn-primary">
+          Importer une sauvegarde<input class="file" type="file" accept=".json,.csv,application/json,text/csv" (change)="importFile($any($event.target))" />
+        </label>
+      </section>
+      <p class="or faint">ou</p>
+    }
     <!-- Reprise d'un PEA existant -->
     <section class="card stack setup">
       <h2 class="card-title">Démarrer le suivi de votre PEA</h2>

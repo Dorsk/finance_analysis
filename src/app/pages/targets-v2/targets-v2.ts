@@ -1,13 +1,12 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { StoreService } from '../../services/store';
 import { DeepAnalysisService } from '../../services/deep-analysis';
 import { FORMAT_PIPES } from '../../shared/format';
-import { HORIZON_LABELS, Horizon, Pillar, PillarId, VERDICT_LABELS, Verdict, macroPillar } from '../../core/analysis';
+import { HORIZON_LABELS, Horizon, MACRO_GROUPS, Pillar, PillarId, VERDICT_LABELS, Verdict, breadthOf, macroPillar } from '../../core/analysis';
 import {
   INDEX_LABELS, IndexId, PROFILE_LABELS, Profile, REGIONS, Region, Scored, TargetStock, regionOf, scoreStock, verdictCounts,
 } from '../../core/targets';
@@ -50,7 +49,6 @@ const AUTO_BOTTOM = 25;
 })
 export class TargetsV2Page {
   private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
   protected readonly store = inject(StoreService);
   protected readonly deepSvc = inject(DeepAnalysisService);
 
@@ -94,31 +92,50 @@ export class TargetsV2Page {
 
   // ---- Contexte de marché par zone --------------------------------------------------------------
 
+  protected readonly macroGroups = MACRO_GROUPS;
+  /** Participation par zone, sur tout l'univers de la zone (indépendante des filtres). */
+  protected readonly breadth = computed(() => {
+    const out: Partial<Record<Region['zone'], ReturnType<typeof breadthOf>>> = {};
+    for (const zone of Object.keys(ZONE_BENCH) as Region['zone'][]) {
+      out[zone] = breadthOf((this.data()?.stocks ?? []).filter(s => regionOf(s.country)?.zone === zone));
+    }
+    return out;
+  });
   protected readonly zoneContext = computed(() => {
     const vix = this.deepSvc.vix();
     const world = this.deepSvc.world();
     const benches = this.deepSvc.benches();
     return (Object.keys(ZONE_BENCH) as Region['zone'][]).map(zone => {
       const b = ZONE_BENCH[zone];
-      const pillar = macroPillar(vix, benches[b.symbol] ?? [], b.label, world);
-      const sig = (start: string) => pillar.signals.find(s => s.name.startsWith(start));
+      const pillar = macroPillar(vix, benches[b.symbol] ?? [], b.label, world, this.breadth()[zone] ?? null);
       return {
         zone, bench: b, pillar, regime: regimeOf(pillar.score),
-        vix: sig('VIX ('), ma200: sig(`${b.label} / MM 200`), month: sig(`${b.label} sur 1 mois`),
-        market: pillar.parts?.[0]?.score ?? null,
+        // Familles de signaux (peur, tendance, participation), avec leur note moyenne.
+        groups: MACRO_GROUPS.map(g => ({
+          label: g, score: pillar.parts?.find(x => x.label === g)?.score ?? null, signals: pillar.signals.filter(s => s.group === g),
+        })).filter(g => g.signals.length),
+        market: pillar.parts?.find(x => x.label.startsWith('Marché'))?.score ?? null,
       };
     });
   });
   private readonly contextByZone = computed(() => new Map(this.zoneContext().map(z => [z.zone, z.pillar.score])));
+  /** Filtre de la liste d'actualité mondiale. */
+  protected readonly worldFilter = signal<'all' | 'pos' | 'neg'>('all');
+  /** Titres porteurs d'une opinion (les neutres sont comptés mais pas listés), du plus récent au plus ancien. */
+  private readonly worldOpinions = computed(() =>
+    [...(this.deepSvc.world()?.items ?? [])].filter(n => Math.abs(n.score) >= 0.05).sort((a, b) => (b.time ?? 0) - (a.time ?? 0)),
+  );
   protected readonly worldHeadlines = computed(() => {
-    const w = this.deepSvc.world();
-    if (!w) return [];
-    const now = Date.now() / 1000;
-    return [...w.items]
-      .filter(n => Math.abs(n.score) >= 0.3)
-      .sort((a, b) => Math.abs(b.score) / (1 + (now - (b.time ?? 0)) / 86400) - Math.abs(a.score) / (1 + (now - (a.time ?? 0)) / 86400))
-      .slice(0, 5);
+    const f = this.worldFilter();
+    return this.worldOpinions().filter(n => f === 'all' || (f === 'pos' ? n.score > 0 : n.score < 0));
   });
+
+  /** Âge lisible d'un titre. */
+  protected ago(t: number | null | undefined): string {
+    if (!t) return '';
+    const h = (Date.now() / 1000 - t) / 3600;
+    return h < 1 ? 'il y a < 1 h' : h < 48 ? `il y a ${Math.round(h)} h` : `il y a ${Math.round(h / 24)} j`;
+  }
 
   // ---- Notation ---------------------------------------------------------------------------------
 
@@ -281,6 +298,8 @@ export class TargetsV2Page {
   constructor() {
     void this.load(false);
     void this.deepSvc.loadContext();
+    // Les analyses complètes utilisent la participation de la zone de chaque valeur.
+    effect(() => this.deepSvc.breadth.set(this.breadth()));
     effect(() => {
       const prefs = {
         profile: this.profile(), zone: this.zone(), minCap: this.minCap(), horizon: this.horizon(),
@@ -375,9 +394,15 @@ export class TargetsV2Page {
     this.expanded.set(this.expanded() === symbol ? null : symbol);
   }
 
+  /** Adresse du poste de trading d'une valeur (routage par fragment #). */
+  protected tradingHref(symbol: string): string {
+    return `${location.pathname}${location.search}#/trading/${encodeURIComponent(symbol)}`;
+  }
+
+  /** Ouvre la valeur dans un nouvel onglet : le Hall of Targets reste en place, analyses comprises. */
   protected open(symbol: string, e?: Event): void {
     e?.stopPropagation();
-    void this.router.navigate(['/trading', symbol]);
+    window.open(this.tradingHref(symbol), '_blank', 'noopener');
   }
 
   protected toggleFavorite(s: Row, e: Event): void {
@@ -428,6 +453,11 @@ export class TargetsV2Page {
   protected headlines(symbol: string): Pillar['signals'] {
     const news = this.pillarsOf(symbol).find(p => p.id === 'news');
     return news?.signals.filter(s => s.link).slice(0, 5) ?? [];
+  }
+
+  /** Ton d'un titre d'actualité (ce n'est pas une recommandation). */
+  protected toneLabel(score: number): string {
+    return score >= 0.05 ? 'Positif' : score <= -0.05 ? 'Négatif' : 'Neutre';
   }
 
   protected voteLabel(score: number): string {

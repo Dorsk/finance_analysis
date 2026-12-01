@@ -63,10 +63,10 @@
                 @if (x.link) {
                   <tr class="headline"><td colspan="2"><a [href]="x.link" target="_blank" rel="noopener">{{ x.name }}</a>
                     <span class="faint src">{{ x.value }}</span></td>
-                    <td class="num"><span class="chip" [class]="zoneClass(x.score)">{{ voteLabel(x.score) }}</span></td></tr>
+                    <td class="num"><span class="chip" [class]="zoneClass(x.score)">{{ toneLabel(x.score) }}</span></td></tr>
                 } @else {
                   <tr><td>{{ x.name }}</td><td class="num">{{ x.value }}</td>
-                    <td class="num"><span class="chip" [class]="zoneClass(x.score)">{{ voteLabel(x.score) }}</span></td></tr>
+                    <td class="num">@if (!x.info) { <span class="chip" [class]="zoneClass(x.score)">{{ voteLabel(x.score) }}</span> }</td></tr>
                 }
               }
             </table>

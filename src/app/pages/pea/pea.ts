@@ -10,7 +10,7 @@ import { FORMAT_PIPES, localIso } from '../../shared/format';
 import { computeLedger } from '../../core/ledger';
 import { DailyClose, TimelinePoint, buildTimeline, maxDrawdown } from '../../core/timeline';
 import { PeaImport, RepriseLine, buildReprise, makePeaBackup, parsePeaBackup, peaEligibility, peaTax, xirr } from '../../core/pea';
-import { download, fromCsv, toCsv } from '../history/csv';
+import { download, fromCsv, toCsv } from '../../shared/csv';
 import { Transaction, totalFees, uid } from '../../core/models';
 import { guessTtf } from '../../core/fees';
 
@@ -246,6 +246,22 @@ export class PeaPage {
   // ---- Sauvegarde (export / import) -------------------------------------------------------------
   protected readonly importMsg = signal<string | null>(null);
   protected readonly pending = signal<{ file: string; data: PeaImport; fresh: number } | null>(null);
+  /** Confirmation d'effacement affichée dans la page. */
+  protected readonly confirmClear = signal(false);
+
+  /**
+   * Efface tout le suivi PEA : transactions du PEA et date d'ouverture (le plafond est conservé).
+   * Le compte-titres n'est jamais modifié. Avec `backup`, une sauvegarde JSON réimportable est d'abord téléchargée.
+   */
+  protected clearPea(backup: boolean): void {
+    const n = this.txs().length;
+    if (backup) this.exportJson();
+    this.store.replaceAccountTransactions('PEA', []);
+    this.store.patchSettings({ pea: { ...this.settings(), openedAt: null } });
+    this.confirmClear.set(false);
+    this.pending.set(null);
+    this.importMsg.set(`Suivi PEA effacé (${n} transaction(s))${backup ? ' : sauvegarde téléchargée' : ''}. Le compte-titres n'est pas modifié.`);
+  }
 
   protected exportJson(): void {
     const backup = makePeaBackup(this.store.transactions(), this.settings(), this.store.instruments());

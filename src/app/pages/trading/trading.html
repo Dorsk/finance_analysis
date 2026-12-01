@@ -212,12 +212,12 @@
         }
 
         @if (symTx().length) {
-          <h3 class="label sub-title">Transactions sur {{ sym() }}</h3>
+          <h3 class="label sub-title">Transactions sur {{ sym() }} <span class="faint">· clic : modifier</span></h3>
           <table class="data">
             <thead><tr><th>Date</th><th>Type</th><th class="num">Qté</th><th class="num">Prix</th><th class="num">Frais</th></tr></thead>
             <tbody>
               @for (t of symTx().slice(0, 12); track t.id) {
-                <tr>
+                <tr class="clickable" (click)="editTx(t)" tabindex="0" (keydown.enter)="editTx(t)" title="Modifier ou supprimer">
                   <td>{{ t.date | when }}</td>
                   <td><span class="tag" [class.buy]="t.type === 'BUY'" [class.sell]="t.type === 'SELL'">{{ t.type === 'BUY' ? 'Achat' : t.type === 'SELL' ? 'Vente' : 'Div.' }}</span></td>
                   <td class="num">{{ t.qty || '' }}</td>

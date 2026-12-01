@@ -14,7 +14,7 @@ import { FORMAT_PIPES, priceDecimals } from '../../shared/format';
 import { atr } from '../../core/indicators';
 import { estimateFees, guessTtf, positionSize } from '../../core/fees';
 import { ORDER_LABELS, distancePct, exitOrders } from '../../core/orders';
-import { Order, totalFees, uid } from '../../core/models';
+import { Order, Transaction, totalFees, uid } from '../../core/models';
 import { shortName } from '../../shared/format';
 
 interface ChartView {
@@ -290,6 +290,11 @@ export class TradingPage {
 
   protected toggle(key: keyof Overlays): void {
     this.overlays.update(o => ({ ...o, [key]: !o[key] }));
+  }
+
+  /** Ouvre l'éditeur sur une transaction existante (modification ou suppression). */
+  protected editTx(t: Transaction): void {
+    this.editor.open(t);
   }
 
   protected toggleWatch(): void {

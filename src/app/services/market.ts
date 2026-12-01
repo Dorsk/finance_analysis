@@ -4,6 +4,9 @@ import { firstValueFrom } from 'rxjs';
 import { Candle } from '../core/indicators';
 import { Fundamentals } from '../core/analysis';
 import { NewsHeadline } from '../core/sentiment';
+
+/** Titres bruts : société (nom complet et nom court de recherche) et contexte mondial. */
+export interface SentimentResponse { name: string | null; short?: string | null; stock: NewsHeadline[]; world: NewsHeadline[] }
 import { Order } from '../core/models';
 import { applyTicks, ORDER_LABELS } from '../core/orders';
 import { computeLedger } from '../core/ledger';
@@ -187,10 +190,10 @@ export class MarketService {
   }
 
   /** Titres récents sur la société (si `symbol`) et sur le contexte économique mondial. */
-  sentiment(symbol: string | null, world = true): Promise<{ name: string | null; stock: NewsHeadline[]; world: NewsHeadline[] }> {
+  sentiment(symbol: string | null, world = true): Promise<SentimentResponse> {
     const params: Record<string, string> = symbol ? { symbol } : {};
     if (!world) params['world'] = '0';
-    return firstValueFrom(this.http.get<{ name: string | null; stock: NewsHeadline[]; world: NewsHeadline[] }>('/api/sentiment', { params }));
+    return firstValueFrom(this.http.get<SentimentResponse>('/api/sentiment', { params }));
   }
 
   /** Cours de plusieurs symboles (ajoutés au cache en direct). Les symboles inconnus reviennent avec `error`. */

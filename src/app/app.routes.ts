@@ -10,8 +10,6 @@ export const routes: Routes = [
   { path: 'hall-of-targets', redirectTo: 'hall-of-targets-v2' },
   { path: 'outils/interets-composes', loadComponent: () => import('./pages/tools/compound').then(m => m.CompoundPage), title: 'Calculateur d’intérêts composés' },
   { path: 'outils/simulateur-dca', loadComponent: () => import('./pages/tools/dca').then(m => m.DcaPage), title: 'Simulateur DCA' },
-  { path: 'historique', loadComponent: () => import('./pages/history/history').then(m => m.HistoryPage), title: 'Historique' },
-  { path: 'fiscalite', loadComponent: () => import('./pages/tax/tax').then(m => m.TaxPage), title: 'Fiscalité' },
   { path: 'actualite', loadComponent: () => import('./pages/news/news').then(m => m.NewsPage), title: 'Actualité' },
   { path: 'parametres', loadComponent: () => import('./pages/settings/settings').then(m => m.SettingsPage), title: 'Paramètres' },
   { path: '**', redirectTo: '' },

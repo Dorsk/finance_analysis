@@ -8,7 +8,7 @@ import { guessTtf } from '../core/fees';
 import {
   ImportEntry, SECTION_PREFIX, isSection, mergeWatchlist, parseWatchlist, sectionName, toTradingView, toWatchCsv,
 } from '../core/watchlist';
-import { download } from '../pages/history/csv';
+import { download } from './csv';
 
 type TypeFilter = 'all' | 'EQUITY' | 'ETF' | 'INDEX' | 'OTHER';
 type SortKey = 'symbol' | 'price' | 'change' | 'changePct' | 'volume';

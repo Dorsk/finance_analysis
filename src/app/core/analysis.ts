@@ -46,6 +46,8 @@ export interface Signal {
   group?: string;
   /** Lien de l'article (titres d'actualité). */
   link?: string;
+  /** Ligne d'information : pas de vote affiché. */
+  info?: boolean;
 }
 
 export interface Pillar {
@@ -353,56 +355,107 @@ const ago = (t: number | null) => {
 /** Titres les plus marquants (forte note et récents) sous forme de signaux. */
 function headlineSignals(s: SentimentSummary, group: string, max: number): Signal[] {
   const now = Date.now() / 1000;
-  // Impact = intensité du titre, atténuée avec l'âge (un jour divise par deux).
-  const impact = (n: SentimentSummary['items'][number]) => Math.abs(n.score) / (1 + (now - (n.time ?? now - 7 * 86400)) / 86400);
+  // Impact = intensité du titre × crédibilité, atténuée avec l'âge (un jour divise par deux).
+  const impact = (n: SentimentSummary['items'][number]) => (Math.abs(n.score) * n.weight) / (1 + (now - (n.time ?? now - 7 * 86400)) / 86400);
   return [...s.items]
     .filter(n => Math.abs(n.score) >= 0.05)
     .sort((a, b) => impact(b) - impact(a))
     .slice(0, max)
-    .map(n => ({ group, name: n.title, value: [n.publisher, ago(n.time)].filter(Boolean).join(' · '), score: n.score, link: n.link }));
+    .map(n => ({
+      group, name: n.title, score: n.score, link: n.link,
+      value: [n.source && n.source !== n.publisher ? `${n.publisher} (${n.source})` : n.publisher, ago(n.time), ...n.flags.map(f => `poids réduit : ${f}`)]
+        .filter(Boolean).join(' · '),
+    }));
 }
 
 export function newsPillar(s: SentimentSummary | null): Pillar {
   const p: Pillar = { id: 'news', label: 'Actualité de la société', score: null, signals: [] };
   if (!s) return { ...p, note: 'Actualité indisponible.' };
-  p.signals.push({ group: 'Synthèse', name: 'Titres analysés (7 j)', value: `${s.total} · ${s.positive} + · ${s.negative} −`, score: s.score ?? 0 });
-  p.signals.push({ group: 'Synthèse', name: 'Titres des dernières 24 h', value: String(s.last24h), score: 0 });
+  p.signals.push({ group: 'Synthèse', name: 'Titres analysés (7 j)', value: `${s.total} · ${s.positive} positifs · ${s.negative} négatifs`, score: s.score ?? 0 });
+  p.signals.push({ group: 'Synthèse', name: 'Titres des dernières 24 h', value: String(s.last24h), score: 0, info: true });
+  p.signals.push({ group: 'Synthèse', name: 'Sources', value: s.sources.slice(0, 4).map(x => `${x.name} ${x.n}`).join(' · ') + (s.sources.length > 4 ? ` · +${s.sources.length - 4}` : ''), score: 0, info: true });
+  // Garde-fous : ce qui a été minoré, et de combien la note a été ramenée vers 0 faute de preuves.
+  p.signals.push({ group: 'Garde-fous', name: 'Communiqués des sociétés (poids ½)', value: String(s.pressReleases), score: 0, info: true });
+  p.signals.push({ group: 'Garde-fous', name: 'Titres d’opinion ou d’accroche (poids ½)', value: String(s.opinions), score: 0, info: true });
+  p.signals.push({ group: 'Garde-fous', name: 'Titres ne citant pas la société (poids ½)', value: String(s.offTopic), score: 0, info: true });
+  if (s.raw !== null) {
+    p.signals.push({ group: 'Garde-fous', name: 'Solidité des preuves', value: `note brute ${f2(s.raw)} × ${Math.round(s.confidence * 100)} %`, score: 0, info: true });
+  }
   p.signals.push(...headlineSignals(s, 'Titres les plus marquants', 8));
   p.score = s.score;
   if (p.score === null) p.note = 'Trop peu de titres porteurs d’une opinion pour conclure.';
-  else p.note = 'Notation par mots-clés des titres (français et anglais), les plus récents pèsent davantage.';
+  else p.note = 'Titres de presse notés par mots-clés (français et anglais), pondérés par fraîcheur et crédibilité : communiqués, accroches et titres hors sujet comptent pour moitié.';
   return p;
 }
 
 // ---- Contexte de marché et actualité mondiale -----------------------------------------------------------
 
-export function macroPillar(vix: Candle[], bench: Candle[], benchLabel: string, world: SentimentSummary | null): Pillar {
+/** Participation : part des actions d'une zone au-dessus de leurs moyennes mobiles (0…1). */
+export interface Breadth {
+  above200: number | null;
+  above50: number | null;
+  /** Nombre d'actions prises en compte. */
+  n: number;
+}
+
+/** Part des actions au-dessus de leurs MM 200 et 50 jours, à partir des cotations (cours, ma50, ma200). */
+export function breadthOf(list: { price: number; ma50: number | null; ma200: number | null }[]): Breadth | null {
+  const with200 = list.filter(s => s.ma200), with50 = list.filter(s => s.ma50);
+  if (with200.length < 20) return null;
+  return {
+    above200: with200.filter(s => s.price > s.ma200!).length / with200.length,
+    above50: with50.length >= 20 ? with50.filter(s => s.price > s.ma50!).length / with50.length : null,
+    n: with200.length,
+  };
+}
+
+/** Familles du climat de marché : chacune compte autant, quel que soit son nombre de signaux. */
+export const MACRO_GROUPS = ['Peur', 'Tendance de l’indice', 'Participation'] as const;
+
+/**
+ * Contexte de marché : peur (VIX), tendance de l'indice de référence (écarts gradués aux moyennes mobiles,
+ * performance 1 mois, distance au plus haut 52 semaines), participation (part des actions au-dessus de leurs
+ * moyennes mobiles, si fournie), puis actualité mondiale. Note = 65 % marché + 35 % actualité.
+ */
+export function macroPillar(vix: Candle[], bench: Candle[], benchLabel: string, world: SentimentSummary | null, breadth: Breadth | null = null): Pillar {
   const p: Pillar = { id: 'macro', label: 'Contexte mondial', score: null, signals: [] };
   const add = (group: string, name: string, value: string, score: number) => p.signals.push({ group, name, value, score });
   if (vix.length > 20) {
     const v = vix.at(-1)!.c;
-    // Peur faible = environnement porteur ; panique (> 30) = prudence.
-    add('Marché', 'VIX (indice de la peur)', f2(v, 1), band(-v, [[-15, 1], [-20, 0.5], [-25, 0], [-30, -0.5]], -1));
+    // Peur faible = environnement porteur ; panique (> 30) = prudence. Le VIX mesure la peur sur le marché américain
+    // (son équivalent européen, le VSTOXX, n'est pas disponible gratuitement) : il sert aux deux zones.
+    add('Peur', 'VIX (peur, marché US)', f2(v, 1), band(-v, [[-15, 1], [-20, 0.5], [-25, 0], [-30, -0.5]], -1));
     const m20 = last(sma(vix.map(c => c.c), 20));
-    if (m20 !== null) add('Marché', 'VIX vs moyenne 20 j', pct(v / m20 - 1), clamp(-(v / m20 - 1) / 0.25));
+    if (m20 !== null) add('Peur', 'VIX vs sa moyenne 20 j', pct(v / m20 - 1), clamp(-(v / m20 - 1) / 0.25));
   }
   if (bench.length > 60) {
     const closes = bench.map(c => c.c), price = closes.at(-1)!;
     const m200 = last(sma(closes, 200)), m50 = last(sma(closes, 50));
-    if (m200 !== null) add('Marché', `${benchLabel} / MM 200 j`, pct(price / m200 - 1), price > m200 ? 1 : -1);
-    if (m50 !== null) add('Marché', `${benchLabel} / MM 50 j`, pct(price / m50 - 1), price > m50 ? 1 : -1);
+    // Écarts gradués : +0,6 % au-dessus de la MM 200 ≈ +0,1 ; +6 % ou plus = +1 (et symétrique en dessous).
+    if (m200 !== null) add('Tendance de l’indice', `${benchLabel} / MM 200 j`, pct(price / m200 - 1), clamp((price / m200 - 1) / 0.06));
+    if (m50 !== null) add('Tendance de l’indice', `${benchLabel} / MM 50 j`, pct(price / m50 - 1), clamp((price / m50 - 1) / 0.04));
     if (closes.length > 21) {
       const perf = price / closes[closes.length - 22] - 1;
-      add('Marché', `${benchLabel} sur 1 mois`, pct(perf), clamp(perf / 0.05));
+      add('Tendance de l’indice', `${benchLabel} sur 1 mois`, pct(perf), clamp(perf / 0.05));
     }
+    // Distance au plus haut 52 semaines : près du sommet = +0,5 ; −5 % = 0 ; −10 % (correction) = −0,5 ; −15 % et plus = −1.
+    const high = Math.max(...bench.slice(-252).map(c => c.h));
+    const dd = price / high - 1;
+    add('Tendance de l’indice', `${benchLabel} vs plus haut 52 sem.`, pct(dd), clamp(0.5 + dd / 0.1));
   }
-  const market = mean(p.signals.map(x => x.score));
+  if (breadth) {
+    // Participation : 75 % des actions au-dessus de leur moyenne = +1 ; 50 % = 0 ; 25 % = −1.
+    const share = (v: number) => clamp((v - 0.5) / 0.25);
+    if (breadth.above200 !== null) add('Participation', `Actions au-dessus de leur MM 200 j (${breadth.n})`, pct(breadth.above200, 0), share(breadth.above200));
+    if (breadth.above50 !== null) add('Participation', 'Actions au-dessus de leur MM 50 j', pct(breadth.above50, 0), share(breadth.above50));
+  }
+  p.parts = MACRO_GROUPS.map(g => ({ label: g, score: mean(p.signals.filter(s => s.group === g).map(s => s.score)) }));
+  const market = mean(p.parts.map(x => x.score).filter((v): v is number => v !== null));
   if (world) {
-    add('Actualité mondiale', 'Climat de l’actualité économique', `${world.total} titres · ${world.positive} + · ${world.negative} −`, world.score ?? 0);
+    add('Actualité mondiale', 'Climat de l’actualité économique', `${world.total} titres · ${world.positive} positifs · ${world.negative} négatifs`, world.score ?? 0);
     p.signals.push(...headlineSignals(world, 'Titres mondiaux marquants', 6));
   }
-  const parts = [{ label: 'Marché', score: market }, { label: 'Actualité mondiale', score: world?.score ?? null }];
-  p.parts = parts;
+  p.parts.push({ label: 'Marché (moyenne des familles)', score: market }, { label: 'Actualité mondiale', score: world?.score ?? null });
   // Le marché (mesuré) pèse plus que l'actualité (interprétée par mots-clés).
   p.score = market !== null && world?.score != null ? market * 0.65 + world.score * 0.35 : market ?? world?.score ?? null;
   if (p.score === null) p.note = 'Contexte de marché indisponible.';
@@ -487,6 +540,8 @@ export interface PillarInputs {
   vix: Candle[];
   stockNews: SentimentSummary | null;
   worldNews: SentimentSummary | null;
+  /** Participation de la zone (Hall of Targets), facultative. */
+  breadth?: Breadth | null;
   /** Type forcé (sinon déduit des fondamentaux). */
   kind?: InstrumentKind;
 }
@@ -500,7 +555,7 @@ export function buildPillars(x: PillarInputs): Pillar[] {
   if (kind === 'equity') {
     list.push(fundamentalsPillar(x.fund), consensusPillar(x.fund, x.price), revisionsPillar(x.fund), newsPillar(x.stockNews));
   } else if (kind === 'etf') list.push(fundPillar(x.fund, x.daily));
-  list.push(macroPillar(x.vix, x.bench, x.benchLabel, x.worldNews));
+  list.push(macroPillar(x.vix, x.bench, x.benchLabel, x.worldNews, x.breadth ?? null));
   return list;
 }
 

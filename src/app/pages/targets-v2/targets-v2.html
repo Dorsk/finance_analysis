@@ -29,24 +29,41 @@
             }
           </span>
         </header>
-        <dl class="kv">
-          <div><dt>VIX (peur)</dt><dd [class]="zoneClass(z.vix?.score)">{{ z.vix?.value ?? '—' }}</dd></div>
-          <div><dt>Indice / MM 200 j</dt><dd [class]="zoneClass(z.ma200?.score)">{{ z.ma200?.value ?? '—' }}</dd></div>
-          <div><dt>Indice sur 1 mois</dt><dd [class]="zoneClass(z.month?.score)">{{ z.month?.value ?? '—' }}</dd></div>
-          <div><dt>Actualité mondiale</dt><dd [class]="zoneClass(deepSvc.world()?.score)">{{ deepSvc.world()?.score !== null && deepSvc.world()?.score !== undefined ? (deepSvc.world()!.score! | num: 2 : true) : '—' }}</dd></div>
-        </dl>
+        <!-- Tous les signaux : valeur mesurée et note (−1 … +1), regroupés par famille. -->
+        <table class="ctx-sig">
+          @for (g of z.groups; track g.label) {
+            <tr class="fam"><th>{{ g.label }}</th><th class="num" [class]="zoneClass(g.score)">{{ g.score !== null ? (g.score | num: 2 : true) : '—' }}</th></tr>
+            @for (s of g.signals; track s.name) {
+              <tr><td>{{ s.name }}</td><td class="num"><span class="faint">{{ s.value }}</span> <b [class]="zoneClass(s.score)">{{ s.score | num: 2 : true }}</b></td></tr>
+            }
+          }
+          <tr class="fam"><th>Marché (moyenne des familles)</th><th class="num" [class]="zoneClass(z.market)">{{ z.market !== null ? (z.market | num: 2 : true) : '—' }}</th></tr>
+          <tr class="fam"><th>Actualité mondiale</th><th class="num" [class]="zoneClass(deepSvc.world()?.score)">{{ deepSvc.world()?.score != null ? (deepSvc.world()!.score! | num: 2 : true) : '—' }}</th></tr>
+          <tr class="total"><th>Note = 65 % marché + 35 % actualité</th><th class="num" [class]="zoneClass(z.pillar.score)">{{ z.pillar.score !== null ? (z.pillar.score | num: 2 : true) : '—' }}</th></tr>
+        </table>
       </article>
     }
     <article class="card ctx news">
-      <p class="label">Actualité mondiale marquante @if (deepSvc.world(); as w) { · {{ w.total }} titres · {{ w.positive }} + · {{ w.negative }} − }</p>
+      <div class="news-head">
+        <p class="label">Actualité mondiale @if (deepSvc.world(); as w) { · {{ w.total }} titres analysés · {{ w.sources.length }} sources }</p>
+        @if (deepSvc.world(); as w) {
+          <div class="seg mini" role="group" aria-label="Filtrer les titres">
+            <button type="button" [class.on]="worldFilter() === 'all'" (click)="worldFilter.set('all')">Tous {{ w.positive + w.negative }}</button>
+            <button type="button" [class.on]="worldFilter() === 'pos'" (click)="worldFilter.set('pos')">Positifs {{ w.positive }}</button>
+            <button type="button" [class.on]="worldFilter() === 'neg'" (click)="worldFilter.set('neg')">Négatifs {{ w.negative }}</button>
+          </div>
+        }
+      </div>
       @if (worldHeadlines().length) {
-        <ul class="heads">
+        <ul class="heads scroll">
           @for (n of worldHeadlines(); track n.title) {
-            <li><span class="chip" [class]="zoneClass(n.score)">{{ voteLabel(n.score) }}</span>
-              <a [href]="n.link" target="_blank" rel="noopener">{{ n.title }}</a></li>
+            <li><span class="chip" [class]="zoneClass(n.score)">{{ toneLabel(n.score) }}</span>
+              <a [href]="n.link" target="_blank" rel="noopener">{{ n.title }}</a>
+              <span class="faint src">{{ n.source ?? n.publisher }} · {{ ago(n.time) }}@if (n.flags.length) { · poids réduit : {{ n.flags.join(', ') }} }</span></li>
           }
         </ul>
-      } @else { <p class="faint small">{{ deepSvc.contextError() ?? 'Chargement…' }}</p> }
+        <p class="faint small">Les titres neutres ({{ deepSvc.world()!.total - deepSvc.world()!.positive - deepSvc.world()!.negative }}) comptent dans la note mais ne sont pas listés.</p>
+      } @else { <p class="faint small">{{ deepSvc.contextError() ?? (deepSvc.world() ? 'Aucun titre pour ce filtre.' : 'Chargement…') }}</p> }
     </article>
   </section>
 
@@ -274,7 +291,7 @@
   @if (rows().length) {
     <section class="card">
       <div class="card-head"><h2 class="card-title">Classement</h2>
-        <span class="faint small">▸ détail de l'analyse · clic sur le symbole : poste de trading · ☆ favoris</span></div>
+        <span class="faint small">▸ détail de l'analyse · clic sur le symbole : poste de trading (nouvel onglet) · ☆ favoris</span></div>
       <div class="table-wrap">
         <table class="data rank-table">
           <thead><tr>
@@ -300,7 +317,7 @@
                 <td><span class="caret" aria-hidden="true">{{ expanded() === s.symbol ? '▾' : '▸' }}</span></td>
                 <td><button type="button" class="star" [class.on]="favorites().has(s.symbol)" (click)="toggleFavorite(s, $event)"
                     [attr.aria-label]="(favorites().has(s.symbol) ? 'Retirer des favoris ' : 'Ajouter aux favoris ') + s.symbol">{{ favorites().has(s.symbol) ? '★' : '☆' }}</button></td>
-                <td><a class="sym" href (click)="$event.preventDefault(); open(s.symbol, $event)">{{ s.symbol }}</a>
+                <td><a class="sym" [href]="tradingHref(s.symbol)" target="_blank" rel="noopener" (click)="$event.stopPropagation()" title="Ouvrir dans un nouvel onglet">{{ s.symbol }} <span class="ext" aria-hidden="true">↗</span></a>
                   <span class="sym-name">{{ s.name }} · {{ s.country }}</span></td>
                 <td class="num">{{ s.price | price: s.currency }}</td>
                 <td class="num" [class]="s.changePct | sign">{{ s.changePct | pct }}</td>
@@ -341,7 +358,7 @@
                         @for (x of s.cons; track x) { <li class="con">{{ x }}</li> }
                       </ul>
                       <div class="row">
-                        <button type="button" class="btn btn-sm btn-primary" (click)="open(s.symbol, $event)">Ouvrir dans Trading</button>
+                        <button type="button" class="btn btn-sm btn-primary" (click)="open(s.symbol, $event)">Ouvrir dans Trading ↗</button>
                         <button type="button" class="btn btn-sm" (click)="analyzeOne(s, $event)" [disabled]="s.status === 'running' || s.status === 'queued'">
                           {{ s.deep ? 'Réanalyser' : 'Analyse complète' }}</button>
                       </div>
@@ -379,7 +396,7 @@
                         <p class="label">Actualité marquante</p>
                         <ul class="heads">
                           @for (n of headlines(s.symbol); track n.name) {
-                            <li><span class="chip" [class]="zoneClass(n.score)">{{ voteLabel(n.score) }}</span>
+                            <li><span class="chip" [class]="zoneClass(n.score)">{{ toneLabel(n.score) }}</span>
                               <a [href]="n.link" target="_blank" rel="noopener" (click)="$event.stopPropagation()">{{ n.name }}</a>
                               <span class="faint src">{{ n.value }}</span></li>
                           } @empty { <li class="faint small">Pas de titre porteur d'opinion.</li> }

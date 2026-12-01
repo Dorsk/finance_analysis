@@ -1,4 +1,4 @@
-import { Transaction, TxType, accountOf, uid } from '../../core/models';
+import { Transaction, TxType, accountOf, uid } from '../core/models';
 
 // CSV au format Excel français : séparateur « ; », décimales à virgule. L'import accepte aussi « , » et le point décimal.
 

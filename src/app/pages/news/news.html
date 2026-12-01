@@ -1,0 +1,56 @@
+<div class="wrap page">
+  <header class="page-head">
+    <div class="stack" style="gap:4px">
+      <p class="eyebrow">Reuters · Yahoo Finance · Seeking Alpha · CNBC · MarketWatch · AFP · Invezz · communiqués…</p>
+      <h1 class="page-title">Actualité</h1>
+      <p class="lede">Mêmes sources et même notation que l'analyse : ton de chaque titre, communiqués et accroches minorés,
+        note ramenée vers 0 quand les titres utiles sont rares.</p>
+    </div>
+    <button type="button" class="btn btn-sm" (click)="refresh()" [disabled]="loadingCount() > 0">
+      {{ loadingCount() ? 'Chargement… (' + loadingCount() + ')' : 'Actualiser' }}</button>
+  </header>
+
+  <!-- Fil -->
+  <section class="card">
+    <div class="feed-head">
+      <div class="seg" role="group" aria-label="Périmètre">
+        <button type="button" [class.on]="scope() === ''" (click)="scope.set('')">Mes favoris</button>
+        <button type="button" [class.on]="scope() === '*'" (click)="scope.set('*')">Économie mondiale</button>
+      </div>
+      <div class="chips" role="group" aria-label="Valeur">
+        @for (r of rows(); track r.symbol) {
+          <button type="button" class="tag" [class.on]="scope() === r.symbol" (click)="scope.set(scope() === r.symbol ? '' : r.symbol)"
+            [title]="r.name">{{ r.symbol }} <small>{{ r.status === 'loading' ? '…' : r.summary?.total ?? 0 }}</small></button>
+        }
+      </div>
+      <div class="seg" role="group" aria-label="Ton">
+        <button type="button" [class.on]="tone() === 'all'" (click)="tone.set('all')">Tous {{ counts().all }}</button>
+        <button type="button" [class.on]="tone() === 'pos'" (click)="tone.set('pos')">Positifs {{ counts().pos }}</button>
+        <button type="button" [class.on]="tone() === 'neg'" (click)="tone.set('neg')">Négatifs {{ counts().neg }}</button>
+        <button type="button" [class.on]="tone() === 'neutral'" (click)="tone.set('neutral')">Neutres {{ counts().neutral }}</button>
+      </div>
+      @if (counts().pr) {
+        <label class="check small"><input type="checkbox" [ngModel]="hidePr()" (ngModelChange)="hidePr.set($event)" /> Masquer les communiqués ({{ counts().pr }})</label>
+      }
+    </div>
+    <ul class="feed">
+      @for (n of items().slice(0, shown()); track n.title) {
+        <li>
+          <span class="chip" [class]="zoneClass(n.score)">{{ toneLabel(n.score) }}</span>
+          <a [href]="n.link" target="_blank" rel="noopener noreferrer">{{ n.title }}</a>
+          <span class="meta">
+            <span [class.fresh]="fresh(n.time)">{{ ago(n.time) }}</span> · {{ n.source ?? n.publisher }}
+            @if (n.source && n.publisher && n.source !== n.publisher) { <span class="faint">({{ n.publisher }})</span> }
+            @for (s of n.symbols.slice(0, 3); track s) { <span class="tag">{{ s }}</span> }
+            @if (n.flags.length) { <span class="flag">poids réduit : {{ n.flags.join(', ') }}</span> }
+          </span>
+        </li>
+      } @empty {
+        <li class="empty">{{ loadingCount() || (scope() === '*' && !world()) ? 'Chargement de l’actualité…' : 'Aucun titre pour ce filtre.' }}</li>
+      }
+    </ul>
+    @if (items().length > shown()) {
+      <button type="button" class="btn more" (click)="shown.set(shown() + 100)">Afficher 100 de plus ({{ items().length - shown() }} restants)</button>
+    }
+  </section>
+</div>

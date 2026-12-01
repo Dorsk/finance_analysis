@@ -138,13 +138,20 @@ Toutes les notes sont bornées à ±1. Ces données sont bien plus complètes po
 
 ### 6. Actualité de la société (`newsPillar` + `sentiment.ts`)
 
-**Collecte (serveur)** : jusqu'à 80 titres dédoublonnés, sur 7 jours :
+**Collecte (serveur)** : jusqu'à 200 titres dédoublonnés (même dépêche reprise par plusieurs médias = un seul titre). Uniquement des flux publics prévus pour être repris, jamais de récupération sur des sites qui l'interdisent (TradingView l'interdit dans ses conditions) :
 
-- Yahoo Finance, articles liés au symbole ;
-- Google Actualités en français : `"<nom>" when:7d` ;
-- Google Actualités en anglais : `"<nom>" stock OR shares when:7d`.
+| Source | Accès | Type |
+|---|---|---|
+| Yahoo Finance | recherche par symbole + flux RSS par symbole | presse |
+| Seeking Alpha | flux RSS par symbole (valeurs américaines) | presse / analyses |
+| Reuters | Google Actualités `"<nom>" site:reuters.com when:7d` (pas de flux public) | presse |
+| Google Actualités | `"<nom>" when:7d` (FR) et `"<nom>" stock OR shares when:7d` (EN) | presse |
+| GlobeNewswire, Business Wire | Google Actualités sur ces sites (14 j) + flux RSS Business Wire filtré sur le nom | **communiqués** |
+| Invezz | flux RSS FR et EN filtrés sur le nom | presse |
 
-Le nom est raccourci (« LVMH Moët Hennessy - Louis Vuitton, Société Européenne » devient « LVMH Moët Hennessy ») et les formes juridiques sont retirées (Inc., SA, SE, plc…).
+Chaque titre porte sa `source` et son type `kind` : `pr` si le diffuseur est une agence de communiqués (GlobeNewswire, Business Wire, PR Newswire, Accesswire, EQS…), sinon `press`.
+
+Le nom est raccourci pour la recherche (« LVMH Moët Hennessy - Louis Vuitton, Société Européenne » devient « LVMH Moët Hennessy »), sans forme juridique (Inc., SA, SE, plc…). Pour vérifier qu'un titre parle de la société (`subjectOf`, `mentions`), toutes les parties du nom comptent (LVMH Moët Hennessy, Louis Vuitton), plus le premier mot du nom principal et le symbole.
 
 **Notation d'un titre (`scoreHeadline`)** :
 
@@ -156,22 +163,84 @@ Le nom est raccourci (« LVMH Moët Hennessy - Louis Vuitton, Société Europée
 
 **Agrégat (`summarize`)** :
 
-- Moyenne pondérée par la fraîcheur, avec une demi-vie de **48 h** pour la société et **24 h** pour le monde. Les titres neutres comptent pour moitié dans le dénominateur.
-- Le résultat est multiplié par 2, puis borné à ±1, car les titres neutres tassent la moyenne.
+Objectif : une note **juste et justifiée**, sans emballement. Chaque titre reçoit un **poids de crédibilité** (`credibility`) :
+
+| Cas | Poids | Pourquoi |
+|---|---:|---|
+| Article de presse qui cite la société | 1 | référence |
+| **Communiqué** de la société (GlobeNewswire, Business Wire…) | **½** (`PR_WEIGHT`) | écrit par la société, presque toujours positif |
+| Communiqué qui ne la cite qu'au passage (étude de marché citant « Apple, Google… ») | ¼ | ne la concerne pas vraiment |
+| Titre société qui ne cite ni la société ni son symbole | ½ (`OFF_TOPIC_WEIGHT`) | article général sur le marché |
+| **Opinion ou accroche** : question, « 3 actions à acheter », « should you buy », « I'd buy », « my downgrade », « here's why », « could / might »… | ½ (`OPINION_WEIGHT`), cumulable | avis d'auteur ou piège à clics, pas une information |
+
+Puis :
+
+- Moyenne pondérée par crédibilité × fraîcheur (demi-vie **48 h** pour la société, **24 h** pour le monde). Les titres neutres comptent pour moitié dans le dénominateur.
+- Le résultat est multiplié par 2 (les titres neutres tassent la moyenne), puis borné à ±1 : c'est la **note brute**.
+- **Rappel vers 0 quand les preuves sont minces** : note = brute × n / (n + 3), où n est la somme des poids des titres non neutres (`SHRINK` = 3). Avec 3 titres utiles, la note est divisée par 2 ; avec 30, elle garde 91 %.
 - Il faut au moins **3 titres non neutres**, sinon la note est `null`.
-- Le détail affiche les 8 titres les plus marquants : intensité divisée par (1 + âge en jours).
+- Le détail du pilier affiche les sources, le nombre de communiqués, d'accroches et de titres hors sujet minorés, la note brute et la solidité des preuves, puis les 8 titres les plus marquants (intensité × crédibilité, divisée par 1 + âge en jours), avec la raison d'un poids réduit.
+- Les étiquettes des titres indiquent un **ton** (Positif / Négatif / Neutre), pas une recommandation.
 
-### 7. Contexte mondial (`macroPillar`)
+### 7. Contexte mondial : climat de marché (`macroPillar`)
 
-| Groupe | Signal | Note |
+Ce pilier répond à une question : **le marché est-il porteur ou dangereux en ce moment ?** Il est commun à toutes les actions d'une même zone. Il ne change donc pas leur classement, mais il décale toutes leurs notes vers le haut ou vers le bas.
+
+**Où il sert :**
+
+| Endroit | Indice de référence | Participation | Poids |
+|---|---|---|---|
+| Panneau Analyse (Trading) | indice de la place de cotation (`benchmarkFor` : CAC 40, DAX, S&P 500…) | non (univers non chargé) | ~10 % en swing (`WEIGHTS`) |
+| Hall of Targets, cartes « climat » | S&P 500 (Amérique du Nord), STOXX 600 (Europe) | oui | — |
+| Hall of Targets, note rapide | idem, par zone | oui | 15 % (`CONTEXT_WEIGHT`) |
+| Hall of Targets, analyse complète | indice de la place de cotation | oui, celle de la zone de la valeur | ~10 % en swing |
+
+**Trois familles de marché, qui comptent chacune autant**, quel que soit leur nombre de signaux. La note « marché » est la moyenne des familles disponibles.
+
+| Famille | Signal | Calcul de la note (bornée à ±1) | Lecture |
+|---|---|---|---|
+| **Peur** | VIX | < 15 : +1 · < 20 : +0,5 · < 25 : 0 · < 30 : −0,5 · au-delà : −1 | volatilité attendue sur le S&P 500 |
+| | VIX comparé à sa moyenne 20 j | −(VIX / moyenne − 1) / 25 % | la peur recule (positif) ou monte (négatif) |
+| **Tendance de l'indice** | Indice / MM 200 j | écart / 6 % | **gradué** : +0,6 % ≈ +0,1 ; +6 % ou plus = +1 |
+| | Indice / MM 50 j | écart / 4 % | tendance de moyen terme |
+| | Indice sur 1 mois | perf. / 5 % | élan récent |
+| | Indice vs plus haut 52 semaines | 0,5 + écart / 10 % | au sommet : +0,5 · −5 % : 0 · −10 % (correction) : −0,5 · −15 % : −1 |
+| **Participation** | Part des actions au-dessus de leur MM 200 j | (part − 50 %) / 25 % | 75 % : +1 · 50 % : 0 · 25 % : −1 ; la hausse est-elle large ou portée par quelques géants ? |
+| | Part des actions au-dessus de leur MM 50 j | idem | participation à court terme |
+
+La participation (`breadthOf`) est calculée sur tout l'univers de la zone (S&P 500, Nasdaq 100, Dow Jones pour l'Amérique du Nord ; STOXX 600 pour l'Europe), à partir des moyennes mobiles fournies par les cotations groupées. Elle ne coûte aucun appel supplémentaire. Il faut au moins 20 actions.
+
+**Actualité mondiale** : environ 220 titres de médias financiers (Reuters via Google Actualités, CNBC, MarketWatch, France 24 / AFP, Invezz FR et EN, Investing.com FR, ABC Bourse, recherche Fed / BCE), communiqués exclus. Notation `summarize` avec une demi-vie de 24 h et les mêmes garde-fous que l'actualité société (pilier 6).
+
+**Note du pilier** = 0,65 × marché + 0,35 × actualité mondiale. Le marché, mesuré, compte plus que l'actualité, interprétée. Si l'un des deux manque, l'autre est utilisé seul.
+
+**Climat affiché** (`regimeOf`) :
+
+| Note | Climat |
+|---|---|
+| > 0,35 | Porteur |
+| > 0,1 | Favorable |
+| −0,1 … +0,1 | Neutre |
+| ≥ −0,35 | Prudence |
+| < −0,35 | Tempête |
+
+**Exemple : Amérique du Nord, 1er décembre 2026**
+
+| Famille | Signaux | Note de la famille |
 |---|---|---|
-| Marché | VIX | < 15 : +1 · < 20 : +0,5 · < 25 : 0 · < 30 : −0,5 · au-delà : −1 |
-| Marché | VIX comparé à sa moyenne 20 j | −variation / 25 % |
-| Marché | Indice de référence / MM 200 j et / MM 50 j | ±1 |
-| Marché | Indice de référence sur 1 mois | perf. / 5 % |
-| Actualité mondiale | ~100 titres sur 1 à 3 jours (bourse, économie mondiale, Fed / BCE, guerre / droits de douane / sanctions), en français et en anglais | `summarize`, demi-vie 24 h |
+| Peur | VIX 19,3 → +0,50 ; 19 % sous sa moyenne 20 j → +0,76 | +0,63 |
+| Tendance | S&P 500 +0,6 % au-dessus de sa MM 200 → +0,10 ; −2,4 % sous sa MM 50 → −0,59 ; −2,3 % sur 1 mois → −0,46 ; −5,6 % sous son plus haut → −0,06 | −0,25 |
+| Participation | 57 % au-dessus de leur MM 200 → +0,26 ; 62 % au-dessus de leur MM 50 → +0,46 | +0,36 |
+| **Marché** | moyenne des 3 familles | **+0,25** |
 
-Note = 0,65 × marché + 0,35 × actualité mondiale. Le marché, mesuré, compte plus que l'actualité, interprétée. Si l'un des deux manque, l'autre est utilisé seul. Les requêtes sont dans `WORLD_QUERIES` ([server/market.mjs](../server/market.mjs)).
+Note = 0,65 × 0,25 + 0,35 × 0,28 (actualité) = **+0,26 → Favorable**. Les cartes du Hall of Targets affichent tout ce détail.
+
+**Limites :**
+
+- **Le VIX sert aux deux zones.** Son équivalent européen (VSTOXX) n'est pas disponible sur Yahoo.
+- Il n'y a que deux zones : Amérique du Nord et Europe. Une action asiatique utilise son indice local, mais sans participation.
+- Ce sont des données journalières : le climat ne voit pas un krach en cours de séance avant la clôture.
+- Les seuils (6 %, 4 %, 25 %…) sont des choix raisonnés, pas optimisés par backtest.
 
 ### 8. Qualité du fonds (`fundPillar`, ETF)
 
@@ -235,8 +304,8 @@ Le score lui-même n'est pas modifié : l'aiguille de la jauge reste à sa place
 |---|---|---|
 | Bougies (titre, indice, VIX) | Yahoo v8 chart | 15 s en intraday, 10 min en journalier |
 | Fondamentaux + dynamique | Yahoo v10 quoteSummary (cookie + crumb). Modules : `financialData, defaultKeyStatistics, summaryDetail, recommendationTrend, fundProfile, assetProfile, price, earningsTrend, upgradeDowngradeHistory, netSharePurchaseActivity, calendarEvents, earningsHistory` | 6 h |
-| Actualité société | Yahoo search + Google Actualités FR / EN | 10 min |
-| Actualité mondiale | Google Actualités, 6 requêtes | 15 min |
+| Actualité société | Yahoo (recherche + RSS), Seeking Alpha, Reuters, Google Actualités FR / EN, communiqués, Invezz | 10 min (flux globaux : 15 min) |
+| Actualité mondiale | 8 médias financiers (voir pilier 7) | 15 min |
 
 Les sources Yahoo ne sont pas officielles et leur format peut changer. Un module vide renvoie `{}`, que la fonction `raw()` convertit en `null`.
 
@@ -270,15 +339,7 @@ La page `#/hall-of-targets-v2` applique cet algorithme à l'univers S&P 500, Nas
 | Page | [src/app/pages/targets-v2/](../src/app/pages/targets-v2/) |
 | Assemblage commun des piliers | `buildPillars` dans [analysis.ts](../src/app/core/analysis.ts) |
 
-**Climat de marché par zone** : le pilier « Contexte mondial » est calculé avec le S&P 500 pour l'Amérique du Nord et le STOXX 600 pour l'Europe. Il est ensuite qualifié par `regimeOf` :
-
-| Note | Climat |
-|---|---|
-| > 0,35 | Porteur |
-| > 0,1 | Favorable |
-| −0,1 … +0,1 | Neutre |
-| ≥ −0,35 | Prudence |
-| < −0,35 | Tempête |
+**Climat de marché par zone** : le pilier « Contexte mondial » (voir pilier 7, avec la participation de chaque zone), calculé avec le S&P 500 pour l'Amérique du Nord et le STOXX 600 pour l'Europe, puis qualifié de Porteur à Tempête. Les cartes affichent chaque signal, sa note, la note de chaque famille et le calcul final.
 
 Si la case « Contexte de marché » est cochée, la note rapide vaut `0,85 × facteurs + 0,15 × climat de la zone`.
 
@@ -295,7 +356,7 @@ Si la case « Contexte de marché » est cochée, la note rapide vaut `0,85 × f
 
 ## Limites connues
 
-- **Notation par mots-clés** : elle ne saisit ni l'ironie ni le contexte. « BofA cuts target to EUR 500, keeps Buy rating » est compté comme négatif. Les titres « pièges à clics » (« If a market crash is coming… ») pèsent aussi.
+- **Notation par mots-clés** : elle ne saisit ni l'ironie ni le contexte. « BofA cuts target to EUR 500, keeps Buy rating » est compté comme négatif. Les accroches et les communiqués sont minorés, pas exclus.
 - Un titre peut citer la société sans la concerner directement (articles généraux sur le marché).
 - Les seuils fondamentaux sont absolus : un PER de 35 est normal dans la tech et cher dans la banque.
 - La dynamique est pauvre hors des États-Unis : pas d'historique de recommandations, ni de données sur les initiés ou le découvert pour la plupart des valeurs européennes.

@@ -4,7 +4,7 @@ import { StoreService } from '../../services/store';
 import { FORMAT_PIPES, localIso } from '../../shared/format';
 import { BrokerProfile, FeeSchedule, Settings, Store, uid } from '../../core/models';
 import { commission } from '../../core/fees';
-import { download } from '../history/csv';
+import { download } from '../../shared/csv';
 
 @Component({
   selector: 'fa-settings',
@@ -47,16 +47,6 @@ import { download } from '../history/csv';
             <label class="field"><span>TTF (%)</span>
               <input type="number" step="0.01" [ngModel]="s().ttfRatePct" (ngModelChange)="set({ ttfRatePct: +$event })" />
               <small>Sur les achats d'actions françaises de plus d'1 Md€ de capitalisation (case TTF par valeur, dans le poste de trading).</small></label>
-          </div>
-          <div class="field"><span>Moins-values reportables antérieures</span>
-            @for (l of s().priorLosses; track $index) {
-              <div class="row">
-                <input type="number" class="year" [ngModel]="l.year" (ngModelChange)="setLoss($index, { year: +$event, amount: l.amount })" aria-label="Année" />
-                <input type="number" step="any" [ngModel]="l.amount" (ngModelChange)="setLoss($index, { year: l.year, amount: +$event })" aria-label="Montant €" />
-                <button type="button" class="btn btn-icon btn-sm" (click)="removeLoss($index)" aria-label="Supprimer">✕</button>
-              </div>
-            }
-            <button type="button" class="btn btn-sm" style="justify-self:start" (click)="addLoss()">Ajouter une année</button>
           </div>
         </section>
       </div>
@@ -200,18 +190,6 @@ export class SettingsPage {
   protected removeBroker(id: string): void {
     const brokers = this.s().brokers.filter(b => b.id !== id);
     this.set({ brokers, brokerId: this.s().brokerId === id ? brokers[0].id : this.s().brokerId });
-  }
-
-  protected addLoss(): void {
-    this.set({ priorLosses: [...this.s().priorLosses, { year: new Date().getFullYear() - 1, amount: 0 }] });
-  }
-
-  protected setLoss(i: number, v: { year: number; amount: number }): void {
-    this.set({ priorLosses: this.s().priorLosses.map((l, j) => (j === i ? v : l)) });
-  }
-
-  protected removeLoss(i: number): void {
-    this.set({ priorLosses: this.s().priorLosses.filter((_, j) => j !== i) });
   }
 
   protected exportAll(): void {
