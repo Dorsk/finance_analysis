@@ -131,3 +131,9 @@ Mode public (`FA_PUBLIC=1`) :
 
 Offre gratuite de Render : le serveur s'endort après ~15 min sans visite (réveil en 30 à 60 s) et repart alors du dernier
 déploiement (caches vides). Essai local du mode public : `npm run build`, puis `FA_PUBLIC=1 node server/server.mjs`.
+
+### Mesure d'audience (Aptabase)
+
+`src/app/services/analytics.ts` envoie à [Aptabase](https://eu.aptabase.com) (région UE, sans cookie ni identifiant personnel)
+un événement `app_started` à l'ouverture du site et un `page_view` par page (`page`, sans le symbole consulté : `/trading/:symbol`),
+avec la langue. Actif seulement sur le site en ligne : jamais sur `localhost` ni sur un réseau privé.

@@ -8,6 +8,7 @@ import { PortfolioService } from './services/portfolio';
 import { TxEditor, TxEditorService } from './shared/tx-editor';
 import { FORMAT_PIPES } from './shared/format';
 import { ORDER_LABELS, exitOrders } from './core/orders';
+import { trackPage, trackStart } from './services/analytics';
 
 @Component({
   selector: 'fa-root',
@@ -48,7 +49,9 @@ export class App {
   });
 
   constructor() {
-    inject(Router).events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => {
+    trackStart();
+    inject(Router).events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(e => {
+      trackPage(e.urlAfterRedirects);
       this.menuOpen.set(false);
       this.toolsOpen.set(false);
     });
