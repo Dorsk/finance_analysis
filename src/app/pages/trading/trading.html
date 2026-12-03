@@ -176,7 +176,7 @@
             <div><dt>Quantité</dt><dd>{{ p.qty | num: 0 }}</dd></div>
             <div><dt>PRU (frais inclus)</dt><dd>{{ p.pru | price: currency() }}</dd></div>
             <div><dt>Seuil de rentabilité</dt><dd>{{ p.breakEven | price: currency() }}</dd></div>
-            <div><dt>Valeur</dt><dd>{{ p.valueEur | money }}</dd></div>
+            <div><dt>Valeur&#8203;</dt><dd>{{ p.valueEur | money }}</dd></div>
             <div><dt>+/− latente</dt><dd [class]="p.pnlEur | sign">{{ p.pnlEur | money: 'EUR' : true }} ({{ p.pnlPct | pct }})</dd></div>
             <div><dt>Réalisé (cycle)</dt><dd [class]="p.realizedEur | sign">{{ p.realizedEur | money: 'EUR' : true }}</dd></div>
           </dl>

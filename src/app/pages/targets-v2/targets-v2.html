@@ -192,7 +192,7 @@
             <header>
               <span class="rank">{{ i + 1 }}</span>
               <div class="who"><span class="sym">{{ s.symbol }}</span><span class="nm">{{ s.name }}</span>
-                <span class="faint small">{{ s.country }} · {{ s.sector }}</span></div>
+                <span class="faint small"><ng-container>{{ s.country }}</ng-container> · <ng-container>{{ s.sector }}</ng-container></span></div>
               <div class="score">
                 <span class="note mono" [class]="zoneClass(s.final)">{{ note(s.final) }}</span>
                 <span class="chip" [class]="verdictClass(s.verdictFinal)">{{ verdictLabels[s.verdictFinal] }}</span>
@@ -243,7 +243,7 @@
         <p class="faint small">Analystes qui relèvent prévisions et objectifs.</p>
         <ul class="wl">
           @for (s of watch().rising; track s.symbol) {
-            <li (click)="open(s.symbol)"><span class="sym">{{ s.symbol }}</span><span class="why"><span>{{ s.name }}</span><small>{{ s.sector }} · note {{ note(s.final) }}</small></span>
+            <li (click)="open(s.symbol)"><span class="sym">{{ s.symbol }}</span><span class="why"><span>{{ s.name }}</span><small><ng-container>{{ s.sector }}</ng-container> · note {{ note(s.final) }}</small></span>
               <span class="mono" [class]="zoneClass(s.deep!.pillars.revisions)" title="Note du pilier Dynamique (−1 … +1)">{{ s.deep!.pillars.revisions! | num: 2 : true }}</span></li>
           } @empty { <li class="faint small">Aucune parmi les valeurs analysées.</li> }
         </ul>
@@ -333,7 +333,7 @@
                     [attr.aria-label]="(favorites().has(s.symbol) ? 'Retirer des favoris ' : 'Ajouter aux favoris ') + s.symbol">{{ favorites().has(s.symbol) ? '★' : '☆' }}</button></td>
                 <td><a class="sym" [href]="tradingHref(s.symbol)" target="_blank" rel="noopener" (click)="$event.stopPropagation()" title="Ouvrir dans un nouvel onglet">{{ s.symbol }} <span class="ext" aria-hidden="true">↗</span></a>
                   @if (bestSet().has(s.symbol)) { <span class="best-tag" title="Meilleur potentiel">potentiel</span> }
-                  <span class="sym-name">{{ s.name }} · {{ s.country }}</span></td>
+                  <span class="sym-name">{{ s.name }} · <ng-container>{{ s.country }}</ng-container></span></td>
                 <td class="num">{{ s.price | price: s.currency }}</td>
                 <td class="num" [class]="s.changePct | sign">{{ s.changePct | pct }}</td>
                 <td [title]="verdictLabels[s.verdictFinal] + ' · ' + note(s.final) + ' / 100' + (s.deep ? ' (analyse complète)' : ' (note rapide)')">

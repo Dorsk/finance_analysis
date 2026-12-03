@@ -1,3 +1,4 @@
+import { LANG } from '../../i18n/i18n';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -221,7 +222,7 @@ export class TradingPage {
   protected readonly markers = computed<ChartMarker[]>(() =>
     this.symTx()
       .filter(t => t.type === 'BUY' || t.type === 'SELL')
-      .map(t => ({ t: Math.floor(Date.parse(t.date) / 1000), side: t.type as 'BUY' | 'SELL', text: `${t.type === 'BUY' ? 'A' : 'V'} ${t.qty}` })),
+      .map(t => ({ t: Math.floor(Date.parse(t.date) / 1000), side: t.type as 'BUY' | 'SELL', text: `${t.type === 'BUY' ? (LANG === 'en' ? 'B' : 'A') : LANG === 'en' ? 'S' : 'V'} ${t.qty}` })),
   );
 
   constructor() {

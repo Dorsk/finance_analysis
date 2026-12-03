@@ -16,6 +16,7 @@
 //    couverture suffisante des données ; sinon il est ramené à achat / vente simple.
 // Les seuils fondamentaux sont absolus (pas de comparaison sectorielle) : à interpréter avec le secteur.
 
+import { DECIMAL, LOCALE } from '../i18n/i18n';
 import { SentimentSummary } from './sentiment';
 import {
   Candle, adx, atr, awesome, cci, ema, hma, ichimoku, macd, momentum, rsi, sma, stochRsi, stochastic, ultimate, vwma, williamsR,
@@ -64,8 +65,8 @@ export interface Pillar {
 const clamp = (v: number, lo = -1, hi = 1) => Math.max(lo, Math.min(hi, v));
 const mean = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
 const last = <T>(xs: (T | null)[], back = 0): T | null => xs[xs.length - 1 - back] ?? null;
-const f2 = (v: number | null | undefined, d = 2) => (v === null || v === undefined || !Number.isFinite(v) ? '—' : v.toFixed(d).replace('.', ','));
-const pct = (v: number | null | undefined, d = 1) => (v === null || v === undefined || !Number.isFinite(v) ? '—' : `${(v * 100).toFixed(d).replace('.', ',')} %`);
+const f2 = (v: number | null | undefined, d = 2) => (v === null || v === undefined || !Number.isFinite(v) ? '—' : v.toFixed(d).replace('.', DECIMAL));
+const pct = (v: number | null | undefined, d = 1) => (v === null || v === undefined || !Number.isFinite(v) ? '—' : `${(v * 100).toFixed(d).replace('.', DECIMAL)} %`);
 
 /** Barème par paliers : premier palier dont la borne est atteinte (valeurs décroissantes). */
 function band(v: number, steps: [number, number][], fallback: number): number {
@@ -485,7 +486,7 @@ export function fundPillar(f: Fundamentals | null, daily: Candle[]): Pillar {
   return p;
 }
 
-const compact = (v: number) => new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 }).format(v);
+const compact = (v: number) => new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 }).format(v);
 
 // ---- Risque (informatif, hors note) ---------------------------------------------------------------
 

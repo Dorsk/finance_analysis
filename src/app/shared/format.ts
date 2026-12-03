@@ -1,3 +1,4 @@
+import { LOCALE } from '../i18n/i18n';
 import { Pipe, PipeTransform } from '@angular/core';
 
 const cache = new Map<string, Intl.NumberFormat>();
@@ -5,7 +6,7 @@ function nf(min: number, max: number, signed: boolean): Intl.NumberFormat {
   const key = `${min}:${max}:${signed}`;
   let f = cache.get(key);
   if (!f) {
-    f = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: min, maximumFractionDigits: max, signDisplay: signed ? 'exceptZero' : 'auto' });
+    f = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: min, maximumFractionDigits: max, signDisplay: signed ? 'exceptZero' : 'auto' });
     cache.set(key, f);
   }
   return f;
@@ -49,7 +50,7 @@ export function fmtDate(iso: string | number | null | undefined, withTime = true
   if (iso === null || iso === undefined) return '—';
   const d = typeof iso === 'number' ? new Date(iso * 1000) : new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleString('fr-FR', withTime ? { dateStyle: 'short', timeStyle: 'short' } : { dateStyle: 'short' });
+  return d.toLocaleString(LOCALE, withTime ? { dateStyle: 'short', timeStyle: 'short' } : { dateStyle: 'short' });
 }
 
 /** Classe CSS pos / neg selon le signe. */

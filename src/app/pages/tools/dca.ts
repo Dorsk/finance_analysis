@@ -1,3 +1,4 @@
+import { LOCALE } from '../../i18n/i18n';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MarketService } from '../../services/market';
@@ -147,7 +148,7 @@ export class DcaPage {
   protected monthLabel(m: string | undefined): string {
     if (!m) return '—';
     const [y, mo] = m.split('-').map(Number);
-    return new Date(y, mo - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    return new Date(y, mo - 1, 1).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' });
   }
 }
 

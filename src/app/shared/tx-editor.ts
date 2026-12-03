@@ -7,6 +7,7 @@ import { MarketService } from '../services/market';
 import { StoreService } from '../services/store';
 import { SymbolSearch } from './symbol-search';
 import { FORMAT_PIPES, localIso } from './format';
+import { LANG } from '../i18n/i18n';
 
 export const TX_LABELS: Record<TxType, string> = {
   BUY: 'Achat', SELL: 'Vente', DIVIDEND: 'Dividende', DEPOSIT: 'Dépôt', WITHDRAWAL: 'Retrait', FEE: 'Frais', INTEREST: 'Intérêts', ADJUSTMENT: 'Régularisation',
@@ -62,7 +63,7 @@ export class TxEditorService {
               <input type="datetime-local" [ngModel]="t.date" (ngModelChange)="patch({ date: $event })" name="date" required />
             </label>
             @if (hasSymbol()) {
-              <div class="field"><span>Valeur</span>
+              <div class="field"><span>{{ en ? 'Security' : 'Valeur' }}</span>
                 @if (t.symbol) {
                   <div class="row"><b class="sym">{{ t.symbol }}</b><span class="faint small">{{ instrumentName() }}</span>
                     <button type="button" class="btn btn-sm btn-ghost" (click)="patch({ symbol: undefined })">Changer</button></div>
@@ -170,6 +171,8 @@ export class TxEditor {
   private readonly market = inject(MarketService);
   private readonly dlg = viewChild<ElementRef<HTMLDialogElement>>('dlg');
 
+  /** « Valeur » (titre) : libellé anglais propre, distinct de « Valeur » (montant) du dictionnaire. */
+  protected readonly en = LANG === 'en';
   protected readonly labels = TX_LABELS;
   protected readonly types: TxType[] = ['BUY', 'SELL', 'DIVIDEND', 'DEPOSIT', 'WITHDRAWAL', 'FEE', 'INTEREST', 'ADJUSTMENT'];
   protected readonly accounts: AccountId[] = ['CTO', 'PEA'];

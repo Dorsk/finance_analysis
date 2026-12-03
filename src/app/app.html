@@ -1,6 +1,6 @@
 <header class="site-header" [class.open]="menuOpen()">
   <div class="bar wrap">
-    <a class="brand" routerLink="/">
+    <a class="brand" routerLink="/" translate="no">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24l8-9 5 5 11-13" /></svg>
       <span>Finance<b>Analysis</b></span>
     </a>
@@ -29,6 +29,21 @@
       <span class="dot" [class.ok]="!market.error() && store.status() !== 'error'" [class.bad]="store.status() === 'error'"
             [title]="market.error() ?? store.error() ?? 'Cours à jour'"></span>
       <span class="faint small mono">{{ updated() ?? '—' }}</span>
+      <!-- Langue : drapeaux (SVG, les émojis drapeaux ne s'affichent pas sous Windows). -->
+      <div class="langs" role="group" aria-label="Langue">
+        @for (l of langs; track l.id) {
+          <button type="button" class="flag" [class.on]="lang === l.id" (click)="setLang(l.id)" [attr.aria-pressed]="lang === l.id" [title]="l.label" translate="no">
+            @if (l.id === 'fr') {
+              <svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#0055a4" /><rect x="1" width="1" height="2" fill="#fff" /><rect x="2" width="1" height="2" fill="#ef4135" /></svg>
+            } @else {
+              <svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="uk-t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" /></clipPath>
+                <path d="M0,0 v30 h60 v-30 z" fill="#012169" /><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
+                <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uk-t)" stroke="#C8102E" stroke-width="4" />
+                <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10" /><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6" /></svg>
+            }
+          </button>
+        }
+      </div>
     </div>
 
     <button type="button" class="burger" (click)="menuOpen.set(!menuOpen())" aria-controls="main-nav"

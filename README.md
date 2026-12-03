@@ -105,3 +105,12 @@ src/app/pages/     trading, hall of targets, suivi PEA, actualité, paramètres,
 ```
 
 Même socle que le site StellarForge : Angular 22 (composants autonomes, signals), CSS à variables, Vitest.
+
+## Langues (FR / EN)
+
+Drapeaux en haut à droite : l'interface passe en anglais (la page se recharge, le choix est retenu dans le navigateur).
+Le français reste la langue source des gabarits ; en anglais, `src/app/i18n/i18n.ts` traduit l'affichage à la volée
+d'après les dictionnaires `src/app/i18n/en/*.ts` (clé = texte français affiché, nombres remplacés par `{n}`).
+**Tout nouveau texte d'interface doit recevoir son entrée anglaise** dans le dictionnaire de sa zone
+(`shell` : navigation, Trading, composants partagés · `targets` : Hall of Targets · `pages` : Actualité, PEA, Paramètres, outils · `core` : libellés calculés et messages du serveur).
+Un élément marqué `translate="no"` n'est jamais traduit.

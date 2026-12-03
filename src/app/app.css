@@ -86,3 +86,10 @@
 @media (max-width: 560px) {
   .status .small { display: none; }
 }
+
+/* Choix de la langue */
+.langs { display: flex; gap: 4px; margin-left: 6px; }
+.flag { display: grid; place-items: center; padding: 2px; border: 1px solid transparent; border-radius: 3px; background: none; cursor: pointer; opacity: .45; transition: opacity .15s; }
+.flag svg { display: block; width: 22px; height: 15px; border-radius: 1px; }
+.flag:hover { opacity: .85; }
+.flag.on { opacity: 1; border-color: var(--rule-strong); }

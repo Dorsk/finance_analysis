@@ -1,3 +1,4 @@
+import { LOCALE } from '../i18n/i18n';
 import { Component, ElementRef, OnDestroy, afterNextRender, effect, input, signal, untracked, viewChild } from '@angular/core';
 import {
   AreaSeries, ColorType, CrosshairMode, HistogramSeries, IChartApi, ISeriesApi, LineSeries, LineStyle, SeriesType, Time,
@@ -62,7 +63,7 @@ export class TimeChart implements OnDestroy {
         crosshair: { mode: CrosshairMode.Magnet },
         rightPriceScale: { borderColor: css('--rule-strong') },
         timeScale: { borderColor: css('--rule-strong') },
-        localization: { locale: 'fr-FR', priceFormatter: (p: number) => fmtMoney(p, this.currency(), false, 0) },
+        localization: { locale: LOCALE, priceFormatter: (p: number) => fmtMoney(p, this.currency(), false, 0) },
       });
       this.chart.subscribeCrosshairMove(p => this.updateLegend(p.time as string | undefined));
       this.render();
@@ -106,7 +107,7 @@ export class TimeChart implements OnDestroy {
     const list = this.series();
     const pick = (s: TimeSeries) => (day ? s.points.find(p => p.day === day) : s.points.at(-1));
     const shownDay = day ?? list.find(s => s.points.length)?.points.at(-1)?.day ?? '';
-    this.day.set(shownDay ? new Date(shownDay + 'T12:00').toLocaleDateString('fr-FR') : '');
+    this.day.set(shownDay ? new Date(shownDay + 'T12:00').toLocaleDateString(LOCALE) : '');
     let total = 0;
     this.legend.set(list.map(s => {
       const v = pick(s)?.value;

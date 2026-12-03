@@ -1,6 +1,7 @@
 // Outils de simulation : intérêts composés et investissement programmé (DCA) sur historique réel.
 // Fonctions pures, testées dans tools.spec.ts. Montants en euros.
 
+import { LOCALE } from '../i18n/i18n';
 import { IR_RATE_PCT, xirr } from './pea';
 
 // ---- Intérêts composés ----------------------------------------------------------------------------
@@ -77,13 +78,13 @@ export function exitTax(gain: number, envelope: Envelope, pfuPct: number): { tax
     const tax = (gain * AV_SOCIAL_PCT) / 100 + ir;
     return {
       tax, ratePct: (tax / gain) * 100,
-      note: `Après 8 ans : ${fmtPct(AV_SOCIAL_PCT)} de prélèvements sociaux, et ${fmtPct(AV_IR_PCT)} d'impôt au-delà de ${AV_ALLOWANCE.toLocaleString('fr-FR')} € d'abattement (personne seule, rachat total en une fois).`,
+      note: `Après 8 ans : ${fmtPct(AV_SOCIAL_PCT)} de prélèvements sociaux, et ${fmtPct(AV_IR_PCT)} d'impôt au-delà de ${AV_ALLOWANCE.toLocaleString(LOCALE)} € d'abattement (personne seule, rachat total en une fois).`,
     };
   }
   return { tax: (gain * pfuPct) / 100, ratePct: pfuPct, note: `Prélèvement forfaitaire unique de ${fmtPct(pfuPct)} sur le gain.` };
 }
 
-const fmtPct = (v: number) => `${v.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`;
+const fmtPct = (v: number) => `${v.toLocaleString(LOCALE, { maximumFractionDigits: 1 })} %`;
 
 export function compound(p: CompoundParams): CompoundResult {
   const years = Math.max(0, Math.min(80, Math.round(p.years)));

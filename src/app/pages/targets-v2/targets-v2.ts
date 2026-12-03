@@ -1,3 +1,4 @@
+import { LOCALE } from '../../i18n/i18n';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -497,7 +498,7 @@ export class TargetsV2Page {
   }
 
   protected compact(v: number | null | undefined): string {
-    return v ? new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 }).format(v) : '—';
+    return v ? new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 }).format(v) : '—';
   }
 
   protected barLeft(score: number): number {

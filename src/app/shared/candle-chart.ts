@@ -1,3 +1,4 @@
+import { LANG, LOCALE, tr } from '../i18n/i18n';
 import { Component, ElementRef, OnDestroy, afterNextRender, effect, input, signal, untracked, viewChild } from '@angular/core';
 import {
   CandlestickSeries, ColorType, CrosshairMode, HistogramSeries, IChartApi, IPriceLine, ISeriesApi, ISeriesMarkersPluginApi, Logical,
@@ -45,7 +46,7 @@ interface LegendItem { label: string; color: string; value: string; }
   template: `
     <div class="legend" aria-live="off">
       @if (ohlc(); as o) {
-        <span class="ohlc">O <b>{{ o.o }}</b> H <b>{{ o.h }}</b> B <b>{{ o.l }}</b> C <b [class.pos]="o.up" [class.neg]="!o.up">{{ o.c }}</b> <span class="faint">{{ o.time }}</span></span>
+        <span class="ohlc">O <b>{{ o.o }}</b> H <b>{{ o.h }}</b> {{ lowLetter }} <b>{{ o.l }}</b> C <b [class.pos]="o.up" [class.neg]="!o.up">{{ o.c }}</b> <span class="faint">{{ o.time }}</span></span>
       }
       @if (change(); as ch) {
         <span class="item"><b [class.pos]="ch.pct > 0" [class.neg]="ch.pct < 0">{{ ch.pct > 0 ? '+' : '' }}{{ fmtPct(ch.pct) }}</b> <span class="faint">depuis {{ ch.since }}</span></span>
@@ -81,6 +82,8 @@ export class CandleChart implements OnDestroy {
   readonly height = input(520);
 
   private readonly host = viewChild.required<ElementRef<HTMLDivElement>>('host');
+  /** Initiale du plus bas : B (bas) en français, L (low) en anglais. */
+  protected readonly lowLetter = LANG === 'en' ? 'L' : 'B';
   protected readonly legend = signal<LegendItem[]>([]);
   protected readonly ohlc = signal<{ o: string; h: string; l: string; c: string; up: boolean; time: string } | null>(null);
   /** Échelle en % : variation de la bougie survolée depuis la première bougie visible. */
@@ -114,7 +117,7 @@ export class CandleChart implements OnDestroy {
         rightPriceScale: { borderColor: css('--rule-strong') },
         timeScale: { borderColor: css('--rule-strong'), rightOffset: 4 },
         localization: {
-          locale: 'fr-FR',
+          locale: LOCALE,
           priceFormatter: (p: number) => fmtNum(p, priceDecimals(p)),
           percentageFormatter: (p: number) => `${p > 0 ? '+' : ''}${fmtNum(p, 2)} %`,
         },
@@ -276,7 +279,7 @@ export class CandleChart implements OnDestroy {
     for (const pl of this.priceLines) main.removePriceLine(pl);
     this.priceLines = this.lines().map(l =>
       main.createPriceLine({
-        price: l.price, color: l.color, title: l.title, lineWidth: 1, axisLabelVisible: true,
+        price: l.price, color: l.color, title: tr(l.title), lineWidth: 1, axisLabelVisible: true,
         lineStyle: l.dashed ? LineStyle.Dashed : LineStyle.Solid,
       }),
     );
@@ -321,11 +324,11 @@ export class CandleChart implements OnDestroy {
     const date = new Date(c.t * 1000);
     this.ohlc.set({
       o: fmtNum(c.o, d), h: fmtNum(c.h, d), l: fmtNum(c.l, d), c: fmtNum(c.c, d), up: c.c >= c.o,
-      time: date.toLocaleString('fr-FR', this.intraday() ? { dateStyle: 'short', timeStyle: 'short' } : { dateStyle: 'medium' }),
+      time: date.toLocaleString(LOCALE, this.intraday() ? { dateStyle: 'short', timeStyle: 'short' } : { dateStyle: 'medium' }),
     });
     if (this.scale() === 'pct') {
       const ref = candles[this.firstVisible()];
-      const since = new Date(ref.t * 1000).toLocaleString('fr-FR', this.intraday() ? { dateStyle: 'short', timeStyle: 'short' } : { dateStyle: 'medium' });
+      const since = new Date(ref.t * 1000).toLocaleString(LOCALE, this.intraday() ? { dateStyle: 'short', timeStyle: 'short' } : { dateStyle: 'medium' });
       this.change.set(ref.c ? { pct: (c.c / ref.c - 1) * 100, since } : null);
     } else {
       this.change.set(null);

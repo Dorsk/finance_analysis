@@ -12,6 +12,7 @@ import { applyTicks, ORDER_LABELS } from '../core/orders';
 import { computeLedger } from '../core/ledger';
 import { DailyClose } from '../core/timeline';
 import { StoreService } from './store';
+import { LANG, tr } from '../i18n/i18n';
 
 export interface Quote {
   symbol: string;
@@ -156,8 +157,11 @@ export class MarketService {
   }
 
   private notify(o: Order): void {
-    const title = `${ORDER_LABELS[o.kind]} déclenché · ${o.symbol}`;
-    const body = `Cours ${o.triggeredPrice} — seuil ${o.trigger.toFixed(2)}. À exécuter chez votre courtier puis à enregistrer.`;
+    const label = tr(ORDER_LABELS[o.kind]);
+    const title = LANG === 'en' ? `${label} triggered · ${o.symbol}` : `${label} déclenché · ${o.symbol}`;
+    const body = LANG === 'en'
+      ? `Price ${o.triggeredPrice} — trigger ${o.trigger.toFixed(2)}. Execute it at your broker, then record it.`
+      : `Cours ${o.triggeredPrice} — seuil ${o.trigger.toFixed(2)}. À exécuter chez votre courtier puis à enregistrer.`;
     beep(o.kind === 'STOP_LOSS' || o.kind === 'TRAILING_STOP' ? 330 : 660);
     if (this.store.settings().notify && 'Notification' in window && Notification.permission === 'granted') {
       new Notification(title, { body, tag: o.id, requireInteraction: true });

@@ -1,3 +1,4 @@
+import { LOCALE, tr } from '../i18n/i18n';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { StoreService } from '../services/store';
 import { MarketService, Quote } from '../services/market';
@@ -139,7 +140,7 @@ export class Favorites {
     });
   }
 
-  private readonly compactFmt = new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 });
+  private readonly compactFmt = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 });
   protected compact(v: number | null): string {
     return v ? this.compactFmt.format(v) : '—';
   }
@@ -159,13 +160,13 @@ export class Favorites {
   }
 
   protected addSection(): void {
-    const name = prompt('Nom de la section (ex. ETF, Actions US, Indices) :')?.trim();
+    const name = prompt(tr('Nom de la section (ex. ETF, Actions US, Indices) :'))?.trim();
     if (name) this.store.setWatchlist([...this.store.watchlist(), SECTION_PREFIX + name]);
   }
 
   protected renameSection(s: SectionRow, e: Event): void {
     e.stopPropagation();
-    const name = prompt('Nouveau nom de la section :', s.name)?.trim();
+    const name = prompt(tr('Nouveau nom de la section :'), s.name)?.trim();
     if (!name || name === s.name) return;
     const list = [...this.store.watchlist()];
     list[s.index] = SECTION_PREFIX + name;
@@ -282,7 +283,7 @@ export class Favorites {
   protected async importPaste(): Promise<void> {
     let text = '';
     try { text = await navigator.clipboard.readText(); } catch { /* repli sur la saisie */ }
-    text ||= prompt('Collez votre liste (export TradingView, symboles séparés par des virgules ou un par ligne) :') ?? '';
+    text ||= prompt(tr('Collez votre liste (export TradingView, symboles séparés par des virgules ou un par ligne) :')) ?? '';
     if (text.trim()) await this.importText(text, 'presse-papiers');
   }
 
@@ -344,7 +345,7 @@ export class Favorites {
     const p = this.preview();
     if (!p) return;
     const incoming = p.entries.flatMap(e => ('section' in e ? [SECTION_PREFIX + e.section] : e.symbol ? [e.symbol] : []));
-    if (mode === 'replace' && !confirm(`Remplacer les ${this.count()} favoris actuels par cette liste ?`)) return;
+    if (mode === 'replace' && !confirm(tr(`Remplacer les ${this.count()} favoris actuels par cette liste ?`))) return;
     const next = mode === 'replace' ? incoming : mergeWatchlist(this.store.watchlist(), incoming);
     const added = next.filter(s => !isSection(s)).length - (mode === 'replace' ? 0 : this.count());
     this.store.setWatchlist(next);

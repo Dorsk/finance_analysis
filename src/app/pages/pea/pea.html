@@ -38,7 +38,7 @@
       <p><b>Import de « {{ p.file }} »</b> : {{ p.data.transactions.length }} transaction(s)
         @if (p.data.pea?.openedAt) { · PEA ouvert le {{ p.data.pea!.openedAt | when: false }} }
         @if (txs().length) { · {{ p.fresh }} nouvelle(s), {{ p.data.transactions.length - p.fresh }} déjà présente(s) }</p>
-      @if (p.data.errors.length) { <p class="warn small">{{ p.data.errors.slice(0, 5).join(' · ') }}</p> }
+      @if (p.data.errors.length) { <p class="warn small">@for (e of p.data.errors.slice(0, 5); track $index) {@if (!$first) { · }<span>{{ e }}</span>}</p> }
       <div class="row">
         @if (txs().length) {
           <button type="button" class="btn btn-primary btn-sm" (click)="applyImport('replace')">Remplacer le suivi actuel</button>
@@ -158,7 +158,7 @@
       <div class="table-wrap">
         <table class="data">
           <thead><tr><th>Valeur</th><th class="num">Qté</th><th class="num">PRU</th><th class="num">Cours</th><th class="num">Jour</th>
-            <th class="num">Valeur</th><th class="num">+/− latente</th><th class="num">Poids</th><th>PEA</th><th></th></tr></thead>
+            <th class="num">Valeur&#8203;</th><th class="num">+/− latente</th><th class="num">Poids</th><th>PEA</th><th></th></tr></thead>
           <tbody>
             @for (p of positions(); track p.symbol) {
               <tr class="clickable" (click)="open(p.symbol)">

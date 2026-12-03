@@ -1,6 +1,7 @@
 // « Hall of Targets » : notation rapide de toutes les valeurs des indices suivis, à partir des données de cotation
 // (pas d'historique par valeur). Même échelle et mêmes seuils que l'analyse détaillée : −1 (vente forte) … +1 (achat fort).
 
+import { DECIMAL } from '../i18n/i18n';
 import { Verdict, verdictOf } from './analysis';
 
 export type IndexId = 'SP500' | 'NDX' | 'DJI' | 'STOXX600';
@@ -68,7 +69,7 @@ function band(v: number, steps: [number, number][], fallback: number): number {
   return fallback;
 }
 const pct = (v: number) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(0)} %`;
-const num = (v: number, d = 1) => v.toFixed(d).replace('.', ',');
+const num = (v: number, d = 1) => v.toFixed(d).replace('.', DECIMAL);
 
 export function scoreStock(s: TargetStock, profile: Profile): Scored {
   const pros: string[] = [];

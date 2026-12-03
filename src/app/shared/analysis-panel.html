@@ -53,7 +53,7 @@
           @for (g of groups(p); track g.name) {
             @if (g.name && p.id !== 'technical') { <p class="label g">{{ g.name }}</p> }
             @if (g.name && p.id === 'technical') {
-              <p class="label g">{{ g.name }} ·
+              <p class="label g"><span>{{ g.name }}</span> ·
                 <span class="pos">{{ countVotes(g.signals, 1) }} achat</span> ·
                 <span>{{ countVotes(g.signals, 0) }} neutre</span> ·
                 <span class="neg">{{ countVotes(g.signals, -1) }} vente</span></p>

@@ -1,3 +1,4 @@
+import { LOCALE } from '../i18n/i18n';
 import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
 import { MarketService } from '../services/market';
@@ -190,7 +191,7 @@ export class AnalysisPanel {
   }
 
   protected compact(v: number | null | undefined): string {
-    return v ? new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 }).format(v) : '—';
+    return v ? new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 }).format(v) : '—';
   }
 }
 

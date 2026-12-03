@@ -5,6 +5,7 @@ import { FORMAT_PIPES, localIso } from '../../shared/format';
 import { BrokerProfile, FeeSchedule, Settings, Store, uid } from '../../core/models';
 import { commission } from '../../core/fees';
 import { download } from '../../shared/csv';
+import { tr } from '../../i18n/i18n';
 
 @Component({
   selector: 'fa-settings',
@@ -203,7 +204,7 @@ export class SettingsPage {
     try {
       const data = JSON.parse(await file.text()) as Store;
       if (!Array.isArray(data.transactions) || !data.settings) throw new Error('fichier non reconnu');
-      if (!confirm(`Remplacer toutes les données actuelles par cette sauvegarde (${data.transactions.length} transactions) ?`)) return;
+      if (!confirm(tr(`Remplacer toutes les données actuelles par cette sauvegarde (${data.transactions.length} transactions) ?`))) return;
       this.store.restore(data);
       this.msgBad.set(false);
       this.msg.set('Sauvegarde restaurée.');

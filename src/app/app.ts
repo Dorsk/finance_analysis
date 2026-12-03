@@ -1,3 +1,4 @@
+import { LANG, LOCALE, Lang, setLang } from './i18n/i18n';
 import { Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -29,6 +30,12 @@ export class App {
     { path: '/parametres', label: 'Paramètres', exact: false },
   ];
   protected readonly toolsOpen = signal(false);
+  /** Langue de l'interface (le changement recharge la page). */
+  protected readonly lang = LANG;
+  protected readonly langs: { id: Lang; label: string }[] = [{ id: 'fr', label: 'Français' }, { id: 'en', label: 'English' }];
+  protected setLang(l: Lang): void {
+    setLang(l);
+  }
   protected readonly tools = [
     { path: '/outils/interets-composes', label: 'Calculateur d’intérêts composés', hint: 'Épargne, frais, fiscalité, inflation' },
     { path: '/outils/simulateur-dca', label: 'Simulateur DCA', hint: 'Investissement programmé sur historique réel' },
@@ -37,7 +44,7 @@ export class App {
 
   protected readonly updated = computed(() => {
     const t = this.market.lastUpdate();
-    return t ? new Date(t).toLocaleTimeString('fr-FR') : null;
+    return t ? new Date(t).toLocaleTimeString(LOCALE) : null;
   });
 
   constructor() {

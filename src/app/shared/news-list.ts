@@ -1,3 +1,4 @@
+import { LOCALE } from '../i18n/i18n';
 import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { MarketService, NewsItem } from '../services/market';
 
@@ -76,6 +77,6 @@ export class NewsList {
     const min = Math.round((Date.now() / 1000 - t) / 60);
     if (min < 60) return `il y a ${Math.max(1, min)} min`;
     if (min < 1440) return `il y a ${Math.round(min / 60)} h`;
-    return new Date(t * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+    return new Date(t * 1000).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' });
   }
 }

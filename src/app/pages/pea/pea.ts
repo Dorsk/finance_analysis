@@ -13,6 +13,7 @@ import { PeaImport, RepriseLine, buildReprise, makePeaBackup, parsePeaBackup, pe
 import { download, fromCsv, toCsv } from '../../shared/csv';
 import { Transaction, totalFees, uid } from '../../core/models';
 import { guessTtf } from '../../core/fees';
+import { tr } from '../../i18n/i18n';
 
 const css = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const SERIES = ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6', '--s7'];
@@ -299,7 +300,7 @@ export class PeaPage {
     if (!p) return;
     const { transactions, pea, instruments } = p.data;
     if (mode === 'replace') {
-      if (this.txs().length && !confirm(`Remplacer les ${this.txs().length} transaction(s) PEA actuelles par celles du fichier ?`)) return;
+      if (this.txs().length && !confirm(tr(`Remplacer les ${this.txs().length} transaction(s) PEA actuelles par celles du fichier ?`))) return;
       // Identifiants déjà utilisés par le compte-titres : on en génère de nouveaux pour éviter toute collision.
       const ctoIds = new Set(this.store.ctoTransactions().map(t => t.id));
       this.store.replaceAccountTransactions('PEA', transactions.map(t => (ctoIds.has(t.id) ? { ...t, id: uid() } : t)));
@@ -327,7 +328,7 @@ export class PeaPage {
   }
 
   protected remove(t: Transaction): void {
-    if (confirm(`Supprimer ${TX_LABELS[t.type].toLowerCase()} du ${t.date.replace('T', ' ')} ${t.symbol ?? ''} ?`)) this.store.deleteTransaction(t.id);
+    if (confirm(tr(`Supprimer ${TX_LABELS[t.type].toLowerCase()} du ${t.date.replace('T', ' ')} ${t.symbol ?? ''} ?`))) this.store.deleteTransaction(t.id);
   }
 
   protected open(symbol: string): void {
