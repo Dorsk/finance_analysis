@@ -121,6 +121,26 @@ export function trapReason(quick: number, deep: Deep | null): string | null {
   return null;
 }
 
+/**
+ * Meilleurs potentiels (pendant des pièges) : note complète ≥ 60/100 avec une confiance au moins moyenne,
+ * sans actualité ni révisions négatives, et un appui concret : actualité ou révisions positives,
+ * analyse complète nettement meilleure que la note rapide, ou les deux notes d'accord.
+ */
+export function bestReason(quick: number, deep: Deep | null): string | null {
+  if (!deep) return null;
+  const s = deep.synthesis;
+  if (s.score < 0.2 || s.confidence === 'Faible') return null;
+  const n = deep.pillars.news, r = deep.pillars.revisions;
+  if ((n != null && n <= -0.15) || (r != null && r <= -0.15)) return null;
+  const goodNews = n != null && n >= 0.15, goodRev = r != null && r >= 0.15;
+  if (goodNews && goodRev) return 'actualité et révisions positives';
+  if (goodRev) return 'prévisions revues à la hausse';
+  if (goodNews) return 'actualité positive';
+  if (s.score - quick >= 0.3) return 'analyse complète bien meilleure';
+  if (quick >= 0.2) return 'confirmé par l’analyse complète';
+  return null;
+}
+
 export const verdictLabel = (v: Verdict) => VERDICT_LABELS[v];
 
 /** Note lisible sur 100 (score −1…+1). */

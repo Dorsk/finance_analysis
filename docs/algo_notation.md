@@ -328,7 +328,7 @@ La page `#/hall-of-targets-v2` applique cet algorithme à l'univers S&P 500, Nas
                           │
                           ▼
                      NOTE FINALE = note complète si disponible, sinon note rapide
-                     → convictions, pièges, révisions en hausse, résultats imminents, ventes confirmées
+                     → convictions, meilleurs potentiels, pièges, révisions en hausse, résultats imminents, ventes confirmées
 ```
 
 | Élément | Fichier |
@@ -347,6 +347,7 @@ Si la case « Contexte de marché » est cochée, la note rapide vaut `0,85 × f
 
 - **Meilleures convictions** : valeurs analysées en profondeur, avec une note > 0,1 et une confiance au moins moyenne.
 - **Pièges potentiels** : note rapide ≥ 0,2 (60/100), alors que l'actualité ou la dynamique est ≤ −0,15, ou que la note complète est inférieure d'au moins 0,3 (15 points).
+- **Meilleurs potentiels** (à droite de l'actualité mondiale, pendant des pièges) : note complète ≥ 0,2 (60/100) avec une confiance Élevée ou Moyenne, ni actualité ni dynamique ≤ −0,15, et au moins un appui : actualité ou dynamique ≥ +0,15, note complète supérieure d'au moins 0,3 à la note rapide, ou note rapide elle aussi ≥ 0,2 (« confirmé »). Classés par note finale.
 - **Révisions en hausse** : pilier dynamique ≥ 0,4.
 - **Résultats imminents** : publication dans moins de 10 jours, pour toutes les valeurs affichées (date issue des cotations groupées, `earningsTimestampStart`).
 - **Ventes confirmées** : note < −0,1, confiance au moins moyenne.

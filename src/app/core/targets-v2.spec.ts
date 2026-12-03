@@ -1,6 +1,6 @@
 import { Pillar } from './analysis';
 import { Scored } from './targets';
-import { DeepEntry, deepOf, earningsWithin, quickScore, regimeOf, toCsv, trapReason } from './targets-v2';
+import { DeepEntry, deepOf, earningsWithin, quickScore, regimeOf, toCsv, trapReason, bestReason } from './targets-v2';
 
 const scored = (score: number, factors: Scored['factors']): Scored => ({ score, factors } as Scored);
 const pillar = (id: Pillar['id'], score: number | null, signals: Pillar['signals'] = []): Pillar => ({ id, label: id, score, signals });
@@ -56,6 +56,21 @@ describe('Hall of Targets v2 : analyse complète', () => {
     const calm = { ...d, pillars: { ...d.pillars, news: 0.2, revisions: 0.1 } };
     expect(trapReason(calm.synthesis.score + 0.35, calm)).toBe('analyse complète bien moins bonne');
     expect(trapReason(calm.synthesis.score + 0.1, calm)).toBeNull();
+  });
+
+  it('repère les meilleurs potentiels', () => {
+    const d = deepOf(entry, 'swing')!;
+    const good = (score: number, news: number | null, revisions: number | null, confidence: 'Élevée' | 'Moyenne' | 'Faible' = 'Élevée') =>
+      ({ ...d, synthesis: { ...d.synthesis, score, confidence }, pillars: { ...d.pillars, news, revisions } });
+    expect(bestReason(0.3, good(0.5, 0.3, 0.3))).toBe('actualité et révisions positives');
+    expect(bestReason(0.3, good(0.5, 0, 0.2))).toBe('prévisions revues à la hausse');
+    expect(bestReason(0, good(0.4, 0, 0))).toBe('analyse complète bien meilleure');
+    expect(bestReason(0.3, good(0.4, 0, 0))).toBe('confirmé par l’analyse complète');
+    // Pas de meilleur potentiel avec une note faible, une confiance faible ou une actualité négative.
+    expect(bestReason(0.3, good(0.1, 0.3, 0.3))).toBeNull();
+    expect(bestReason(0.3, good(0.5, 0.3, 0.3, 'Faible'))).toBeNull();
+    expect(bestReason(0.3, good(0.5, -0.2, 0.3))).toBeNull();
+    expect(bestReason(0.3, null)).toBeNull();
   });
 
   it('signale les résultats proches', () => {

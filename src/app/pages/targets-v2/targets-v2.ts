@@ -11,7 +11,7 @@ import {
   INDEX_LABELS, IndexId, PROFILE_LABELS, Profile, REGIONS, Region, Scored, TargetStock, regionOf, scoreStock, verdictCounts,
 } from '../../core/targets';
 import {
-  Deep, PILLAR_COLUMNS, Quick, ZONE_BENCH, deepOf, earningsWithin, note100, quickScore, regimeOf, toCsv, trapReason,
+  Deep, PILLAR_COLUMNS, Quick, ZONE_BENCH, deepOf, earningsWithin, note100, quickScore, regimeOf, toCsv, trapReason, bestReason,
 } from '../../core/targets-v2';
 import { guessTtf } from '../../core/fees';
 
@@ -208,8 +208,12 @@ export class TargetsV2Page {
     });
   });
 
+  /** Meilleurs potentiels (symboles), pour les placer en tête du classement par note finale. */
+  protected readonly bestSet = computed(() => new Set(this.watch().best.map(x => x.s.symbol)));
+
   protected readonly rows = computed(() => {
     const { key, dir } = this.sort();
+    const best = this.bestSet();
     const val = (s: Row): number | string | null => {
       switch (key) {
         case 'symbol': return s.symbol;
@@ -224,6 +228,8 @@ export class TargetsV2Page {
     };
     return [...this.filtered()].sort((a, b) => {
       // Note finale : les valeurs analysées en profondeur d'abord (leur note, plus prudente, n'est pas comparable à la note rapide).
+      // Tri par note finale décroissante : les meilleurs potentiels tout en haut, puis les autres valeurs analysées.
+      if (key === 'final' && dir === -1 && best.has(a.symbol) !== best.has(b.symbol)) return best.has(a.symbol) ? -1 : 1;
       if (key === 'final' && !!a.deep !== !!b.deep) return a.deep ? -1 : 1;
       const va = val(a), vb = val(b);
       if (va === null || va === undefined) return 1;
@@ -251,6 +257,8 @@ export class TargetsV2Page {
       // Pièges : du plus fort écart entre note rapide et note complète au plus faible.
       traps: done.map(s => ({ s, why: trapReason(s.quick.score, s.deep) })).filter(x => x.why)
         .sort((a, b) => (b.s.quick.score - b.s.final) - (a.s.quick.score - a.s.final)),
+      best: done.map(s => ({ s, why: bestReason(s.quick.score, s.deep) })).filter(x => x.why)
+        .sort((a, b) => b.s.final - a.s.final),
       rising: done.filter(s => (s.deep!.pillars.revisions ?? 0) >= 0.3)
         .sort((a, b) => b.deep!.pillars.revisions! - a.deep!.pillars.revisions!),
       // Dates connues pour toutes les valeurs : la tuile couvre tout le périmètre, analysé ou non.

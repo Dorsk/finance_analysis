@@ -15,6 +15,14 @@
 /* Climat de marché */
 .context { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
 .context .news { grid-column: span 2; }
+.context .best { gap: 4px; grid-column: 1 / -1; }
+/* Très grand écran : climat ×2, actualité et meilleurs potentiels sur une ligne, hauteur fixée par les cartes de climat. */
+@media (min-width: 1560px) {
+  .context { grid-template-columns: minmax(340px, 1fr) minmax(340px, 1fr) minmax(0, 1.5fr) minmax(0, 1.1fr); }
+  .context .news { grid-column: auto; }
+  .context .best { grid-column: auto; contain: size; display: flex; flex-direction: column; min-height: 0; }
+  .context .best .wl { flex: 1 1 0; min-height: 0; max-height: none; }
+}
 @media (max-width: 900px) { .context .news { grid-column: auto; } }
 .ctx { display: grid; gap: 10px; align-content: start; }
 .ctx header { display: flex; justify-content: space-between; align-items: end; gap: 10px; }
@@ -171,4 +179,8 @@ a.sym:hover .ext { color: var(--cyan); }
 @media (min-width: 1200px) {
   .context .news { contain: size; display: flex; flex-direction: column; min-height: 0; }
   .context .news .heads.scroll { flex: 1 1 0; min-height: 0; max-height: none; }
+
 }
+
+/* Classement : repère des meilleurs potentiels (placés en tête du tri par note finale). */
+.best-tag { margin-left: 6px; padding: 0 5px; border: 1px solid var(--up, #3ddc97); border-radius: 3px; color: var(--up, #3ddc97); font: 600 9.5px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; vertical-align: 1px; }
