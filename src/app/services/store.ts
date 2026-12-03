@@ -7,9 +7,13 @@ import { watchSymbols } from '../core/watchlist';
 
 export type StoreStatus = 'loading' | 'ready' | 'saving' | 'error';
 
+/** Site public : portefeuille du visiteur gardé dans son navigateur (jamais envoyé au serveur). */
+const LOCAL_KEY = 'fa.store';
+
 /**
  * État du portefeuille. Chaque modification produit un nouvel objet (signals) puis est enregistrée
  * sur le serveur local (data/store.json) après un court délai, une écriture à la fois.
+ * Site public (le serveur répond `public: true`) : enregistrement dans le navigateur (localStorage) à la place.
  */
 @Injectable({ providedIn: 'root' })
 export class StoreService {
@@ -18,6 +22,8 @@ export class StoreService {
   readonly status = signal<StoreStatus>('loading');
   readonly error = signal<string | null>(null);
   readonly savedAt = signal<string | null>(null);
+  /** Site public : données dans le navigateur du visiteur. */
+  readonly local = signal(false);
 
   readonly store = this.state.asReadonly();
   readonly settings = computed(() => this.state().settings);
@@ -68,7 +74,11 @@ export class StoreService {
   async load(): Promise<void> {
     this.status.set('loading');
     try {
-      const raw = await firstValueFrom(this.http.get<Partial<Store> & { empty?: boolean }>('/api/store'));
+      let raw = await firstValueFrom(this.http.get<Partial<Store> & { empty?: boolean; public?: boolean }>('/api/store'));
+      if (raw.public) {
+        this.local.set(true);
+        raw = this.readLocal();
+      }
       const loaded = this.normalize(raw);
       this.state.set(loaded);
       this.loaded = true;
@@ -83,6 +93,28 @@ export class StoreService {
           : `Chargement impossible : ${(err as Error).message}`,
       );
     }
+  }
+
+  private readLocal(): Partial<Store> & { empty?: boolean } {
+    try {
+      const txt = localStorage.getItem(LOCAL_KEY);
+      return txt ? JSON.parse(txt) : { rev: 0, empty: true };
+    } catch {
+      return { rev: 0, empty: true };
+    }
+  }
+
+  /** Même contrôle de révision que le serveur : un autre onglet a pu enregistrer entre-temps. */
+  private writeLocal(next: Store): Store {
+    const currentRev = this.readLocal().rev ?? 0;
+    if ((next.rev ?? 0) !== currentRev) throw new HttpErrorResponse({ status: 409 });
+    const saved = { ...next, rev: currentRev + 1, savedAt: new Date().toISOString() };
+    try {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(saved));
+    } catch {
+      throw new HttpErrorResponse({ status: 507, error: { error: 'Enregistrement impossible : stockage du navigateur plein ou désactivé.' } });
+    }
+    return saved;
   }
 
   /** Repart d'une version plus récente et y rejoue les modifications locales non enregistrées. */
@@ -113,7 +145,7 @@ export class StoreService {
         const sent = this.pending.length;
         this.status.set('saving');
         try {
-          const saved = await firstValueFrom(this.http.put<Store>('/api/store', this.state()));
+          const saved = this.local() ? this.writeLocal(this.state()) : await firstValueFrom(this.http.put<Store>('/api/store', this.state()));
           this.pending.splice(0, sent);
           this.state.update(s => ({ ...s, rev: saved.rev, savedAt: saved.savedAt }));
           this.savedAt.set(saved.savedAt ?? null);
@@ -126,7 +158,7 @@ export class StoreService {
           if (e.status === 409) {
             // Un autre onglet a enregistré entre-temps : on reprend sa version et on rejoue nos modifications.
             try {
-              this.rebase(this.normalize(await firstValueFrom(this.http.get<Store>('/api/store'))));
+              this.rebase(this.normalize(this.local() ? this.readLocal() : await firstValueFrom(this.http.get<Store>('/api/store'))));
               continue;
             } catch { /* traité ci-dessous */ }
           }

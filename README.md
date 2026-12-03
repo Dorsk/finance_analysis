@@ -114,3 +114,20 @@ d'après les dictionnaires `src/app/i18n/en/*.ts` (clé = texte français affich
 **Tout nouveau texte d'interface doit recevoir son entrée anglaise** dans le dictionnaire de sa zone
 (`shell` : navigation, Trading, composants partagés · `targets` : Hall of Targets · `pages` : Actualité, PEA, Paramètres, outils · `core` : libellés calculés et messages du serveur).
 Un élément marqué `translate="no"` n'est jamais traduit.
+
+## Mise en ligne (Render, site public)
+
+Le fichier `render.yaml` décrit tout le déploiement : sur [render.com](https://render.com), **New → Blueprint**, choisir ce dépôt GitHub.
+Render compile l'interface, construit la composition des indices (`scripts/build-universe.mjs`) puis lance `node server/server.mjs`
+avec `FA_PUBLIC=1`. Chaque push sur `main` redéploie le site.
+
+Mode public (`FA_PUBLIC=1`) :
+- **aucune donnée personnelle sur le serveur** : `/api/store` ne lit ni n'écrit rien, le portefeuille de chaque visiteur
+  (transactions, PEA, ordres, favoris, paramètres) reste dans son navigateur (`localStorage`, clé `fa.store`) ;
+- l'application est servie sur le même port que l'API (`PORT` fourni par l'hébergeur, écoute sur `0.0.0.0`) ;
+- « Tout rafraîchir » vide les caches au plus toutes les 5 minutes (tous les visiteurs partagent les caches) et la composition
+  des indices n'est jamais reconstruite à la demande ;
+- 1 500 requêtes `/api` par minute et par visiteur au plus (`FA_RATE_LIMIT`).
+
+Offre gratuite de Render : le serveur s'endort après ~15 min sans visite (réveil en 30 à 60 s) et repart alors du dernier
+déploiement (caches vides). Essai local du mode public : `npm run build`, puis `FA_PUBLIC=1 node server/server.mjs`.

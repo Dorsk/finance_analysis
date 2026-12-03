@@ -4,13 +4,15 @@
 export const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36';
 const YAHOO = 'https://query1.finance.yahoo.com';
 const cache = new Map();
+/** Entrées gardées en mémoire (plus en mode public : tous les visiteurs partagent ce cache). */
+const CACHE_MAX = Number(process.env.FA_CACHE_MAX ?? (process.env.FA_PUBLIC === '1' ? 6000 : 2000));
 
 export async function cached(key, ttlMs, load) {
   const hit = cache.get(key);
   if (hit && hit.until > Date.now()) return hit.value;
   const value = await load();
   cache.set(key, { value, until: Date.now() + ttlMs });
-  if (cache.size > 2000) cache.delete(cache.keys().next().value);
+  if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
   return value;
 }
 

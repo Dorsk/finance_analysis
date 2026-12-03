@@ -109,8 +109,13 @@ import { tr } from '../../i18n/i18n';
 
       <section class="card stack">
         <h2 class="card-title">Sauvegarde</h2>
-        <p class="muted">Les données sont enregistrées dans <code>data/store.json</code> du projet (hors Git), avec une copie quotidienne dans <code>data/backups/</code>
-          (30 jours conservés). Exportez régulièrement une sauvegarde complète.</p>
+        @if (store.local()) {
+          <p class="muted">Vos données sont enregistrées uniquement dans ce navigateur : elles ne sont jamais envoyées au serveur et ne suivent pas
+            d'un appareil à l'autre. Effacer les données du site les supprime. Exportez régulièrement une sauvegarde complète.</p>
+        } @else {
+          <p class="muted">Les données sont enregistrées dans <code>data/store.json</code> du projet (hors Git), avec une copie quotidienne dans <code>data/backups/</code>
+            (30 jours conservés). Exportez régulièrement une sauvegarde complète.</p>
+        }
         <div class="row">
           <button type="button" class="btn" (click)="exportAll()">Exporter tout (JSON)</button>
           <label class="btn">Restaurer une sauvegarde<input class="file" type="file" accept=".json,application/json" (change)="restore($any($event.target))" /></label>

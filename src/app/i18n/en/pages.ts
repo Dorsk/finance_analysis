@@ -354,6 +354,12 @@ export const PAGES: Record<string, string> = {
   'Achats à la clôture de chaque mois, sans impôt. Les performances passées ne préjugent pas des performances futures.':
     'Purchases at each month-end close, before tax. Past performance is no guarantee of future results.',
   'Choisissez un support pour lancer la simulation.': 'Choose an asset to run the simulation.',
+  // Site public (données dans le navigateur).
+  "Vos données sont enregistrées uniquement dans ce navigateur : elles ne sont jamais envoyées au serveur et ne suivent pas d'un appareil à l'autre. Effacer les données du site les supprime. Exportez régulièrement une sauvegarde complète.":
+    'Your data is stored only in this browser: it is never sent to the server and does not follow you across devices. Clearing the site data deletes it. Export a full backup regularly.',
+  'Site public : les données sont enregistrées dans votre navigateur.': 'Public site: data is stored in your browser.',
+  'Trop de requêtes : patientez une minute.': 'Too many requests: please wait a minute.',
+  'Enregistrement impossible : stockage du navigateur plein ou désactivé.': 'Cannot save: browser storage is full or disabled.',
 };
 
 const NEWS_FLAGS: Record<string, string> = {

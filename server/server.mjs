@@ -1,5 +1,8 @@
-// Serveur local : persistance du portefeuille (fichier JSON) et relais des données de marché.
-// Aucune dépendance : Node 20+ (fetch natif). Écoute uniquement sur 127.0.0.1.
+// Serveur : persistance du portefeuille (fichier JSON) et relais des données de marché.
+// Aucune dépendance : Node 22+ (fetch natif). En local, écoute uniquement sur 127.0.0.1.
+// Mode public (FA_PUBLIC=1, site en ligne) : aucune donnée personnelle sur le serveur (le portefeuille de chaque
+// visiteur reste dans son navigateur), application servie sur le même port, rafraîchissements forcés limités,
+// nombre de requêtes par visiteur plafonné.
 import { createServer } from 'node:http';
 import { mkdir, readFile, rename, writeFile, copyFile, readdir, unlink, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -13,8 +16,15 @@ const DATA_DIR = process.env.FA_DATA_DIR ? resolve(process.env.FA_DATA_DIR) : jo
 const STORE = join(DATA_DIR, 'store.json');
 const BACKUPS = join(DATA_DIR, 'backups');
 const DIST = join(ROOT, 'dist', 'finance-analysis', 'browser');
-const PORT = Number(process.env.FA_PORT ?? 3210);
-const SERVE_DIST = process.argv.includes('--serve-dist');
+const PUBLIC = process.env.FA_PUBLIC === '1';
+// PORT : fourni par l'hébergeur (Render…).
+const PORT = Number(process.env.PORT ?? process.env.FA_PORT ?? 3210);
+const HOST = process.env.FA_HOST ?? (PUBLIC ? '0.0.0.0' : '127.0.0.1');
+const SERVE_DIST = PUBLIC || process.argv.includes('--serve-dist');
+/** Mode public : intervalle minimal entre deux rafraîchissements forcés (caches vidés, cours de l'univers). */
+const FORCE_EVERY = 5 * 60_000;
+/** Mode public : requêtes /api par visiteur et par minute (une analyse complète du Hall of Targets en fait ~4 par valeur). */
+const RATE_LIMIT = Number(process.env.FA_RATE_LIMIT ?? 1500);
 const KEEP_BACKUPS = 30;
 
 const MIME = {
@@ -22,8 +32,10 @@ const MIME = {
   '.json': 'application/json', '.ico': 'image/x-icon', '.png': 'image/png', '.svg': 'image/svg+xml', '.txt': 'text/plain',
 };
 
+const SECURITY_HEADERS = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' };
+
 function send(res, status, body, type = 'application/json; charset=utf-8') {
-  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store' });
+  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', ...SECURITY_HEADERS });
   res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
 }
 
@@ -75,10 +87,24 @@ async function saveStore(next) {
 
 // ---- Routes ------------------------------------------------------------------------------------
 
+/** Mode public : le portefeuille n'existe pas côté serveur (le navigateur le garde). */
+const noStore = () => {
+  throw Object.assign(new Error('Site public : les données sont enregistrées dans votre navigateur.'), { status: 403 });
+};
+
+/** Mode public : un rafraîchissement forcé au plus toutes les FORCE_EVERY (les visiteurs partagent les caches). */
+const lastForce = { cache: 0, targets: 0 };
+function allowForce(kind) {
+  if (!PUBLIC) return true;
+  if (Date.now() - lastForce[kind] < FORCE_EVERY) return false;
+  lastForce[kind] = Date.now();
+  return true;
+}
+
 const routes = {
-  'GET /api/health': async () => ({ ok: true, dataDir: DATA_DIR }),
-  'GET /api/store': async () => (await loadStore()) ?? { rev: 0, empty: true },
-  'PUT /api/store': async (_q, req) => saveStore(JSON.parse(await readBody(req))),
+  'GET /api/health': async () => (PUBLIC ? { ok: true, public: true } : { ok: true, dataDir: DATA_DIR }),
+  'GET /api/store': async () => (PUBLIC ? { rev: 0, empty: true, public: true } : (await loadStore()) ?? { rev: 0, empty: true }),
+  'PUT /api/store': async (_q, req) => (PUBLIC ? noStore() : saveStore(JSON.parse(await readBody(req)))),
   'GET /api/quotes': async q => getQuotes(splitSymbols(q.get('symbols'))),
   'GET /api/chart': async q =>
     getChart(required(q, 'symbol'), q.get('interval') ?? '5m', q.get('range') ?? '1d', q.get('prepost') === '1'),
@@ -87,8 +113,10 @@ const routes = {
   'GET /api/fundamentals': async q => getFundamentals(required(q, 'symbol')),
   'GET /api/sentiment': async q => getSentiment(q.get('symbol')?.trim().toUpperCase() || null, q.get('world') !== '0'),
   // refresh=1 : cotations à jour ; universe=1 : composition des indices reconstruite (lent, rafraîchie chaque semaine sinon).
-  'GET /api/targets': async q => getTargets(DATA_DIR, q.get('refresh') === '1', q.get('universe') === '1'),
-  'POST /api/cache/clear': async () => ({ cleared: clearCache() }),
+  // Mode public : composition jamais reconstruite à la demande d'un visiteur.
+  'GET /api/targets': async q =>
+    getTargets(DATA_DIR, q.get('refresh') === '1' && allowForce('targets'), !PUBLIC && q.get('universe') === '1'),
+  'POST /api/cache/clear': async () => ({ cleared: allowForce('cache') ? clearCache() : 0 }),
 };
 
 function splitSymbols(raw) {
@@ -107,14 +135,33 @@ async function serveStatic(pathname, res) {
   if (!existsSync(file)) return send(res, 404, 'Build introuvable : lancez « npm run build ».', 'text/plain; charset=utf-8');
   // index.html jamais mis en cache (il référence les fichiers du dernier build) ; les fichiers hachés, indéfiniment.
   const cache = file.endsWith('index.html') ? 'no-cache' : 'public, max-age=31536000, immutable';
-  res.writeHead(200, { 'Content-Type': MIME[extname(file)] ?? 'application/octet-stream', 'Cache-Control': cache });
+  res.writeHead(200, { 'Content-Type': MIME[extname(file)] ?? 'application/octet-stream', 'Cache-Control': cache, ...SECURITY_HEADERS });
   res.end(await readFile(file));
+}
+
+/** Requêtes par visiteur sur la minute en cours (mode public). */
+const hits = new Map();
+let hitsMinute = 0;
+function overLimit(req) {
+  const minute = Math.floor(Date.now() / 60_000);
+  if (minute !== hitsMinute) {
+    hits.clear();
+    hitsMinute = minute;
+  }
+  // Derrière le proxy de l'hébergeur : adresse du visiteur en tête de X-Forwarded-For.
+  const ip = String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || req.socket.remoteAddress || '?';
+  const n = (hits.get(ip) ?? 0) + 1;
+  hits.set(ip, n);
+  return n > RATE_LIMIT;
 }
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
   const handler = routes[`${req.method} ${url.pathname}`];
   try {
+    if (PUBLIC && url.pathname.startsWith('/api/') && overLimit(req)) {
+      return send(res, 429, { error: 'Trop de requêtes : patientez une minute.' });
+    }
     if (handler) return send(res, 200, await handler(url.searchParams, req));
     if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'Route inconnue' });
     if (SERVE_DIST && req.method === 'GET') return serveStatic(url.pathname, res);
@@ -126,7 +173,7 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`API finance_analysis : http://localhost:${PORT}  (données : ${DATA_DIR})`);
+server.listen(PORT, HOST, () => {
+  console.log(`API finance_analysis : http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}  (${PUBLIC ? 'mode public' : `données : ${DATA_DIR}`})`);
   if (SERVE_DIST) console.log(`Application : http://localhost:${PORT}`);
 });

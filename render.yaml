@@ -1,0 +1,17 @@
+# Déploiement Render (https://render.com) : New → Blueprint → ce dépôt.
+# Site public : aucune donnée personnelle sur le serveur, chaque visiteur garde son portefeuille dans son navigateur.
+services:
+  - type: web
+    name: finance-analysis
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npm run build && node scripts/build-universe.mjs
+    startCommand: node server/server.mjs
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: FA_PUBLIC
+        value: "1"
+      - key: NODE_VERSION
+        value: "24"
