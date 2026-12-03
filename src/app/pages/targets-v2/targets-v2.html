@@ -153,7 +153,8 @@
       <label class="field inline narrow"><span>Suivantes du classement</span>
         <select [ngModel]="deepCount()" (ngModelChange)="deepCount.set(+$event)">
           <option [value]="10">10</option><option [value]="25">25</option><option [value]="50">50</option><option [value]="100">100</option>
-          <option [value]="200">200</option><option [value]="500">500</option></select></label>
+          <option [value]="200">200</option><option [value]="500">500</option>
+          <option [value]="1000">1000</option><option [value]="2000">2000</option><option [value]="5000">5000</option></select></label>
       <button type="button" class="btn btn-primary" (click)="analyzeTop()" [disabled]="!rows().length">Analyser {{ deepCount() }} de plus</button>
       @if (deepSvc.running()) { <button type="button" class="btn" (click)="deepSvc.cancel()">Arrêter</button> }
     </div>
