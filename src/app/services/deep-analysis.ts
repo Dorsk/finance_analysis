@@ -30,6 +30,8 @@ export class DeepAnalysisService {
   autoStarted = false;
 
   private queue: string[] = [];
+  /** Génération : une analyse lancée avant une remise à zéro est ignorée à son retour. */
+  private gen = 0;
   private workers = 0;
   private contextJob: Promise<void> | null = null;
   private readonly benchJobs = new Map<string, Promise<Candle[]>>();
@@ -84,6 +86,24 @@ export class DeepAnalysisService {
     while (this.workers < CONCURRENCY && this.queue.length) void this.work();
   }
 
+  /**
+   * Remise à zéro complète : file vidée, analyses et contexte (VIX, indices, actualité mondiale) oubliés.
+   * L'analyse automatique pourra se relancer.
+   */
+  reset(): void {
+    this.gen++;
+    this.queue.splice(0);
+    this.entries.set({});
+    this.batch.set({ total: 0, done: 0 });
+    this.vix.set([]);
+    this.world.set(null);
+    this.benches.set({});
+    this.benchJobs.clear();
+    this.contextJob = null;
+    this.contextError.set(null);
+    this.autoStarted = false;
+  }
+
   /** Vide la file d'attente (les analyses en cours se terminent). */
   cancel(): void {
     const dropped = this.queue.splice(0);
@@ -100,8 +120,11 @@ export class DeepAnalysisService {
     try {
       await this.loadContext();
       for (let sym = this.queue.shift(); sym; sym = this.queue.shift()) {
+        const gen = this.gen;
         this.set(sym, { symbol: sym, status: 'running' });
-        this.set(sym, await this.analyze(sym));
+        const entry = await this.analyze(sym);
+        if (gen !== this.gen) continue;
+        this.set(sym, entry);
         this.batch.update(b => ({ ...b, done: b.done + 1 }));
       }
     } finally {

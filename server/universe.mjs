@@ -238,8 +238,8 @@ async function buildOrLoad(dataDir, force) {
 const FX = ['USD', 'GBP', 'CHF', 'SEK', 'DKK', 'NOK', 'PLN'];
 
 /** Univers + indicateurs à jour (cache 10 minutes). */
-export async function getTargets(dataDir, force = false) {
-  const universe = await getUniverse(dataDir, force);
+export async function getTargets(dataDir, force = false, rebuildUniverse = false) {
+  const universe = await getUniverse(dataDir, rebuildUniverse);
   return cached(`targets:${universe.builtAt}`, force ? 0 : 600_000, async () => {
     const quotes = await quoteBatch([...universe.stocks.map(s => s.symbol), ...FX.map(c => `EUR${c}=X`)]);
     const fx = { EUR: 1 };

@@ -14,6 +14,13 @@ export async function cached(key, ttlMs, load) {
   return value;
 }
 
+/** Vide le cache mémoire (cours, historiques, fondamentaux, actualité) : les prochaines demandes repartent des sources. */
+export function clearCache() {
+  const n = cache.size;
+  cache.clear();
+  return n;
+}
+
 export async function fetchText(url) {
   const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: '*/*' }, signal: AbortSignal.timeout(12000) });
   if (!res.ok) throw Object.assign(new Error(`Source ${new URL(url).host} : HTTP ${res.status}`), { status: 502 });

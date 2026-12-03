@@ -9,7 +9,9 @@
     <div class="row">
       @if (data(); as d) { <span class="faint small">Cours de {{ d.at | when }} · composition du {{ d.builtAt | when: false }}</span> }
       <button type="button" class="btn btn-sm" (click)="exportCsv()" [disabled]="!rows().length">Exporter CSV</button>
-      <button type="button" class="btn btn-sm" (click)="load(true)" [disabled]="loading()">{{ loading() ? 'Chargement…' : 'Actualiser' }}</button>
+      <button type="button" class="btn btn-sm btn-primary" (click)="refreshAll()" [disabled]="!!refreshing() || loading()"
+        title="Vide les caches, recharge les cours et le climat de marché, puis relance toutes les analyses complètes">
+        {{ refreshing() ?? (loading() ? 'Chargement…' : '⟳ Tout rafraîchir') }}</button>
     </div>
   </header>
 

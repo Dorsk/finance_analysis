@@ -5,7 +5,7 @@ import { mkdir, readFile, rename, writeFile, copyFile, readdir, unlink, stat } f
 import { existsSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getChart, getQuotes, getNews, searchSymbols, getFundamentals, getSentiment } from './market.mjs';
+import { getChart, getQuotes, getNews, searchSymbols, getFundamentals, getSentiment, clearCache } from './market.mjs';
 import { getTargets } from './universe.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -86,7 +86,9 @@ const routes = {
   'GET /api/search': async q => searchSymbols(required(q, 'q')),
   'GET /api/fundamentals': async q => getFundamentals(required(q, 'symbol')),
   'GET /api/sentiment': async q => getSentiment(q.get('symbol')?.trim().toUpperCase() || null, q.get('world') !== '0'),
-  'GET /api/targets': async q => getTargets(DATA_DIR, q.get('refresh') === '1'),
+  // refresh=1 : cotations à jour ; universe=1 : composition des indices reconstruite (lent, rafraîchie chaque semaine sinon).
+  'GET /api/targets': async q => getTargets(DATA_DIR, q.get('refresh') === '1', q.get('universe') === '1'),
+  'POST /api/cache/clear': async () => ({ cleared: clearCache() }),
 };
 
 function splitSymbols(raw) {

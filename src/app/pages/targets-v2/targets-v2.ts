@@ -327,13 +327,37 @@ export class TargetsV2Page {
     });
   }
 
+  /** Rafraîchissement complet en cours (étape affichée sur le bouton). */
+  protected readonly refreshing = signal<string | null>(null);
+
+  /**
+   * Tout rafraîchir : caches du serveur vidés, cours de l'univers, climat de marché (VIX, indices, actualité mondiale),
+   * analyses complètes effacées puis relancées automatiquement (100 meilleures + 25 plus mauvaises du périmètre).
+   * La composition des indices n'est pas reconstruite (elle l'est chaque semaine).
+   */
+  protected async refreshAll(): Promise<void> {
+    if (this.refreshing()) return;
+    try {
+      this.refreshing.set('Caches…');
+      await firstValueFrom(this.http.post('/api/cache/clear', {})).catch(() => undefined);
+      this.deepSvc.reset();
+      this.expanded.set(null);
+      this.refreshing.set('Cours…');
+      await this.load(true);
+      this.refreshing.set('Climat…');
+      // L'analyse automatique repart dès que les nouvelles données sont là (autoStarted remis à zéro).
+      await this.deepSvc.loadContext();
+    } finally {
+      this.refreshing.set(null);
+    }
+  }
+
   protected async load(refresh: boolean): Promise<void> {
     this.loading.set(true);
     this.error.set(null);
     try {
       const params: Record<string, string> = refresh ? { refresh: '1' } : {};
       this.data.set(await firstValueFrom(this.http.get<TargetsResponse>('/api/targets', { params })));
-      if (refresh) void this.deepSvc.loadContext(true);
     } catch (err) {
       const e = err as { status?: number; error?: { error?: string }; message: string };
       this.error.set(
