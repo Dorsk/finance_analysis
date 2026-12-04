@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { MarketService } from './market';
+import { CongressService } from './congress';
 import { Candle } from '../core/indicators';
 import { Breadth, benchmarkFor, buildPillars } from '../core/analysis';
 import { SentimentSummary, subjectOf, summarize } from '../core/sentiment';
@@ -15,6 +16,7 @@ const CONCURRENCY = 3;
 @Injectable({ providedIn: 'root' })
 export class DeepAnalysisService {
   private readonly market = inject(MarketService);
+  private readonly congress = inject(CongressService);
 
   readonly entries = signal<Record<string, DeepEntry>>({});
   readonly vix = signal<Candle[]>([]);
@@ -118,7 +120,8 @@ export class DeepAnalysisService {
   private async work(): Promise<void> {
     this.workers++;
     try {
-      await this.loadContext();
+      // Opérations du Congrès : chargées une fois, un échec n'empêche pas l'analyse (pilier ignoré).
+      await Promise.all([this.loadContext(), this.congress.load()]);
       for (let sym = this.queue.shift(); sym; sym = this.queue.shift()) {
         const gen = this.gen;
         this.set(sym, { symbol: sym, status: 'running' });
@@ -155,6 +158,7 @@ export class DeepAnalysisService {
       kind: 'equity',
       // Univers : valeurs américaines sans suffixe, européennes avec (.PA, .DE…).
       breadth: this.breadth()[symbol.includes('.') ? 'Europe' : 'Amérique du Nord'] ?? null,
+      congress: this.congress.tradesFor(symbol),
     });
     return { symbol, status: 'done', at: Date.now(), pillars, nextEarnings: f?.nextEarnings ?? null };
   }

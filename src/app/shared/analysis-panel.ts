@@ -2,6 +2,7 @@ import { LOCALE } from '../i18n/i18n';
 import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
 import { MarketService } from '../services/market';
+import { CongressService } from '../services/congress';
 import { FORMAT_PIPES } from './format';
 import { Candle } from '../core/indicators';
 import {
@@ -38,6 +39,7 @@ const ZONES: { from: number; to: number; cls: string }[] = [
 })
 export class AnalysisPanel {
   private readonly market = inject(MarketService);
+  private readonly congress = inject(CongressService);
   readonly symbol = input.required<string>();
   /** Bougies de l'unité de temps affichée (notation technique). */
   readonly candles = input<Candle[]>([]);
@@ -73,7 +75,7 @@ export class AnalysisPanel {
     return buildPillars({
       symbol: this.symbol(), candles: this.candles(), techLabel: `Technique (${this.intervalLabel()})`, daily: this.daily(),
       fund: this.fund(), price: this.price(), bench: this.benchDaily(), benchSymbol: b.symbol, benchLabel: b.label,
-      vix: this.vix(), stockNews: this.stockNews(), worldNews: this.worldNews(),
+      vix: this.vix(), stockNews: this.stockNews(), worldNews: this.worldNews(), congress: this.congress.tradesFor(this.symbol()),
     });
   });
   /** Publication de résultats imminente : forte volatilité possible, signal moins fiable. */
@@ -110,6 +112,7 @@ export class AnalysisPanel {
   });
 
   constructor() {
+    void this.congress.load();
     effect(() => {
       const sym = this.symbol();
       untracked(() => void this.load(sym));

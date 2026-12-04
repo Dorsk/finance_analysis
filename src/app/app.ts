@@ -28,6 +28,7 @@ export class App {
     { path: '/trading', label: 'Trading', exact: false },
     { path: '/hall-of-targets-v2', label: 'Hall of Targets', exact: false },
     { path: '/actualite', label: 'Actualité', exact: false },
+    { path: '/congres', label: 'Congrès US', exact: false },
     { path: '/parametres', label: 'Paramètres', exact: false },
   ];
   protected readonly toolsOpen = signal(false);

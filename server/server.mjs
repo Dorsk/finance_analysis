@@ -10,6 +10,8 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getChart, getQuotes, getNews, searchSymbols, getFundamentals, getSentiment, clearCache } from './market.mjs';
 import { getTargets } from './universe.mjs';
+import { getCongress } from './congress.mjs';
+import { gzipSync } from 'node:zlib';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = process.env.FA_DATA_DIR ? resolve(process.env.FA_DATA_DIR) : join(ROOT, 'data');
@@ -34,9 +36,16 @@ const MIME = {
 
 const SECURITY_HEADERS = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' };
 
-function send(res, status, body, type = 'application/json; charset=utf-8') {
-  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', ...SECURITY_HEADERS });
-  res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
+function send(res, status, body, type = 'application/json; charset=utf-8', req = null) {
+  const text = type.startsWith('application/json') ? JSON.stringify(body) : body;
+  const headers = { 'Content-Type': type, 'Cache-Control': 'no-store', ...SECURITY_HEADERS };
+  // Grosses réponses (univers, opérations du Congrès) compressées quand le navigateur l'accepte.
+  if (req && text.length > 8192 && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''))) {
+    res.writeHead(status, { ...headers, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' });
+    return res.end(gzipSync(text));
+  }
+  res.writeHead(status, headers);
+  res.end(text);
 }
 
 async function readBody(req, limit = 20 * 1024 * 1024) {
@@ -116,6 +125,7 @@ const routes = {
   // Mode public : composition jamais reconstruite à la demande d'un visiteur.
   'GET /api/targets': async q =>
     getTargets(DATA_DIR, q.get('refresh') === '1' && allowForce('targets'), !PUBLIC && q.get('universe') === '1'),
+  'GET /api/congress': async () => getCongress(),
   'POST /api/cache/clear': async () => ({ cleared: allowForce('cache') ? clearCache() : 0 }),
 };
 
@@ -162,7 +172,7 @@ const server = createServer(async (req, res) => {
     if (PUBLIC && url.pathname.startsWith('/api/') && overLimit(req)) {
       return send(res, 429, { error: 'Trop de requêtes : patientez une minute.' });
     }
-    if (handler) return send(res, 200, await handler(url.searchParams, req));
+    if (handler) return send(res, 200, await handler(url.searchParams, req), undefined, req);
     if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'Route inconnue' });
     if (SERVE_DIST && req.method === 'GET') return serveStatic(url.pathname, res);
     send(res, 404, { error: 'Introuvable' });

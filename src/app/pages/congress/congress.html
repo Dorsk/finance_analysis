@@ -1,0 +1,153 @@
+<div class="wrap page">
+  <header class="page-head">
+    <div class="stack" style="gap:4px">
+      <p class="eyebrow">STOCK Act · Chambre des représentants · Sénat</p>
+      <h1 class="page-title">Congrès US</h1>
+      <p class="lede">Opérations en bourse déclarées par les élus du Congrès américain. La loi leur laisse jusqu'à <b>45 jours</b> pour
+        déclarer, par tranches de montant : un signal d'intérêt, en retard sur le marché, pas une recommandation.</p>
+    </div>
+    <div class="row">
+      @if (svc.data(); as d) {
+        <span class="faint small">Données du {{ d.updatedAt | when }}@if (d.stale) { <span class="warn"> (version précédente, source injoignable)</span> } ·
+          source <a [href]="sourceUrl" target="_blank" rel="noopener">CapitolStockWatch.com</a> (CC BY 4.0)</span>
+      }
+      <button type="button" class="btn btn-sm" (click)="svc.load(true)" [disabled]="svc.loading()">{{ svc.loading() ? 'Chargement…' : '⟳ Recharger' }}</button>
+    </div>
+  </header>
+
+  @if (svc.error(); as e) { <p class="banner bad">{{ e }}</p> }
+
+  <section class="card filters" aria-label="Filtres">
+    <div class="seg" role="group" aria-label="Période">
+      @for (p of periods; track p) {
+        <button type="button" [class.on]="days() === p" (click)="days.set(p); shown.set(100)">{{ p }} j</button>
+      }
+    </div>
+    <div class="seg" role="group" aria-label="Chambre">
+      <button type="button" [class.on]="chamber() === 'all'" (click)="chamber.set('all')">Tout le Congrès</button>
+      <button type="button" [class.on]="chamber() === 'house'" (click)="chamber.set('house')">Chambre</button>
+      <button type="button" [class.on]="chamber() === 'senate'" (click)="chamber.set('senate')">Sénat</button>
+    </div>
+    <div class="seg" role="group" aria-label="Parti">
+      <button type="button" [class.on]="party() === 'all'" (click)="party.set('all')">Tous partis</button>
+      <button type="button" [class.on]="party() === 'D'" (click)="party.set('D')">Démocrates</button>
+      <button type="button" [class.on]="party() === 'R'" (click)="party.set('R')">Républicains</button>
+    </div>
+  </section>
+
+  @if (svc.data()) {
+    @let k = kpis();
+    <section class="kpis" aria-label="Synthèse de la période">
+      <div class="kpi"><span class="label">Opérations</span><span class="value">{{ k.trades }}</span>
+        <span class="sub">{{ k.members }} élus · {{ k.tickers }} actions</span></div>
+      <div class="kpi"><span class="label">Achats d'actions</span><span class="value pos">{{ k.buys }}</span><span class="sub">≈ {{ usd(k.buyUsd) }}</span></div>
+      <div class="kpi"><span class="label">Ventes d'actions</span><span class="value neg">{{ k.sells }}</span><span class="sub">≈ {{ usd(k.sellUsd) }}</span></div>
+      <div class="kpi"><span class="label">Délai médian de déclaration</span><span class="value">{{ k.medianDelay ?? '—' }} j</span>
+        <span class="sub">{{ k.late }} déclaration(s) hors délai (&gt; 45 j)</span></div>
+    </section>
+
+    <section class="grid3">
+      <article class="card">
+        <h2 class="card-title">Les plus achetées</h2>
+        <p class="faint small">Par nombre d'élus acheteurs, puis montant estimé.</p>
+        <div class="table-wrap"><table class="data compact">
+          <thead><tr><th>Action</th><th class="num">Élus</th><th class="num">Achats / ventes</th><th class="num">Montant</th></tr></thead>
+          <tbody>
+            @for (r of tickers().bought; track r.ticker) {
+              <tr>
+                <td><a class="sym" [routerLink]="['/trading', r.ticker]">{{ r.ticker }}</a><span class="sym-name">{{ r.asset }}</span></td>
+                <td class="num pos">{{ r.stats.buyers }}</td>
+                <td class="num"><span class="split"><span [style.width.%]="buyShare(r.stats.buys, r.stats.sells)"></span></span>{{ r.stats.buys }} / {{ r.stats.sells }}</td>
+                <td class="num">{{ usd(r.stats.buyUsd) }}</td>
+              </tr>
+            } @empty { <tr><td colspan="4" class="empty">Aucun achat sur la période.</td></tr> }
+          </tbody>
+        </table></div>
+      </article>
+
+      <article class="card">
+        <h2 class="card-title">Les plus vendues</h2>
+        <p class="faint small">Par nombre d'élus vendeurs. Les ventes ont souvent des raisons personnelles.</p>
+        <div class="table-wrap"><table class="data compact">
+          <thead><tr><th>Action</th><th class="num">Élus</th><th class="num">Achats / ventes</th><th class="num">Montant</th></tr></thead>
+          <tbody>
+            @for (r of tickers().sold; track r.ticker) {
+              <tr>
+                <td><a class="sym" [routerLink]="['/trading', r.ticker]">{{ r.ticker }}</a><span class="sym-name">{{ r.asset }}</span></td>
+                <td class="num neg">{{ r.stats.sellers }}</td>
+                <td class="num"><span class="split"><span [style.width.%]="buyShare(r.stats.buys, r.stats.sells)"></span></span>{{ r.stats.buys }} / {{ r.stats.sells }}</td>
+                <td class="num">{{ usd(r.stats.sellUsd) }}</td>
+              </tr>
+            } @empty { <tr><td colspan="4" class="empty">Aucune vente sur la période.</td></tr> }
+          </tbody>
+        </table></div>
+      </article>
+
+      <article class="card">
+        <h2 class="card-title">Élus les plus actifs</h2>
+        <p class="faint small">Cliquez sur un nom pour voir ses opérations.</p>
+        <div class="table-wrap"><table class="data compact">
+          <thead><tr><th>Élu</th><th class="num">Opér.</th><th class="num">Achats / ventes</th><th class="num">Montant</th></tr></thead>
+          <tbody>
+            @for (m of members(); track m.member) {
+              <tr>
+                <td><button type="button" class="linkish" (click)="filterBy(m.member)">{{ m.member }}</button>
+                  <span class="sym-name"><span class="party" [class]="'p-' + m.party" [title]="partyLabels[m.party]">{{ m.party }}</span> {{ m.state }} · {{ chamberLabels[m.chamber] }}
+                    @if (m.late) { · <span class="warn">{{ m.late }} hors délai</span> }</span></td>
+                <td class="num">{{ m.n }}</td>
+                <td class="num">{{ m.buys }} / {{ m.sells }}</td>
+                <td class="num">{{ usd(m.usd) }}</td>
+              </tr>
+            } @empty { <tr><td colspan="4" class="empty">Aucune opération sur la période.</td></tr> }
+          </tbody>
+        </table></div>
+      </article>
+    </section>
+
+    <section class="card stack" id="journal">
+      <div class="card-head">
+        <h2 class="card-title">Journal des déclarations <span class="faint">{{ journal().length }}</span></h2>
+        <div class="row">
+          <div class="seg" role="group" aria-label="Sens">
+            <button type="button" [class.on]="side() === 'all'" (click)="side.set('all')">Tout</button>
+            <button type="button" [class.on]="side() === 'buy'" (click)="side.set('buy')">Achats</button>
+            <button type="button" [class.on]="side() === 'sell'" (click)="side.set('sell')">Ventes</button>
+          </div>
+          <label class="check"><input type="checkbox" [ngModel]="onlyStocks()" (ngModelChange)="onlyStocks.set($event)" /> Actions cotées seulement</label>
+          <input class="search" type="search" placeholder="Élu, symbole ou société" [ngModel]="query()" (ngModelChange)="query.set($event); shown.set(100)" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Déclarée</th><th>Opération</th><th>Élu</th><th>Titre</th><th>Sens</th><th class="num">Montant</th><th class="num">Délai</th><th>Document</th></tr></thead>
+          <tbody>
+            @for (t of journal().slice(0, shown()); track $index) {
+              <tr>
+                <td class="mono">{{ date(t.filed) }}</td>
+                <td class="mono">{{ date(t.tx) }}</td>
+                <td><button type="button" class="linkish" (click)="filterBy(t.member)">{{ t.member }}</button>
+                  <span class="sym-name"><span class="party" [class]="'p-' + t.party" [title]="partyLabels[t.party]">{{ t.party }}</span> {{ t.state }} · {{ chamberLabels[t.chamber] }}</span></td>
+                <td>@if (t.ticker) { <a class="sym" [routerLink]="['/trading', t.ticker]">{{ t.ticker }}</a> }
+                  <span class="sym-name" [title]="t.asset">{{ t.asset }}@if (t.security !== 'stock') { · {{ t.security }} }</span></td>
+                <td><span class="tag" [class.buy]="t.side === 'buy'" [class.sell]="t.side === 'sell'">{{ sideLabels[t.side] }}@if (t.partial) { ½ }</span></td>
+                <td class="num">{{ rangeLabel(t) }}</td>
+                <td class="num" [class.warn]="t.late" [title]="t.late ? 'Déclarée après le délai légal de 45 jours' : ''">{{ t.delay ?? '—' }} j</td>
+                <td>@if (t.url) { <a [href]="t.url" target="_blank" rel="noopener">officiel ↗</a> }</td>
+              </tr>
+            } @empty { <tr><td colspan="8" class="empty">Aucune opération ne correspond aux filtres.</td></tr> }
+          </tbody>
+        </table>
+      </div>
+      @if (journal().length > shown()) {
+        <button type="button" class="btn btn-sm more" (click)="shown.set(shown() + 200)">Afficher plus ({{ journal().length - shown() }} restantes)</button>
+      }
+    </section>
+
+    <p class="notice">Une opération partielle (½) est une vente d'une partie de la position. Montants : tranches déclarées
+      (milieu de tranche pour les totaux). Opérations des conjoints et enfants comprises. Les achats et ventes d'actions sur 90 jours
+      entrent dans l'analyse des actions américaines (pilier « Congrès américain », petit poids).
+      Données : <a [href]="sourceUrl" target="_blank" rel="noopener">CapitolStockWatch.com</a>, licence CC BY 4.0, d'après les déclarations officielles.</p>
+  } @else if (svc.loading()) {
+    <p class="card empty">Chargement des déclarations…</p>
+  }
+</div>

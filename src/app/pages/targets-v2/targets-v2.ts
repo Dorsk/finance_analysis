@@ -5,6 +5,8 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { StoreService } from '../../services/store';
+import { CongressService } from '../../services/congress';
+import { CongressStats } from '../../core/congress';
 import { DeepAnalysisService } from '../../services/deep-analysis';
 import { FORMAT_PIPES } from '../../shared/format';
 import { HORIZON_LABELS, Horizon, MACRO_GROUPS, Pillar, PillarId, VERDICT_LABELS, Verdict, breadthOf, macroPillar } from '../../core/analysis';
@@ -52,6 +54,8 @@ export class TargetsV2Page {
   private readonly http = inject(HttpClient);
   protected readonly store = inject(StoreService);
   protected readonly deepSvc = inject(DeepAnalysisService);
+  /** Opérations des élus du Congrès (90 j) : filtre et repère dans le classement. */
+  protected readonly congress = inject(CongressService);
 
   protected readonly Math = Math;
   protected readonly note = note100;
@@ -85,6 +89,7 @@ export class TargetsV2Page {
   protected readonly minConfidence = signal<'all' | 'medium' | 'high'>('all');
   protected readonly onlyDeep = signal(false);
   protected readonly hideEarnings = signal(false);
+  protected readonly onlyCongress = signal(false);
   protected readonly query = signal('');
   protected readonly sort = signal<{ key: SortKey; dir: 1 | -1 }>({ key: 'final', dir: -1 });
   protected readonly shown = signal(50);
@@ -205,9 +210,16 @@ export class TargetsV2Page {
         if (!c || (conf === 'high' && c !== 'Élevée') || (conf === 'medium' && c === 'Faible')) return false;
       }
       if (this.hideEarnings() && s.earningsIn !== null) return false;
+      if (this.onlyCongress() && !this.congressBuy(s.symbol)) return false;
       return true;
     });
   });
+
+  /** Solde acheteur des élus du Congrès sur 90 jours. */
+  protected congressBuy(symbol: string): CongressStats | null {
+    const c = this.congress.recentStats().get(symbol);
+    return c && c.score !== null && c.score > 0 ? c : null;
+  }
 
   /** Meilleurs potentiels (symboles), pour les placer en tête du classement par note finale. */
   protected readonly bestSet = computed(() => new Set(this.watch().best.map(x => x.s.symbol)));
@@ -305,6 +317,7 @@ export class TargetsV2Page {
   protected readonly analyzedCount = computed(() => Object.values(this.deepSvc.entries()).filter(e => e.status === 'done').length);
 
   constructor() {
+    void this.congress.load();
     void this.load(false);
     void this.deepSvc.loadContext();
     // Les analyses complètes utilisent la participation de la zone de chaque valeur.

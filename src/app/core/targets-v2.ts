@@ -74,6 +74,7 @@ export const PILLAR_COLUMNS: { id: PillarId; short: string; label: string }[] = 
   { id: 'consensus', short: 'Cons.', label: 'Consensus analystes' },
   { id: 'revisions', short: 'Dyn.', label: 'Dynamique (révisions, initiés)' },
   { id: 'news', short: 'Actu.', label: 'Actualité de la société' },
+  { id: 'congress', short: 'Cong.', label: 'Congrès américain (actions américaines)' },
 ];
 
 export interface Deep {

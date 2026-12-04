@@ -2,6 +2,7 @@ import type { Pattern } from './index';
 
 /** Hall of Targets (pages/targets-v2). */
 export const TARGETS: Record<string, string> = {
+  "Présélection automatique, pas un conseil d'investissement.": 'Automated screening, not investment advice.',
   // En-tête
   'Présélection rapide de {n} actions, puis': 'Quick screening of {n} stocks, then',
   'Présélection rapide de … actions, puis': 'Quick screening of … stocks, then',

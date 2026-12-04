@@ -5,6 +5,7 @@ export const routes: Routes = [
   { path: 'trading', loadComponent: () => import('./pages/trading/trading').then(m => m.TradingPage), title: 'Trading' },
   { path: 'trading/:symbol', loadComponent: () => import('./pages/trading/trading').then(m => m.TradingPage), title: 'Trading' },
   { path: 'hall-of-targets-v2', loadComponent: () => import('./pages/targets-v2/targets-v2').then(m => m.TargetsV2Page), title: 'Hall of Targets v2' },
+  { path: 'congres', loadComponent: () => import('./pages/congress/congress').then(m => m.CongressPage), title: 'Congrès US' },
   { path: 'pea', loadComponent: () => import('./pages/pea/pea').then(m => m.PeaPage), title: 'Suivi PEA' },
   // Ancienne adresse (v1 supprimée).
   { path: 'hall-of-targets', redirectTo: 'hall-of-targets-v2' },

@@ -12,19 +12,21 @@
 //    ventes à découvert (les révisions de BPA font partie des signaux les plus étudiés en finance).
 //  - Actualité de la société et contexte mondial (VIX, indice de référence, actualité macro / géopolitique),
 //    notés par mots-clés (voir sentiment.ts).
+//  - Congrès américain (actions américaines) : achats et ventes déclarés par les élus (voir congress.ts), petit poids.
 //  - Garde-fous : un verdict « fort » exige que la majorité des piliers aillent dans le même sens et une
 //    couverture suffisante des données ; sinon il est ramené à achat / vente simple.
 // Les seuils fondamentaux sont absolus (pas de comparaison sectorielle) : à interpréter avec le secteur.
 
 import { DECIMAL, LOCALE } from '../i18n/i18n';
 import { SentimentSummary } from './sentiment';
+import { CongressTrade, congressPillar } from './congress';
 import {
   Candle, adx, atr, awesome, cci, ema, hma, ichimoku, macd, momentum, rsi, sma, stochRsi, stochastic, ultimate, vwma, williamsR,
 } from './indicators';
 
 export type Verdict = 'STRONG_BUY' | 'BUY' | 'NEUTRAL' | 'SELL' | 'STRONG_SELL';
 export type Horizon = 'intraday' | 'swing' | 'long';
-export type PillarId = 'technical' | 'trend' | 'fundamentals' | 'consensus' | 'fund' | 'revisions' | 'news' | 'macro';
+export type PillarId = 'technical' | 'trend' | 'fundamentals' | 'consensus' | 'fund' | 'revisions' | 'news' | 'macro' | 'congress';
 
 export const VERDICT_LABELS: Record<Verdict, string> = {
   STRONG_BUY: 'Achat fort', BUY: 'Achat', NEUTRAL: 'Neutre', SELL: 'Vente', STRONG_SELL: 'Vente forte',
@@ -60,6 +62,8 @@ export interface Pillar {
   note?: string;
   /** Sous-notes (technique : moyennes mobiles / oscillateurs). */
   parts?: { label: string; score: number | null }[];
+  /** Pilier facultatif : sans note, il ne compte pas dans la couverture (absence d'événement, pas de donnée manquante). */
+  optional?: boolean;
 }
 
 const clamp = (v: number, lo = -1, hi = 1) => Math.max(lo, Math.min(hi, v));
@@ -545,7 +549,12 @@ export interface PillarInputs {
   breadth?: Breadth | null;
   /** Type forcé (sinon déduit des fondamentaux). */
   kind?: InstrumentKind;
+  /** Opérations des élus du Congrès sur ce symbole (null : données indisponibles ; absent : pilier non calculé). */
+  congress?: CongressTrade[] | null;
 }
+
+/** Action américaine (cotée sans suffixe de place) : seule concernée par les déclarations du Congrès. */
+export const isUsStock = (symbol: string) => !symbol.includes('.') && !symbol.startsWith('^') && !symbol.includes('=');
 
 /** Liste des piliers applicables à un titre, dans l'ordre d'affichage. */
 export function buildPillars(x: PillarInputs): Pillar[] {
@@ -555,6 +564,7 @@ export function buildPillars(x: PillarInputs): Pillar[] {
   const list: Pillar[] = [technicalPillar(x.candles, x.techLabel), trendPillar(x.daily, relBench, x.benchLabel)];
   if (kind === 'equity') {
     list.push(fundamentalsPillar(x.fund), consensusPillar(x.fund, x.price), revisionsPillar(x.fund), newsPillar(x.stockNews));
+    if (x.congress !== undefined && isUsStock(x.symbol)) list.push(congressPillar(x.congress));
   } else if (kind === 'etf') list.push(fundPillar(x.fund, x.daily));
   list.push(macroPillar(x.vix, x.bench, x.benchLabel, x.worldNews, x.breadth ?? null));
   return list;
@@ -563,9 +573,9 @@ export function buildPillars(x: PillarInputs): Pillar[] {
 // ---- Synthèse -------------------------------------------------------------------------------------
 
 export const WEIGHTS: Record<Horizon, Record<PillarId, number>> = {
-  intraday: { technical: 0.45, trend: 0.15, fundamentals: 0.03, consensus: 0.03, fund: 0.03, revisions: 0.04, news: 0.15, macro: 0.12 },
-  swing: { technical: 0.22, trend: 0.2, fundamentals: 0.1, consensus: 0.1, fund: 0.1, revisions: 0.15, news: 0.1, macro: 0.1 },
-  long: { technical: 0.05, trend: 0.15, fundamentals: 0.3, consensus: 0.12, fund: 0.3, revisions: 0.18, news: 0.05, macro: 0.1 },
+  intraday: { technical: 0.45, trend: 0.15, fundamentals: 0.03, consensus: 0.03, fund: 0.03, revisions: 0.04, news: 0.15, macro: 0.12, congress: 0.02 },
+  swing: { technical: 0.22, trend: 0.2, fundamentals: 0.1, consensus: 0.1, fund: 0.1, revisions: 0.15, news: 0.1, macro: 0.1, congress: 0.05 },
+  long: { technical: 0.05, trend: 0.15, fundamentals: 0.3, consensus: 0.12, fund: 0.3, revisions: 0.18, news: 0.05, macro: 0.1, congress: 0.05 },
 };
 
 export type Confidence = 'Élevée' | 'Moyenne' | 'Faible';
@@ -590,7 +600,8 @@ export function synthesize(pillars: Pillar[], horizon: Horizon): Synthesis | nul
   const avail = pillars.filter(p => p.score !== null);
   if (!avail.length) return null;
   const total = avail.reduce((s, p) => s + WEIGHTS[horizon][p.id], 0);
-  const expected = pillars.reduce((s, p) => s + WEIGHTS[horizon][p.id], 0);
+  // Un pilier facultatif sans note (aucun événement) n'est pas une donnée manquante.
+  const expected = pillars.filter(p => !p.optional || p.score !== null).reduce((s, p) => s + WEIGHTS[horizon][p.id], 0);
   const weights: Partial<Record<PillarId, number>> = {};
   let score = 0;
   for (const p of avail) {

@@ -1,0 +1,16 @@
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-block: 12px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; align-items: start; }
+.grid3 .card { display: grid; gap: 8px; }
+table.compact td, table.compact th { padding: 5px 8px; }
+.grid3 .sym-name { max-width: 170px; }
+.grid3 .table-wrap { margin-inline: -8px; }
+.linkish { background: none; border: 0; padding: 0; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.linkish:hover { color: var(--cyan); text-decoration: underline; }
+.party { display: inline-block; min-width: 16px; text-align: center; font: 700 10px var(--f-mono); border-radius: 2px; padding: 0 3px; color: #fff; background: var(--ink-faint); }
+.party.p-D { background: #2f6fd6; }
+.party.p-R { background: #c93a3a; }
+.split { display: inline-block; width: 32px; height: 5px; margin-right: 6px; vertical-align: middle; background: var(--down); border-radius: 3px; overflow: hidden; }
+.split > span { display: block; height: 100%; background: var(--up); }
+.search { min-width: 220px; }
+.more { justify-self: center; }
+.banner.bad { border-color: var(--down); }

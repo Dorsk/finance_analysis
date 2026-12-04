@@ -246,6 +246,29 @@ Note = 0,65 × 0,25 + 0,35 × 0,28 (actualité) = **+0,26 → Favorable**. Les c
 
 Frais courants, encours, volume échangé par jour, rendement annualisé sur 3 ans. Il faut au moins 2 signaux.
 
+### 9. Congrès américain (`congressPillar`, `congress.ts`)
+
+Opérations boursières déclarées par les élus du Congrès (STOCK Act : déclaration sous 45 jours, montants par tranches).
+**Actions américaines seulement** (symbole sans suffixe de place) : les valeurs européennes n'ont pas ce pilier.
+
+- **Source** : données ouvertes de [CapitolStockWatch.com](https://www.capitolstockwatch.com) (licence CC BY 4.0, source à citer),
+  Chambre et Sénat, tirées des déclarations officielles. Le serveur relit le fichier toutes les 3 heures (`server/congress.mjs`) ;
+  en cas d'échec, la dernière version reste servie. Les opérations datées après leur déclaration ou dans le futur sont écartées.
+- **Opérations retenues** : actions (pas d'options ni d'obligations), achats et ventes réalisés dans les **90 derniers jours**.
+- **Poids d'une opération** = taille × fraîcheur : taille = 1 + log10(milieu de tranche / 8 000 $), soit 1 pour la tranche
+  1 001–15 000 $ et environ 3 pour 0,5–1 M$ ; fraîcheur = 1 / (1 + âge en jours / 45).
+- **Solde** = (achats − ventes) / (achats + ventes), pondérés. Un solde vendeur compte **pour moitié** : les ventes ont souvent
+  des raisons personnelles (impôts, diversification, achat immobilier).
+- **Rappel vers 0** : × n / (n + 2), n = nombre d'élus différents. Un seul élu acheteur donne au plus +0,33 ; quatre, +0,67.
+- **Pilier facultatif** : sans opération récente, il est ignoré **sans réduire la couverture** (absence d'événement, pas
+  donnée manquante).
+- **Pourquoi un petit poids** : les élus battaient nettement le marché dans les années 1990 (Ziobrowski et al., 2004), mais les
+  études récentes ne trouvent pas de surperformance moyenne (Eggers & Hainmueller, 2013 ; Belmont et al., 2022). Le délai de
+  déclaration (médiane d'environ 3 semaines) retire aussi une partie du signal.
+- **Page Congrès US** (`pages/congress`) : synthèse de la période, actions les plus achetées et vendues, élus les plus actifs,
+  journal des déclarations avec lien vers le document officiel. Le Hall of Targets propose le filtre « Achetées par le Congrès »
+  et le repère « congrès » (solde acheteur sur 90 jours).
+
 ## Synthèse (`synthesize`)
 
 ### Pondération selon l'horizon (`WEIGHTS`)
@@ -260,6 +283,7 @@ Frais courants, encours, volume échangé par jour, rendement annualisé sur 3 a
 | Dynamique | 0,04 | 0,15 | 0,18 |
 | Actualité société | 0,15 | 0,10 | 0,05 |
 | Contexte mondial | 0,12 | 0,10 | 0,10 |
+| Congrès américain | 0,02 | 0,05 | 0,05 |
 
 - Les poids sont **renormalisés** sur les piliers disponibles, c'est-à-dire ceux dont la note n'est pas `null`.
 - L'horizon suit par défaut l'unité de temps du graphique (`horizonFor`) : minutes et heures → intraday, jour → swing, semaine ou mois → long terme. L'utilisateur peut le changer, et son choix est mémorisé.
@@ -280,7 +304,8 @@ On utilise ces définitions :
 
 - **D'accord** : pilier dont la note est du même signe que le score et vaut plus de 0,1 en valeur absolue.
 - **Contre** : pilier de signe opposé, à plus de 0,25 en valeur absolue.
-- **Couverture** : somme des poids des piliers disponibles / somme des poids des piliers attendus.
+- **Couverture** : somme des poids des piliers disponibles / somme des poids des piliers attendus. Un pilier facultatif
+  sans note (Congrès américain sans opération récente) n'est pas attendu.
 
 Un verdict **fort** est ramené à Achat ou Vente simple, avec la raison affichée (`capped`), si :
 

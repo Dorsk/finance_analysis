@@ -132,6 +132,8 @@
           <option value="all">Toutes</option><option value="medium">Moyenne ou élevée</option><option value="high">Élevée</option></select></label>
       <label class="check"><input type="checkbox" [ngModel]="onlyDeep()" (ngModelChange)="onlyDeep.set($event)" /> Analysées en profondeur</label>
       <label class="check"><input type="checkbox" [ngModel]="hideEarnings()" (ngModelChange)="hideEarnings.set($event)" /> Exclure résultats &lt; 10 j</label>
+      <label class="check" title="Actions achetées en solde net par des élus du Congrès américain sur 90 jours (déclarations STOCK Act)">
+        <input type="checkbox" [ngModel]="onlyCongress()" (ngModelChange)="onlyCongress.set($event)" /> Achetées par le Congrès</label>
       <label class="check" title="Décale la note rapide selon le climat de marché de la zone (15 %)">
         <input type="checkbox" [ngModel]="useContext()" (ngModelChange)="useContext.set($event)" /> Contexte de marché</label>
     </div>
@@ -333,6 +335,9 @@
                     [attr.aria-label]="(favorites().has(s.symbol) ? 'Retirer des favoris ' : 'Ajouter aux favoris ') + s.symbol">{{ favorites().has(s.symbol) ? '★' : '☆' }}</button></td>
                 <td><a class="sym" [href]="tradingHref(s.symbol)" target="_blank" rel="noopener" (click)="$event.stopPropagation()" title="Ouvrir dans un nouvel onglet">{{ s.symbol }} <span class="ext" aria-hidden="true">↗</span></a>
                   @if (bestSet().has(s.symbol)) { <span class="best-tag" title="Meilleur potentiel">potentiel</span> }
+                  @if (congressBuy(s.symbol); as c) {
+                    <span class="best-tag congress-tag" [title]="'Congrès (90 j) : ' + c.buys + ' achat(s) par ' + c.buyers + ' élu(s), ' + c.sells + ' vente(s)'">congrès</span>
+                  }
                   <span class="sym-name">{{ s.name }} · <ng-container>{{ s.country }}</ng-container></span></td>
                 <td class="num">{{ s.price | price: s.currency }}</td>
                 <td class="num" [class]="s.changePct | sign">{{ s.changePct | pct }}</td>
@@ -435,6 +440,10 @@
     <p class="card empty">Aucune valeur ne correspond aux filtres.</p>
   }
 
+  <!-- Méthode : affichée seulement en local (secret sur le site public). -->
+  @if (store.local() || store.status() === 'loading') {
+    <p class="faint small disclaimer">Présélection automatique, pas un conseil d'investissement.</p>
+  } @else {
   <details class="card method">
     <summary class="card-title">Méthode et limites</summary>
     <ul class="muted">
@@ -450,4 +459,5 @@
       <li>Détail de l'algorithme : <code>docs/algo_notation.md</code>. Présélection, pas un conseil d'investissement.</li>
     </ul>
   </details>
+  }
 </div>
