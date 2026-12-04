@@ -10,7 +10,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getChart, getQuotes, getNews, searchSymbols, getFundamentals, getSentiment, clearCache } from './market.mjs';
 import { getTargets } from './universe.mjs';
-import { getCongress } from './congress.mjs';
+import { getCongress, getLeaders } from './congress.mjs';
 import { gzipSync } from 'node:zlib';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -126,6 +126,7 @@ const routes = {
   'GET /api/targets': async q =>
     getTargets(DATA_DIR, q.get('refresh') === '1' && allowForce('targets'), !PUBLIC && q.get('universe') === '1'),
   'GET /api/congress': async () => getCongress(),
+  'GET /api/congress/leaders': async () => getLeaders(getChart),
   'POST /api/cache/clear': async () => ({ cleared: allowForce('cache') ? clearCache() : 0 }),
 };
 

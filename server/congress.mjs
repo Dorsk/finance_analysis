@@ -94,3 +94,92 @@ export function getCongress() {
   })();
   return job;
 }
+
+// ---- Meilleurs traders : plus-values latentes des achats -----------------------------------------
+
+/** Calcul refait au plus toutes les 6 heures (un historique de cours par action achetée). */
+const LEADERS_TTL = 6 * 3600_000;
+const LEADERS_DAYS = 365;
+const CONCURRENCY = 4;
+
+let leaders = null;
+let leadersJob = null;
+let progress = { done: 0, total: 0 };
+
+const dayOf = t => new Date(t * 1000).toISOString().slice(0, 10);
+
+/** Clôture du jour de l'opération (ou de la séance suivante) et dernière clôture. */
+function pricesFor(candles, tx) {
+  const i = candles.findIndex(c => dayOf(c.t) >= tx);
+  if (i < 0 || i === candles.length - 1) return null;
+  const at = candles[i].c, now = candles[candles.length - 1].c;
+  return at > 0 && now > 0 ? { at, now } : null;
+}
+
+async function computeLeaders(getChart) {
+  const { trades } = await getCongress();
+  const since = Date.now() - LEADERS_DAYS * 86400000;
+  const buys = trades.filter(t => t.side === 'buy' && t.ticker && t.security === 'stock' && Date.parse(t.tx) >= since);
+  const tickers = [...new Set(buys.map(t => t.ticker))];
+  progress = { done: 0, total: tickers.length + 1 };
+  const charts = new Map();
+  const queue = ['^GSPC', ...tickers];
+  await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
+    for (let s = queue.shift(); s; s = queue.shift()) {
+      try { charts.set(s, (await getChart(s, '1d', '2y')).candles); } catch { /* action retirée de la cote, symbole inconnu… */ }
+      progress.done++;
+    }
+  }));
+  const spx = charts.get('^GSPC') ?? [];
+  const byMember = new Map();
+  let priced = 0;
+  for (const t of buys) {
+    const p = pricesFor(charts.get(t.ticker) ?? [], t.tx);
+    if (!p) continue;
+    priced++;
+    const ret = p.now / p.at - 1;
+    const b = pricesFor(spx, t.tx);
+    const bench = b ? b.now / b.at - 1 : null;
+    const mid = t.min != null && t.max != null ? (t.min + t.max) / 2 : t.min ?? 8000;
+    let m = byMember.get(t.member);
+    if (!m) byMember.set(t.member, (m = { member: t.member, party: t.party, state: t.state, chamber: t.chamber, trades: [] }));
+    m.trades.push({ ticker: t.ticker, asset: t.asset, tx: t.tx, filed: t.filed, min: t.min, max: t.max, mid, priceAt: p.at, priceNow: p.now, ret, bench, url: t.url });
+  }
+  const members = [...byMember.values()].map(m => {
+    const invested = m.trades.reduce((s, x) => s + x.mid, 0);
+    const gain = m.trades.reduce((s, x) => s + x.mid * x.ret, 0);
+    const withBench = m.trades.filter(x => x.bench != null);
+    const benchGain = withBench.reduce((s, x) => s + x.mid * x.bench, 0);
+    const benchInvested = withBench.reduce((s, x) => s + x.mid, 0);
+    return {
+      ...m,
+      buys: m.trades.length,
+      invested,
+      gain,
+      /** Performance moyenne pondérée par les montants. */
+      perf: invested ? gain / invested : 0,
+      /** Même argent placé sur le S&P 500 aux mêmes dates. */
+      benchPerf: benchInvested ? benchGain / benchInvested : null,
+      winRate: m.trades.filter(x => x.ret > 0).length / m.trades.length,
+      trades: m.trades.sort((a, b) => b.ret - a.ret),
+    };
+  });
+  return { computedAt: new Date().toISOString(), days: LEADERS_DAYS, buys: buys.length, priced, members };
+}
+
+/**
+ * Plus-values latentes des achats d'actions des élus (12 derniers mois), achat supposé conservé jusqu'à aujourd'hui.
+ * Calcul en arrière-plan : tant qu'il n'est pas prêt, renvoie l'avancement.
+ */
+export function getLeaders(getChart) {
+  const fresh = leaders && Date.now() - Date.parse(leaders.computedAt) < LEADERS_TTL;
+  if (!fresh && !leadersJob) {
+    leadersJob = computeLeaders(getChart)
+      .then(v => { leaders = v; })
+      .catch(err => console.error('[congress leaders]', err.message))
+      .finally(() => { leadersJob = null; });
+  }
+  // Ancienne version servie pendant le recalcul.
+  if (leaders) return { ...leaders, refreshing: !!leadersJob };
+  return { pending: true, ...progress };
+}

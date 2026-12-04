@@ -85,6 +85,26 @@ export const CONGRESS: Record<string, string> = {
   'Dernières opérations': 'Latest trades',
   "Opérations déclarées par les élus (STOCK Act, jusqu'à {n} jours de retard), pondérées par montant et fraîcheur ; ventes comptées pour moitié, note réduite quand peu d'élus sont concernés. Source : CapitolStockWatch.com (CC BY {n}).":
     'Trades disclosed by members (STOCK Act, up to {n} days late), weighted by amount and recency; sales count for half, score reduced when few members are involved. Source: CapitolStockWatch.com (CC BY {n}).',
+  // Meilleurs traders
+  'Meilleurs traders': 'Top traders',
+  'Classement': 'Ranking',
+  '{n} mois': '{n} months',
+  "Achats d'actions valorisés au dernier cours, comparés au S&P {n} acheté aux mêmes dates. Au moins {n} achats. Cliquez sur une ligne pour voir le détail.":
+    'Stock purchases valued at the last price, compared with the S&P {n} bought on the same dates. At least {n} purchases. Click a row for details.',
+  'Plus-value ($)': 'Gain ($)',
+  'Performance (%)': 'Return (%)',
+  'Investi (est.)': 'Invested (est.)',
+  'Plus-value (est.)': 'Gain (est.)',
+  'Performance': 'Return',
+  'Écart': 'Difference',
+  'Gagnants': 'Winners',
+  'Meilleur achat': 'Best buy',
+  "Cours d'achat": 'Buy price',
+  'Cours actuel': 'Current price',
+  'Variation': 'Change',
+  'Aucun élu avec au moins {n} achats pour ces filtres.': 'No member with at least {n} purchases for these filters.',
+  'Calcul des plus-values en cours…': 'Computing gains…',
+  '{n} / {n} historiques de cours': '{n} / {n} price histories',
   // Hall of Targets
   'Achetées par le Congrès': 'Bought by Congress',
   'Actions achetées en solde net par des élus du Congrès américain sur {n} jours (déclarations STOCK Act)':
@@ -94,6 +114,9 @@ export const CONGRESS: Record<string, string> = {
 };
 
 export const CONGRESS_PATTERNS: Pattern[] = [
+  [/^Calcul du (.+?) : (\d+) achats valorisés sur (\d+)\. Hypothèse : .+$/, m =>
+    `Computed ${m[1]}: ${m[2]} of ${m[3]} purchases valued. Assumption: each stock bought is held until today (later sales are not matched to purchases). Amounts at the midpoint of the disclosed range; past performance is no indicator of future results.`],
+  [/^Classement indisponible : (.+)$/, m => `Ranking unavailable: ${m[1]}`],
   [/^Données du (\d.+)$/, m => `Data as of ${m[1]}`],
   [/^Données du Congrès indisponibles : (.+)$/, m => `Congress data unavailable: ${m[1]}`],
   // « MA · Chambre » (état et chambre d'un élu)

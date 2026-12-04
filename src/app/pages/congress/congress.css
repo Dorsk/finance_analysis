@@ -14,3 +14,6 @@ table.compact td, table.compact th { padding: 5px 8px; }
 .search { min-width: 220px; }
 .more { justify-self: center; }
 .banner.bad { border-color: var(--down); }
+tr.detail > td { background: var(--hull-2); padding: 8px 12px 12px; white-space: normal; }
+tr.detail table { background: var(--hull); }
+.leaders .card-head { align-items: flex-start; }

@@ -46,6 +46,76 @@
         <span class="sub">{{ k.late }} déclaration(s) hors délai (&gt; 45 j)</span></div>
     </section>
 
+    <section class="card stack leaders">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Meilleurs traders <span class="faint">12 mois</span></h2>
+          <p class="faint small">Achats d'actions valorisés au dernier cours, comparés au S&amp;P 500 acheté aux mêmes dates.
+            Au moins {{ minBuys }} achats. Cliquez sur une ligne pour voir le détail.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Classement">
+          <button type="button" [class.on]="leaderSort() === 'gain'" (click)="leaderSort.set('gain')">Plus-value ($)</button>
+          <button type="button" [class.on]="leaderSort() === 'perf'" (click)="leaderSort.set('perf')">Performance (%)</button>
+          <button type="button" [class.on]="leaderSort() === 'excess'" (click)="leaderSort.set('excess')">vs S&amp;P 500</button>
+        </div>
+      </div>
+      @if (svc.leaders(); as L) {
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th class="num">#</th><th>Élu</th><th class="num">Achats</th><th class="num">Investi (est.)</th><th class="num">Plus-value (est.)</th>
+              <th class="num">Performance</th><th class="num">S&amp;P 500</th><th class="num">Écart</th><th class="num">Gagnants</th><th>Meilleur achat</th></tr></thead>
+            <tbody>
+              @for (m of leaders(); track m.member; let i = $index) {
+                <tr class="clickable" [class.open]="openLeader() === m.member" (click)="toggleLeader(m.member)">
+                  <td class="num faint">{{ i + 1 }}</td>
+                  <td><b>{{ m.member }}</b>
+                    <span class="sym-name"><span class="party" [class]="'p-' + m.party" [title]="partyLabels[m.party]">{{ m.party }}</span> {{ m.state }} · {{ chamberLabels[m.chamber] }}</span></td>
+                  <td class="num">{{ m.buys }}</td>
+                  <td class="num">{{ usd(m.invested) }}</td>
+                  <td class="num" [class]="m.gain | sign">{{ m.gain >= 0 ? '+' : '−' }}{{ usd(Math.abs(m.gain)) }}</td>
+                  <td class="num" [class]="m.perf | sign">{{ p100(m.perf) | pct: true : 1 }}</td>
+                  <td class="num faint">{{ p100(m.benchPerf) | pct: true : 1 }}</td>
+                  <td class="num" [class]="(excess(m) ?? 0) | sign">{{ p100(excess(m)) | pct: true : 1 }}</td>
+                  <td class="num">{{ p100(m.winRate) | pct: false : 0 }}</td>
+                  <td>@if (m.trades[0]; as b) { <span class="mono">{{ b.ticker }}</span>&nbsp;<span class="pos">{{ p100(b.ret) | pct: true : 1 }}</span> }</td>
+                </tr>
+                @if (openLeader() === m.member) {
+                  <tr class="detail"><td colspan="10">
+                    <table class="data compact">
+                      <thead><tr><th>Action</th><th>Achat</th><th class="num">Montant</th><th class="num">Cours d'achat</th><th class="num">Cours actuel</th>
+                        <th class="num">Variation</th><th class="num">S&amp;P 500</th><th>Document</th></tr></thead>
+                      <tbody>
+                        @for (t of m.trades; track $index) {
+                          <tr>
+                            <td><a class="sym" [routerLink]="['/trading', t.ticker]">{{ t.ticker }}</a><span class="sym-name">{{ t.asset }}</span></td>
+                            <td class="mono">{{ date(t.tx) }}</td>
+                            <td class="num">{{ rangeLabel(t) }}</td>
+                            <td class="num">{{ t.priceAt | num: 2 }}</td>
+                            <td class="num">{{ t.priceNow | num: 2 }}</td>
+                            <td class="num" [class]="t.ret | sign">{{ p100(t.ret) | pct: true : 1 }}</td>
+                            <td class="num faint">{{ p100(t.bench) | pct: true : 1 }}</td>
+                            <td>@if (t.url) { <a [href]="t.url" target="_blank" rel="noopener">officiel ↗</a> }</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </td></tr>
+                }
+              } @empty { <tr><td colspan="10" class="empty">Aucun élu avec au moins {{ minBuys }} achats pour ces filtres.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+        <p class="faint small">Calcul du {{ L.computedAt | when }} : {{ L.priced }} achats valorisés sur {{ L.buys }}. Hypothèse : chaque action achetée
+          est conservée jusqu'à aujourd'hui (les reventes ne sont pas rapprochées des achats). Montants au milieu de la tranche déclarée ;
+          performances passées, pas un indicateur des performances futures.</p>
+      } @else if (svc.leadersError(); as e) {
+        <p class="banner bad">Classement indisponible : {{ e }}</p>
+      } @else {
+        @let p = svc.leadersProgress();
+        <p class="empty">Calcul des plus-values en cours… @if (p) { {{ p.done }} / {{ p.total }} historiques de cours }</p>
+      }
+    </section>
+
     <section class="grid3">
       <article class="card">
         <h2 class="card-title">Les plus achetées</h2>

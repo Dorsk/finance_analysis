@@ -4,13 +4,17 @@ import { RouterLink } from '@angular/router';
 import { CongressService } from '../../services/congress';
 import { FORMAT_PIPES } from '../../shared/format';
 import {
-  CHAMBER_LABELS, CONGRESS_SOURCE_URL, CongressTrade, SIDE_LABELS, ageDays, byTicker, midAmount, rangeLabel, scorable, statsOf, usd,
+  CHAMBER_LABELS, CONGRESS_SOURCE_URL, CongressTrade, Leader, SIDE_LABELS, ageDays, byTicker, midAmount, rangeLabel, scorable, statsOf, usd,
 } from '../../core/congress';
 import { LOCALE } from '../../i18n/i18n';
 
 type Chamber = 'all' | 'house' | 'senate';
 type Party = 'all' | 'D' | 'R';
 type Side = 'all' | 'buy' | 'sell';
+type LeaderSort = 'gain' | 'perf' | 'excess';
+
+/** Achats minimum pour figurer au classement des meilleurs traders (moins : trop dépendant de la chance). */
+export const MIN_BUYS = 5;
 
 const PERIODS = [30, 90, 365] as const;
 const PARTY_LABELS: Record<string, string> = { D: 'Démocrate', R: 'Républicain', I: 'Indépendant', '?': 'Inconnu' };
@@ -28,6 +32,7 @@ const PARTY_LABELS: Record<string, string> = { D: 'Démocrate', R: 'Républicain
 export class CongressPage {
   protected readonly svc = inject(CongressService);
 
+  protected readonly Math = Math;
   protected readonly periods = PERIODS;
   protected readonly sourceUrl = CONGRESS_SOURCE_URL;
   protected readonly sideLabels = SIDE_LABELS;
@@ -44,8 +49,39 @@ export class CongressPage {
   protected readonly onlyStocks = signal(true);
   protected readonly shown = signal(100);
 
+  protected readonly minBuys = MIN_BUYS;
+  protected readonly leaderSort = signal<LeaderSort>('gain');
+  protected readonly openLeader = signal<string | null>(null);
+
   constructor() {
     void this.svc.load();
+    this.svc.loadLeaders();
+  }
+
+  /** 10 meilleurs traders (chambre et parti filtrés), au moins MIN_BUYS achats valorisés. */
+  protected readonly leaders = computed(() => {
+    const d = this.svc.leaders();
+    if (!d) return [];
+    const ch = this.chamber(), pa = this.party(), key = this.leaderSort();
+    const val = (m: Leader) => (key === 'gain' ? m.gain : key === 'perf' ? m.perf : this.excess(m) ?? -Infinity);
+    return d.members
+      .filter(m => m.buys >= MIN_BUYS && (ch === 'all' || m.chamber === ch) && (pa === 'all' || m.party === pa))
+      .sort((a, b) => val(b) - val(a))
+      .slice(0, 10);
+  });
+
+  /** Écart de performance avec le S&P 500 acheté aux mêmes dates, pour les mêmes montants. */
+  protected excess(m: Leader): number | null {
+    return m.benchPerf === null ? null : m.perf - m.benchPerf;
+  }
+
+  /** Fraction → pourcentage (le filtre pct attend des points de pourcentage). */
+  protected p100(v: number | null): number | null {
+    return v === null ? null : v * 100;
+  }
+
+  protected toggleLeader(member: string): void {
+    this.openLeader.set(this.openLeader() === member ? null : member);
   }
 
   /** Opérations de la période (date d'opération), filtres de chambre et de parti appliqués. */

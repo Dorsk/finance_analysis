@@ -44,6 +44,49 @@ export interface CongressData {
   trades: CongressTrade[];
 }
 
+/** Achat d'un élu valorisé au dernier cours (meilleurs traders). */
+export interface LeaderTrade {
+  ticker: string;
+  asset: string;
+  tx: string;
+  filed: string;
+  min: number | null;
+  max: number | null;
+  mid: number;
+  priceAt: number;
+  priceNow: number;
+  /** Variation depuis l'achat, et celle du S&P 500 sur la même période. */
+  ret: number;
+  bench: number | null;
+  url: string | null;
+}
+
+export interface Leader {
+  member: string;
+  party: CongressTrade['party'];
+  state: string;
+  chamber: CongressTrade['chamber'];
+  buys: number;
+  invested: number;
+  gain: number;
+  perf: number;
+  benchPerf: number | null;
+  winRate: number;
+  trades: LeaderTrade[];
+}
+
+export interface LeadersData {
+  computedAt: string;
+  days: number;
+  buys: number;
+  priced: number;
+  members: Leader[];
+  refreshing?: boolean;
+}
+
+/** Réponse du serveur pendant le premier calcul. */
+export interface LeadersPending { pending: true; done: number; total: number }
+
 export const CONGRESS_SOURCE_URL = 'https://www.capitolstockwatch.com';
 /** Fenêtre du pilier de notation (jours). */
 export const CONGRESS_WINDOW = 90;

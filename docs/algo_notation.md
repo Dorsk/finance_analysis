@@ -268,6 +268,12 @@ Opérations boursières déclarées par les élus du Congrès (STOCK Act : décl
 - **Page Congrès US** (`pages/congress`) : synthèse de la période, actions les plus achetées et vendues, élus les plus actifs,
   journal des déclarations avec lien vers le document officiel. Le Hall of Targets propose le filtre « Achetées par le Congrès »
   et le repère « congrès » (solde acheteur sur 90 jours).
+- **Meilleurs traders** (page Congrès US, `getLeaders` dans `server/congress.mjs`) : achats d'actions des 12 derniers mois
+  valorisés au dernier cours (clôture du jour de l'opération, ou de la séance suivante), au milieu de la tranche déclarée,
+  comparés au S&P 500 acheté aux mêmes dates pour les mêmes montants. Au moins 5 achats valorisés. Classement par plus-value
+  estimée ($), performance moyenne pondérée (%) ou écart avec le S&P 500. Hypothèse : chaque achat est conservé jusqu'à
+  aujourd'hui (les reventes ne sont pas rapprochées). Calcul en arrière-plan sur le serveur, refait au plus toutes les 6 heures
+  (un historique de cours par action achetée, environ 500).
 
 ## Synthèse (`synthesize`)
 

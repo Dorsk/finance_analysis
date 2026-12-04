@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { CONGRESS_WINDOW, CongressData, CongressStats, CongressTrade, byTicker, statsOf, within } from '../core/congress';
+import { CONGRESS_WINDOW, CongressData, CongressStats, CongressTrade, LeadersData, LeadersPending, byTicker, statsOf, within } from '../core/congress';
 
 /**
  * Opérations boursières des élus du Congrès américain, chargées une fois par session (le serveur les relit
@@ -47,6 +47,37 @@ export class CongressService {
       }
     })();
     return this.job;
+  }
+
+  /** Meilleurs traders (plus-values des achats sur 12 mois) : calculés par le serveur en arrière-plan. */
+  readonly leaders = signal<LeadersData | null>(null);
+  readonly leadersProgress = signal<{ done: number; total: number } | null>(null);
+  readonly leadersError = signal<string | null>(null);
+  private leadersPolling = false;
+
+  /** Charge le classement ; tant que le serveur calcule, redemande toutes les 3 s. */
+  loadLeaders(): void {
+    if (this.leaders() || this.leadersPolling) return;
+    this.leadersPolling = true;
+    const poll = async () => {
+      try {
+        const r = await firstValueFrom(this.http.get<LeadersData | LeadersPending>('/api/congress/leaders'));
+        if ('pending' in r) {
+          this.leadersProgress.set({ done: r.done, total: r.total });
+          setTimeout(poll, 3000);
+          return;
+        } else {
+          this.leaders.set(r);
+          this.leadersProgress.set(null);
+          this.leadersError.set(null);
+        }
+      } catch (err) {
+        const e = err as { error?: { error?: string }; message: string };
+        this.leadersError.set(e.error?.error ?? e.message);
+      }
+      this.leadersPolling = false;
+    };
+    void poll();
   }
 
   /** Opérations connues sur un symbole ([] si aucune), null tant que les données ne sont pas disponibles. */
