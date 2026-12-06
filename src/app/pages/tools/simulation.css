@@ -1,0 +1,26 @@
+.periods { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.period { display: grid; gap: 3px; padding: 10px 14px; background: var(--hull-2); border: 1px solid var(--rule); }
+.period .value { font: 600 20px/1.2 var(--f-mono); font-variant-numeric: tabular-nums; }
+.period .pctline { font: 600 13px var(--f-mono); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; align-items: start; }
+.alloc { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.alloc-item { display: grid; gap: 3px; }
+.small { font-size: 12.5px; }
+.wrapcell { white-space: normal !important; min-width: 220px; max-width: 420px; }
+.day { display: grid; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+.day:last-of-type { border-bottom: 0; }
+.day-head { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+table.compact td, table.compact th { padding: 5px 8px; }
+td.side { width: 70px; }
+/* Journal : un tableau par jour, colonnes de même largeur pour qu'elles s'alignent d'un jour à l'autre. */
+.day table { table-layout: fixed; width: 100%; }
+.day td:nth-child(2) { width: 24%; }
+.day td:nth-child(3) { width: 14%; }
+.day td:nth-child(4) { width: 11%; }
+.day td:nth-child(6) { width: 11%; }
+.day td.wrapcell { min-width: 0; max-width: none; }
+.more { justify-self: center; }
+.rules { margin: 10px 0; padding-left: 18px; display: grid; gap: 6px; }
+.banner.bad { border-color: var(--down); }
+table.compare td:first-child { white-space: normal; }
+.page-head .row { flex-wrap: wrap; justify-content: flex-end; gap: 8px 12px; }

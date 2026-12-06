@@ -42,6 +42,7 @@ export class App {
     { path: '/outils/interets-composes', label: 'Calculateur d’intérêts composés', hint: 'Épargne, frais, fiscalité, inflation' },
     { path: '/outils/simulateur-dca', label: 'Simulateur DCA', hint: 'Investissement programmé sur historique réel' },
     { path: '/pea', label: 'Suivi PEA', hint: 'Valeur, rendement, fiscalité et journal de votre PEA' },
+    { path: '/outils/simulation', label: 'Simulation de portefeuille', hint: 'Achats et ventes simulés des meilleures convictions' },
   ];
 
   protected readonly updated = computed(() => {

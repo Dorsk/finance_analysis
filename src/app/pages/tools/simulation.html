@@ -1,0 +1,218 @@
+<div class="wrap page">
+  <header class="page-head">
+    <div class="stack" style="gap:4px">
+      <p class="eyebrow">Test des « Meilleures convictions » du Hall of Targets</p>
+      <h1 class="page-title">Simulation de portefeuille</h1>
+      <p class="lede">Achats et ventes simulés chaque jour d'après l'algorithme de notation : une action de chaque valeur du top 10
+        (Amérique et Europe), revendue si l'analyse la classe en vente, en piège potentiel ou après une chute violente.</p>
+    </div>
+    <div class="row">
+      @if (hasB()) {
+        <div class="seg" role="group" aria-label="Règles de vente">
+          @for (v of variantIds; track v) {
+            <button type="button" [class.on]="variant() === v" [title]="variants[v].hint" (click)="variant.set(v)">{{ variants[v].label }}</button>
+          }
+        </div>
+      }
+      @if (sim(); as s) { <span class="faint small">Mis à jour le {{ s.updatedAt | when }} · début le {{ shortDate(s.createdAt) }} · {{ s.universe }} actions analysées</span> }
+      <button type="button" class="btn btn-sm" (click)="load()">⟳ Recharger</button>
+    </div>
+  </header>
+
+  @if (error(); as e) { <p class="banner bad">Simulation indisponible : {{ e }}</p> }
+
+  @if (sim(); as s) {
+    @let t = totals()!;
+    <section class="kpis" aria-label="Synthèse">
+      <div class="kpi"><span class="label">Valeur du portefeuille</span><span class="value">{{ s.valueEur | money }}</span>
+        <span class="sub">{{ s.positions.length }} lignes détenues · {{ s.closed.length }} vendues</span></div>
+      <div class="kpi"><span class="label">Investi</span><span class="value">{{ s.investedEur | money }}</span><span class="sub">lignes détenues, au prix d'achat</span></div>
+      <div class="kpi"><span class="label">Plus-value latente</span><span class="value" [class]="t.latent | sign">{{ t.latent | money: 'EUR' : true }}</span>
+        <span class="sub" [class]="t.latent | sign">{{ p100(t.latentPct) | pct }}</span></div>
+      <div class="kpi"><span class="label">Plus-value réalisée</span><span class="value" [class]="s.realizedEur | sign">{{ s.realizedEur | money: 'EUR' : true }}</span>
+        <span class="sub">sur les lignes vendues</span></div>
+      <div class="kpi"><span class="label">Plus-value totale</span><span class="value" [class]="t.total | sign">{{ t.total | money: 'EUR' : true }}</span>
+        <span class="sub">latente + réalisée</span></div>
+    </section>
+
+    @if (compare(); as c) {
+      <section class="card stack">
+        <h2 class="card-title">Comparaison des règles de vente</h2>
+        <p class="faint small">Deux portefeuilles fictifs : mêmes achats (top 10 du jour), règles de vente différentes. Le bouton en haut de page affiche l'un ou l'autre.</p>
+        <div class="table-wrap">
+          <table class="data compare">
+            <thead><tr><th></th><th class="num">Règles actuelles</th><th class="num">Nouvelles règles</th><th class="num">Écart</th></tr></thead>
+            <tbody>
+              <tr><td>Plus-value totale</td><td class="num" [class]="c.a.total | sign">{{ c.a.total | money: 'EUR' : true }}</td>
+                <td class="num" [class]="c.b.total | sign">{{ c.b.total | money: 'EUR' : true }}</td>
+                <td class="num" [class]="(c.b.total - c.a.total) | sign">{{ (c.b.total - c.a.total) | money: 'EUR' : true }}</td></tr>
+              <tr><td>dont réalisée (ventes)</td><td class="num" [class]="c.a.realized | sign">{{ c.a.realized | money: 'EUR' : true }}</td>
+                <td class="num" [class]="c.b.realized | sign">{{ c.b.realized | money: 'EUR' : true }}</td><td></td></tr>
+              <tr><td>Plus-value sur 1 mois@if (c.a.monthPartial) { <span class="faint small"> (depuis le début)</span> }</td>
+                <td class="num" [class]="(c.a.month ?? 0) | sign">{{ c.a.month | money: 'EUR' : true }} · {{ p100(c.a.monthPct) | pct }}</td>
+                <td class="num" [class]="(c.b.month ?? 0) | sign">{{ c.b.month | money: 'EUR' : true }} · {{ p100(c.b.monthPct) | pct }}</td><td></td></tr>
+              <tr><td>Pire recul de la plus-value</td><td class="num">{{ c.a.drawdown | money }}</td><td class="num">{{ c.b.drawdown | money }}</td>
+                <td class="num" [class]="(c.b.drawdown - c.a.drawdown) | sign">{{ (c.b.drawdown - c.a.drawdown) | money: 'EUR' : true }}</td></tr>
+              <tr><td>Lignes détenues / vendues</td><td class="num">{{ c.a.held }} / {{ c.a.sold }}</td><td class="num">{{ c.b.held }} / {{ c.b.sold }}</td><td></td></tr>
+              <tr><td>Lignes sous alerte</td><td class="num">{{ c.a.alerts }}</td><td class="num">{{ c.b.alerts }}</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <section class="card stack">
+      <h2 class="card-title">Plus-values par période</h2>
+      <div class="periods">
+        @for (p of s.periods; track p.id) {
+          <div class="period">
+            <span class="label">{{ p.label }}</span>
+            <span class="value" [class]="p.gainEur | sign">{{ p.gainEur | money: 'EUR' : true }}</span>
+            <span class="pctline" [class]="(p.pct ?? 0) | sign">{{ p100(p.pct) | pct }}</span>
+            <span class="faint small">S&amp;P 500 {{ p100(p.index.us) | pct }} · STOXX 600 {{ p100(p.index.eu) | pct }}</span>
+            <span class="faint small">depuis le {{ shortDate(p.from) }}@if (p.partial) { <span class="warn"> (début de la simulation)</span> }</span>
+          </div>
+        }
+      </div>
+      <p class="faint small">Variation de la plus-value totale (latente + réalisée) sur la période, en % du capital investi moyen.
+        Indices : variation sur la même période, pour comparer.</p>
+    </section>
+
+    @if (s.history.length > 1) {
+      <section class="grid2">
+        <article class="card"><h2 class="card-title">Valeur et capital investi</h2><fa-time-chart [series]="valueSeries()" [height]="260" /></article>
+        <article class="card"><h2 class="card-title">Plus-value totale</h2><fa-time-chart [series]="gainSeries()" [height]="260" /></article>
+      </section>
+    } @else {
+      <p class="notice">Les courbes apparaîtront après la prochaine séance de bourse (un seul point pour l'instant).</p>
+    }
+
+    <section class="card stack">
+      <div class="card-head">
+        <h2 class="card-title">Portefeuille <span class="faint">{{ positions().length }}</span></h2>
+        <div class="seg" role="group" aria-label="Zone">
+          <button type="button" [class.on]="zone() === 'all'" (click)="zone.set('all')">Tout</button>
+          @for (z of zoneIds; track z) { <button type="button" [class.on]="zone() === z" (click)="zone.set(z)">{{ zones[z].label }}</button> }
+        </div>
+      </div>
+      <div class="alloc">
+        @for (a of allocation(); track a.zone) {
+          <div class="alloc-item">
+            <span class="label">{{ zones[a.zone].label }}</span>
+            <span class="mono">{{ a.value | money }} · {{ p100(a.share) | pct: false : 0 }}</span>
+            <span class="mono small" [class]="a.gain | sign">{{ a.gain | money: 'EUR' : true }} ({{ p100(a.pct) | pct }})</span>
+            <span class="meter"><span [style.width.%]="a.share * 100"></span></span>
+          </div>
+        }
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Action</th><th>Achat le</th><th class="num">Prix d'achat</th><th class="num">Cours</th><th class="num">Plus-value</th>
+            <th class="num">En €</th><th class="num">Indice</th><th class="num">Écart</th><th class="num">Note</th><th>Top 10</th><th>Alerte</th></tr></thead>
+          <tbody>
+            @for (p of positions(); track p.id) {
+              <tr>
+                <td><a class="sym" [routerLink]="['/trading', p.symbol]">{{ p.symbol }}</a><span class="sym-name">{{ p.name }}</span></td>
+                <td class="mono" [title]="'Cours de la séance du ' + shortDate(p.quoteDate)">{{ shortDate(p.date) }}</td>
+                <td class="num">{{ p.price | price: p.currency }}</td>
+                <td class="num">{{ p.priceNow | price: p.currency }}</td>
+                <td class="num" [class]="p.perf | sign">{{ p100(p.perf) | pct }}</td>
+                <td class="num" [class]="(p.valueEur - p.costEur) | sign">{{ (p.valueEur - p.costEur) | money: 'EUR' : true }}</td>
+                <td class="num faint" [title]="zones[p.zone].indexLabel + ' sur la même période'">{{ p100(p.indexPerf) | pct }}</td>
+                <td class="num" [class]="(p.indexPerf !== null ? p.perfEur - p.indexPerf : 0) | sign">{{ p100(p.indexPerf !== null ? p.perfEur - p.indexPerf : null) | pct }}</td>
+                <td class="num" title="Note à l'achat → note du jour (/100)">{{ note(p.score) }} → {{ note(p.nowScore) }}</td>
+                <td>@if (p.inTop >= 0) { <span class="tag buy">n° {{ p.inTop + 1 }}</span> } @else { <span class="faint">non</span> }</td>
+                <td class="wrapcell">@if (p.watch) { <span class="warn small">{{ p.watch }}</span> }</td>
+              </tr>
+            } @empty { <tr><td colspan="11" class="empty">Aucune ligne détenue.</td></tr> }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card stack">
+      <h2 class="card-title">Achats et ventes par jour</h2>
+      @for (g of journal().slice(0, journalDays()); track g.date) {
+        <div class="day">
+          <div class="day-head">
+            <b>{{ date(g.date) }}</b>
+            <span class="faint small">{{ g.buys }} achat(s) · {{ g.bought | money }}</span>
+            @if (g.sells) { <span class="small" [class]="g.soldGain | sign">{{ g.sells }} vente(s) · {{ g.soldGain | money: 'EUR' : true }}</span> }
+          </div>
+          <table class="data compact">
+            <tbody>
+              @for (t of g.trades; track $index) {
+                <tr>
+                  <td class="side"><span class="tag" [class.buy]="t.side === 'buy'" [class.sell]="t.side === 'sell'">{{ t.side === 'buy' ? 'Achat' : 'Vente' }}</span></td>
+                  <td><a class="sym" [routerLink]="['/trading', t.symbol]">{{ t.symbol }}</a><span class="sym-name">{{ t.name }}</span></td>
+                  <td class="num">{{ t.qty }} × {{ t.price | price: t.currency }}</td>
+                  <td class="num">{{ t.amountEur | money }}</td>
+                  <td class="wrapcell small">{{ t.note }}</td>
+                  <td class="num">@if (t.gainEur !== undefined) { <b [class]="t.gainEur | sign">{{ t.gainEur | money: 'EUR' : true }}</b> }</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @empty { <p class="empty">Aucune opération.</p> }
+      @if (journal().length > journalDays()) {
+        <button type="button" class="btn btn-sm more" (click)="journalDays.set(journalDays() + 20)">Jours précédents</button>
+      }
+    </section>
+
+    <section class="card stack">
+      <h2 class="card-title">Lignes vendues <span class="faint">{{ closed().length }}</span></h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Action</th><th>Achat</th><th>Vente</th><th class="num">Prix d'achat → de vente</th><th class="num">Plus-value</th><th class="num">En €</th><th>Raison</th></tr></thead>
+          <tbody>
+            @for (c of closed(); track c.id) {
+              <tr>
+                <td><a class="sym" [routerLink]="['/trading', c.symbol]">{{ c.symbol }}</a><span class="sym-name">{{ c.name }}</span></td>
+                <td class="mono">{{ shortDate(c.buyDate) }}</td>
+                <td class="mono">{{ shortDate(c.sellDate) }}</td>
+                <td class="num">{{ c.buyPrice | price: c.currency }} → {{ c.sellPrice | price: c.currency }}</td>
+                <td class="num" [class]="c.perf | sign">{{ p100(c.perf) | pct }}</td>
+                <td class="num" [class]="c.gainEur | sign">{{ c.gainEur | money: 'EUR' : true }}</td>
+                <td class="wrapcell small">{{ c.reason }}</td>
+              </tr>
+            } @empty { <tr><td colspan="7" class="empty">Aucune vente pour l'instant.</td></tr> }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid2">
+      @for (z of zoneIds; track z) {
+        <article class="card stack">
+          <h2 class="card-title">Meilleures convictions du jour · {{ zones[z].label }}</h2>
+          <table class="data compact">
+            <thead><tr><th class="num">#</th><th>Action</th><th class="num">Cours</th><th class="num">Note</th><th>Confiance</th></tr></thead>
+            <tbody>
+              @for (a of s.top[z]; track a.symbol; let i = $index) {
+                <tr>
+                  <td class="num faint">{{ i + 1 }}</td>
+                  <td><a class="sym" [routerLink]="['/trading', a.symbol]">{{ a.symbol }}</a><span class="sym-name">{{ a.name }}</span></td>
+                  <td class="num">{{ a.price | price: a.currency }}</td>
+                  <td class="num pos">{{ note(a.score) }}</td>
+                  <td>{{ a.confidence }}</td>
+                </tr>
+              } @empty { <tr><td colspan="5" class="empty">Aucune valeur ne remplit les conditions.</td></tr> }
+            </tbody>
+          </table>
+        </article>
+      }
+    </section>
+
+    <details class="card">
+      <summary class="card-title">Règles de la simulation · {{ variants[variant()].label }}</summary>
+      <ul class="muted rules">@for (r of s.rules; track $index) { <li>{{ r }}</li> }</ul>
+      <p class="faint small">Mise à jour : <code>npm run simulation</code> (environ 3 minutes). Simulation seulement : aucun ordre réel, ni frais ni impôts.
+        Performances passées, pas un indicateur des performances futures.</p>
+    </details>
+  } @else if (data()?.empty) {
+    <p class="card empty">Aucune simulation pour l'instant : lancez <code>npm run simulation</code>.</p>
+  } @else if (!error()) {
+    <p class="card empty">Chargement…</p>
+  }
+</div>

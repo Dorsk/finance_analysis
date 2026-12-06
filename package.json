@@ -9,7 +9,8 @@
     "server": "node server/server.mjs",
     "build": "ng build",
     "prod": "ng build && node server/server.mjs --serve-dist",
-    "test": "ng test"
+    "test": "ng test",
+    "simulation": "node scripts/run-simulation.mjs"
   },
   "private": true,
   "type": "module",

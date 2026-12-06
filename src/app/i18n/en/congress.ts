@@ -88,7 +88,7 @@ export const CONGRESS: Record<string, string> = {
   // Meilleurs traders
   'Meilleurs traders': 'Top traders',
   'Classement': 'Ranking',
-  '{n} mois': '{n} months',
+  // « {n} mois » : motif singulier/pluriel dans SIMULATION_PATTERNS.
   "Achats d'actions valorisés au dernier cours, comparés au S&P {n} acheté aux mêmes dates. Au moins {n} achats. Cliquez sur une ligne pour voir le détail.":
     'Stock purchases valued at the last price, compared with the S&P {n} bought on the same dates. At least {n} purchases. Click a row for details.',
   'Plus-value ($)': 'Gain ($)',

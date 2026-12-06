@@ -125,6 +125,15 @@ const routes = {
   // Mode public : composition jamais reconstruite à la demande d'un visiteur.
   'GET /api/targets': async q =>
     getTargets(DATA_DIR, q.get('refresh') === '1' && allowForce('targets'), !PUBLIC && q.get('universe') === '1'),
+  // Simulation de portefeuille (npm run simulation) : vue calculée, publique (aucune donnée personnelle).
+  'GET /api/simulation': async () => {
+    const file = process.env.FA_SIM_FILE ? resolve(process.env.FA_SIM_FILE) : join(ROOT, 'simulation', 'portefeuille.json');
+    if (!existsSync(file)) return { empty: true };
+    const { createdAt, runs, snapshot, b } = JSON.parse(await readFile(file, 'utf8'));
+    if (!snapshot) return { empty: true };
+    // b : portefeuille parallèle des nouvelles règles de vente (mêmes achats).
+    return { createdAt, runs, ...snapshot, b: b?.snapshot ? { createdAt: b.createdAt, runs: b.runs, ...b.snapshot } : null };
+  },
   'GET /api/congress': async () => getCongress(),
   'GET /api/congress/leaders': async () => getLeaders(getChart),
   'POST /api/cache/clear': async () => ({ cleared: allowForce('cache') ? clearCache() : 0 }),

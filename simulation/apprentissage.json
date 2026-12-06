@@ -1,0 +1,1341 @@
+{
+ "updatedAt": "2026-12-06T21:23:27.838Z",
+ "photos": 1,
+ "first": "2026-12-04",
+ "last": "2026-12-04",
+ "horizons": [
+  {
+   "h": 1,
+   "sessions": 0,
+   "ic": [
+    {
+     "id": "score",
+     "label": "Note complète (synthèse)",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "quick",
+     "label": "Note rapide du Hall of Targets",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.technical",
+     "label": "Pilier technique",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.trend",
+     "label": "Pilier tendance de fond",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.fundamentals",
+     "label": "Pilier fondamentaux",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.consensus",
+     "label": "Pilier consensus analystes",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.revisions",
+     "label": "Pilier dynamique (révisions, initiés)",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.news",
+     "label": "Pilier actualité",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.macro",
+     "label": "Pilier contexte de marché",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.congress",
+     "label": "Pilier Congrès américain",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "f.trend",
+     "label": "Note rapide : tendance",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "f.analysts",
+     "label": "Note rapide : analystes",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "f.valuation",
+     "label": "Note rapide : valorisation",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "f.growth",
+     "label": "Note rapide : croissance",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "tp.0",
+     "label": "Technique : moyennes mobiles",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "tp.1",
+     "label": "Technique : oscillateurs",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "fp.0",
+     "label": "Fondamentaux : valorisation",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "fp.1",
+     "label": "Fondamentaux : croissance",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "fp.2",
+     "label": "Fondamentaux : rentabilité",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "fp.3",
+     "label": "Fondamentaux : santé financière",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "cov",
+     "label": "Couverture des données",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    }
+   ],
+   "quintiles": [
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    },
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    },
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    },
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    },
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    }
+   ],
+   "groups": [
+    {
+     "id": "top",
+     "label": "Meilleures convictions (top 10)",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "buy",
+     "label": "Toutes les notes à l'achat (> 55/100, confiance au moins moyenne)",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "sell",
+     "label": "Ventes confirmées (< 45/100, confiance au moins moyenne)",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "trap",
+     "label": "Pièges potentiels",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "quickOnly",
+     "label": "Note rapide ≥ 60/100 sans piège",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    }
+   ]
+  },
+  {
+   "h": 5,
+   "sessions": 0,
+   "ic": [
+    {
+     "id": "score",
+     "label": "Note complète (synthèse)",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "quick",
+     "label": "Note rapide du Hall of Targets",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.technical",
+     "label": "Pilier technique",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.trend",
+     "label": "Pilier tendance de fond",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.fundamentals",
+     "label": "Pilier fondamentaux",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.consensus",
+     "label": "Pilier consensus analystes",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.revisions",
+     "label": "Pilier dynamique (révisions, initiés)",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.news",
+     "label": "Pilier actualité",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.macro",
+     "label": "Pilier contexte de marché",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.congress",
+     "label": "Pilier Congrès américain",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "f.trend",
+     "label": "Note rapide : tendance",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "f.analysts",
+     "label": "Note rapide : analystes",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "f.valuation",
+     "label": "Note rapide : valorisation",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "f.growth",
+     "label": "Note rapide : croissance",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "tp.0",
+     "label": "Technique : moyennes mobiles",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "tp.1",
+     "label": "Technique : oscillateurs",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "fp.0",
+     "label": "Fondamentaux : valorisation",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "fp.1",
+     "label": "Fondamentaux : croissance",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "fp.2",
+     "label": "Fondamentaux : rentabilité",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "fp.3",
+     "label": "Fondamentaux : santé financière",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "cov",
+     "label": "Couverture des données",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    }
+   ],
+   "quintiles": [
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    },
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    },
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    },
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    },
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    }
+   ],
+   "groups": [
+    {
+     "id": "top",
+     "label": "Meilleures convictions (top 10)",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "buy",
+     "label": "Toutes les notes à l'achat (> 55/100, confiance au moins moyenne)",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "sell",
+     "label": "Ventes confirmées (< 45/100, confiance au moins moyenne)",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "trap",
+     "label": "Pièges potentiels",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "quickOnly",
+     "label": "Note rapide ≥ 60/100 sans piège",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    }
+   ]
+  },
+  {
+   "h": 20,
+   "sessions": 0,
+   "ic": [
+    {
+     "id": "score",
+     "label": "Note complète (synthèse)",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "quick",
+     "label": "Note rapide du Hall of Targets",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.technical",
+     "label": "Pilier technique",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.trend",
+     "label": "Pilier tendance de fond",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.fundamentals",
+     "label": "Pilier fondamentaux",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.consensus",
+     "label": "Pilier consensus analystes",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.revisions",
+     "label": "Pilier dynamique (révisions, initiés)",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.news",
+     "label": "Pilier actualité",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.macro",
+     "label": "Pilier contexte de marché",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.congress",
+     "label": "Pilier Congrès américain",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "f.trend",
+     "label": "Note rapide : tendance",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "f.analysts",
+     "label": "Note rapide : analystes",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "f.valuation",
+     "label": "Note rapide : valorisation",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "f.growth",
+     "label": "Note rapide : croissance",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "tp.0",
+     "label": "Technique : moyennes mobiles",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "tp.1",
+     "label": "Technique : oscillateurs",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "fp.0",
+     "label": "Fondamentaux : valorisation",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "fp.1",
+     "label": "Fondamentaux : croissance",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "fp.2",
+     "label": "Fondamentaux : rentabilité",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "fp.3",
+     "label": "Fondamentaux : santé financière",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "cov",
+     "label": "Couverture des données",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    }
+   ],
+   "quintiles": [
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    },
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    },
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    },
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    },
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    }
+   ],
+   "groups": [
+    {
+     "id": "top",
+     "label": "Meilleures convictions (top 10)",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "buy",
+     "label": "Toutes les notes à l'achat (> 55/100, confiance au moins moyenne)",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "sell",
+     "label": "Ventes confirmées (< 45/100, confiance au moins moyenne)",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "trap",
+     "label": "Pièges potentiels",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "quickOnly",
+     "label": "Note rapide ≥ 60/100 sans piège",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    }
+   ]
+  },
+  {
+   "h": 60,
+   "sessions": 0,
+   "ic": [
+    {
+     "id": "score",
+     "label": "Note complète (synthèse)",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "quick",
+     "label": "Note rapide du Hall of Targets",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.technical",
+     "label": "Pilier technique",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.trend",
+     "label": "Pilier tendance de fond",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.fundamentals",
+     "label": "Pilier fondamentaux",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.consensus",
+     "label": "Pilier consensus analystes",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.revisions",
+     "label": "Pilier dynamique (révisions, initiés)",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.news",
+     "label": "Pilier actualité",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.macro",
+     "label": "Pilier contexte de marché",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "p.congress",
+     "label": "Pilier Congrès américain",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "f.trend",
+     "label": "Note rapide : tendance",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "f.analysts",
+     "label": "Note rapide : analystes",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "f.valuation",
+     "label": "Note rapide : valorisation",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "f.growth",
+     "label": "Note rapide : croissance",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "tp.0",
+     "label": "Technique : moyennes mobiles",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "tp.1",
+     "label": "Technique : oscillateurs",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "fp.0",
+     "label": "Fondamentaux : valorisation",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "fp.1",
+     "label": "Fondamentaux : croissance",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "fp.2",
+     "label": "Fondamentaux : rentabilité",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "fp.3",
+     "label": "Fondamentaux : santé financière",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "cov",
+     "label": "Couverture des données",
+     "ic": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    }
+   ],
+   "quintiles": [
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    },
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    },
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    },
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    },
+    {
+     "n": 0,
+     "mean": null,
+     "hit": null,
+     "t": null
+    }
+   ],
+   "groups": [
+    {
+     "id": "top",
+     "label": "Meilleures convictions (top 10)",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "buy",
+     "label": "Toutes les notes à l'achat (> 55/100, confiance au moins moyenne)",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "sell",
+     "label": "Ventes confirmées (< 45/100, confiance au moins moyenne)",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "trap",
+     "label": "Pièges potentiels",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    },
+    {
+     "id": "quickOnly",
+     "label": "Note rapide ≥ 60/100 sans piège",
+     "excess": {
+      "n": 0,
+      "mean": null,
+      "hit": null,
+      "t": null
+     }
+    }
+   ]
+  }
+ ],
+ "signals": [
+  {
+   "variant": "a",
+   "h": 1,
+   "sold": {
+    "n": 0,
+    "mean": null,
+    "hit": null,
+    "t": null
+   },
+   "kept": {
+    "n": 0,
+    "mean": null,
+    "hit": null,
+    "t": null
+   }
+  },
+  {
+   "variant": "a",
+   "h": 5,
+   "sold": {
+    "n": 0,
+    "mean": null,
+    "hit": null,
+    "t": null
+   },
+   "kept": {
+    "n": 0,
+    "mean": null,
+    "hit": null,
+    "t": null
+   }
+  },
+  {
+   "variant": "a",
+   "h": 20,
+   "sold": {
+    "n": 0,
+    "mean": null,
+    "hit": null,
+    "t": null
+   },
+   "kept": {
+    "n": 0,
+    "mean": null,
+    "hit": null,
+    "t": null
+   }
+  },
+  {
+   "variant": "a",
+   "h": 60,
+   "sold": {
+    "n": 0,
+    "mean": null,
+    "hit": null,
+    "t": null
+   },
+   "kept": {
+    "n": 0,
+    "mean": null,
+    "hit": null,
+    "t": null
+   }
+  },
+  {
+   "variant": "b",
+   "h": 1,
+   "sold": {
+    "n": 0,
+    "mean": null,
+    "hit": null,
+    "t": null
+   },
+   "kept": {
+    "n": 0,
+    "mean": null,
+    "hit": null,
+    "t": null
+   }
+  },
+  {
+   "variant": "b",
+   "h": 5,
+   "sold": {
+    "n": 0,
+    "mean": null,
+    "hit": null,
+    "t": null
+   },
+   "kept": {
+    "n": 0,
+    "mean": null,
+    "hit": null,
+    "t": null
+   }
+  },
+  {
+   "variant": "b",
+   "h": 20,
+   "sold": {
+    "n": 0,
+    "mean": null,
+    "hit": null,
+    "t": null
+   },
+   "kept": {
+    "n": 0,
+    "mean": null,
+    "hit": null,
+    "t": null
+   }
+  },
+  {
+   "variant": "b",
+   "h": 60,
+   "sold": {
+    "n": 0,
+    "mean": null,
+    "hit": null,
+    "t": null
+   },
+   "kept": {
+    "n": 0,
+    "mean": null,
+    "hit": null,
+    "t": null
+   }
+  }
+ ],
+ "suggestions": [
+  "Pas encore assez de recul : 0 séance(s) évaluable(s) à 20 séances, il en faut au moins 20 pour conclure."
+ ]
+}
