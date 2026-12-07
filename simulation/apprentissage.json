@@ -1,100 +1,100 @@
 {
- "updatedAt": "2026-12-06T21:23:27.838Z",
- "photos": 1,
+ "updatedAt": "2026-12-07T23:24:50.830Z",
+ "photos": 2,
  "first": "2026-12-04",
- "last": "2026-12-04",
+ "last": "2026-12-07",
  "horizons": [
   {
    "h": 1,
-   "sessions": 0,
+   "sessions": 1,
    "ic": [
     {
      "id": "score",
      "label": "Note complète (synthèse)",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": 0.06253431188624577,
+      "hit": 0.5,
+      "t": 0.8013538143351614
      }
     },
     {
      "id": "quick",
      "label": "Note rapide du Hall of Targets",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": 0.11225540192770679,
+      "hit": 1,
+      "t": 4.112936230150709
      }
     },
     {
      "id": "p.technical",
      "label": "Pilier technique",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": 0.0798045727714592,
+      "hit": 1,
+      "t": 1.0156160568028532
      }
     },
     {
      "id": "p.trend",
      "label": "Pilier tendance de fond",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": 0.15124858003676328,
+      "hit": 1,
+      "t": 3.6245635003733376
      }
     },
     {
      "id": "p.fundamentals",
      "label": "Pilier fondamentaux",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": -0.08376433379015603,
+      "hit": 0,
+      "t": -8.425470409062958
      }
     },
     {
      "id": "p.consensus",
      "label": "Pilier consensus analystes",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": -0.15070093884577368,
+      "hit": 0,
+      "t": -11.072467796325578
      }
     },
     {
      "id": "p.revisions",
      "label": "Pilier dynamique (révisions, initiés)",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": -0.07688376145673245,
+      "hit": 0,
+      "t": -5.516270830654633
      }
     },
     {
      "id": "p.news",
      "label": "Pilier actualité",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": -0.030276818776266458,
+      "hit": 0.5,
+      "t": -0.42512059071573205
      }
     },
     {
      "id": "p.macro",
      "label": "Pilier contexte de marché",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
+      "n": 1,
+      "mean": -0.06788910203242318,
+      "hit": 0,
       "t": null
      }
     },
@@ -102,9 +102,9 @@
      "id": "p.congress",
      "label": "Pilier Congrès américain",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
+      "n": 1,
+      "mean": 0.001300234990308361,
+      "hit": 1,
       "t": null
      }
     },
@@ -112,143 +112,143 @@
      "id": "f.trend",
      "label": "Note rapide : tendance",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": 0.15126407028041222,
+      "hit": 1,
+      "t": 7.585779385150339
      }
     },
     {
      "id": "f.analysts",
      "label": "Note rapide : analystes",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": -0.06659045379348273,
+      "hit": 0,
+      "t": -3.232090421580469
      }
     },
     {
      "id": "f.valuation",
      "label": "Note rapide : valorisation",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": 0.05851769259026386,
+      "hit": 1,
+      "t": 2.298639026803681
      }
     },
     {
      "id": "f.growth",
      "label": "Note rapide : croissance",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": -0.04766061196481039,
+      "hit": 0,
+      "t": -4.226736632046921
      }
     },
     {
      "id": "tp.0",
      "label": "Technique : moyennes mobiles",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": 0.06905382353148892,
+      "hit": 0.5,
+      "t": 0.9451966454793634
      }
     },
     {
      "id": "tp.1",
      "label": "Technique : oscillateurs",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": 0.11699270842585062,
+      "hit": 1,
+      "t": 1.703579316626078
      }
     },
     {
      "id": "fp.0",
      "label": "Fondamentaux : valorisation",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": 0.039847137479454495,
+      "hit": 1,
+      "t": 3.7097222968066723
      }
     },
     {
      "id": "fp.1",
      "label": "Fondamentaux : croissance",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": -0.13759092273365406,
+      "hit": 0,
+      "t": -7.952319173138186
      }
     },
     {
      "id": "fp.2",
      "label": "Fondamentaux : rentabilité",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": 0.042254259835157945,
+      "hit": 1,
+      "t": 3.732899048802095
      }
     },
     {
      "id": "fp.3",
      "label": "Fondamentaux : santé financière",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": -0.15516419223531236,
+      "hit": 0,
+      "t": -9.536025677667777
      }
     },
     {
      "id": "cov",
      "label": "Couverture des données",
      "ic": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 2,
+      "mean": -0.10711982755340414,
+      "hit": 0,
+      "t": -2.08305719749009
      }
     }
    ],
    "quintiles": [
     {
-     "n": 0,
-     "mean": null,
-     "hit": null,
-     "t": null
+     "n": 132,
+     "mean": -0.0007783236404210251,
+     "hit": 0.5151515151515151,
+     "t": -0.42032574699542846
     },
     {
-     "n": 0,
-     "mean": null,
-     "hit": null,
-     "t": null
+     "n": 131,
+     "mean": -0.0048902941926484405,
+     "hit": 0.4122137404580153,
+     "t": -2.2481908505361656
     },
     {
-     "n": 0,
-     "mean": null,
-     "hit": null,
-     "t": null
+     "n": 131,
+     "mean": 0.0020603226168443224,
+     "hit": 0.6412213740458015,
+     "t": 1.2186029341134208
     },
     {
-     "n": 0,
-     "mean": null,
-     "hit": null,
-     "t": null
+     "n": 131,
+     "mean": 0.002133468406321966,
+     "hit": 0.6641221374045801,
+     "t": 1.7956342993125551
     },
     {
-     "n": 0,
-     "mean": null,
-     "hit": null,
-     "t": null
+     "n": 130,
+     "mean": 0.0014921587364441372,
+     "hit": 0.6076923076923076,
+     "t": 0.9869318716881533
     }
    ],
    "groups": [
@@ -256,50 +256,50 @@
      "id": "top",
      "label": "Meilleures convictions (top 10)",
      "excess": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 10,
+      "mean": 0.006834609382558865,
+      "hit": 0.7,
+      "t": 1.1026472295511203
      }
     },
     {
      "id": "buy",
      "label": "Toutes les notes à l'achat (> 55/100, confiance au moins moyenne)",
      "excess": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 399,
+      "mean": 0.0012464473518216611,
+      "hit": 0.606516290726817,
+      "t": 1.438458975987596
      }
     },
     {
      "id": "sell",
      "label": "Ventes confirmées (< 45/100, confiance au moins moyenne)",
      "excess": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 69,
+      "mean": -0.0012189688879728005,
+      "hit": 0.4927536231884058,
+      "t": -0.491895393154927
      }
     },
     {
      "id": "trap",
      "label": "Pièges potentiels",
      "excess": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 125,
+      "mean": 0.0027801034770656473,
+      "hit": 0.592,
+      "t": 2.0682619049400337
      }
     },
     {
      "id": "quickOnly",
      "label": "Note rapide ≥ 60/100 sans piège",
      "excess": {
-      "n": 0,
-      "mean": null,
-      "hit": null,
-      "t": null
+      "n": 304,
+      "mean": 0.0015813143898802187,
+      "hit": 0.6282894736842105,
+      "t": 1.4647928847642422
      }
     }
    ]
