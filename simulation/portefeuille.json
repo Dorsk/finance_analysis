@@ -454,6 +454,139 @@
     "macro": 0.19332924555920625
    },
    "quick": 0.5536997402637912
+  },
+  {
+   "id": "2026-12-08-VTRS",
+   "symbol": "VTRS",
+   "name": "Viatris Inc.",
+   "zone": "us",
+   "currency": "USD",
+   "qty": 1,
+   "date": "2026-12-08",
+   "quoteDate": "2026-12-08",
+   "price": 20.55,
+   "fxEur": 0.9204999198244569,
+   "indexAt": 7244.52001953125,
+   "score": 0.5463250682989756,
+   "rank": 4,
+   "confidence": "Élevée",
+   "pillars": {
+    "technical": 0.6363636363636364,
+    "trend": 0.9274197870139367,
+    "fundamentals": -0.125,
+    "consensus": 0.4645678244910186,
+    "revisions": 0.7935897435897435,
+    "news": 0.5588563093936069,
+    "congress": null,
+    "macro": -0.04429516079705093
+   },
+   "quick": 0.5949464865725742
+  },
+  {
+   "id": "2026-12-08-IR",
+   "symbol": "IR",
+   "name": "Ingersoll Rand Inc.",
+   "zone": "us",
+   "currency": "USD",
+   "qty": 1,
+   "date": "2026-12-08",
+   "quoteDate": "2026-12-08",
+   "price": 87.25,
+   "fxEur": 0.9204999198244569,
+   "indexAt": 7244.52001953125,
+   "score": 0.541102883522053,
+   "rank": 5,
+   "confidence": "Élevée",
+   "pillars": {
+    "technical": 0.4787878787878788,
+    "trend": 0.8136049124343934,
+    "fundamentals": 0.5625,
+    "consensus": 0.5830689281040318,
+    "revisions": 0.48862423591073906,
+    "news": 0.733944690788705,
+    "congress": null,
+    "macro": -0.04429516079705093
+   },
+   "quick": 0.44745851782455404
+  },
+  {
+   "id": "2026-12-08-PLTR",
+   "symbol": "PLTR",
+   "name": "Palantir Technologies Inc.",
+   "zone": "us",
+   "currency": "USD",
+   "qty": 1,
+   "date": "2026-12-08",
+   "quoteDate": "2026-12-08",
+   "price": 183.1386,
+   "fxEur": 0.920499919824457,
+   "indexAt": 7244.52001953125,
+   "score": 0.5244908314020508,
+   "rank": 7,
+   "confidence": "Élevée",
+   "pillars": {
+    "technical": 0.4666666666666667,
+    "trend": 0.7857812273301767,
+    "fundamentals": 0.5416666666666666,
+    "consensus": 0.8612824323990835,
+    "revisions": 0.6537586159360353,
+    "news": 0.1500400811001189,
+    "congress": null,
+    "macro": -0.04429516079705093
+   },
+   "quick": 0.3775768446786845
+  },
+  {
+   "id": "2026-12-08-TLX.DE",
+   "symbol": "TLX.DE",
+   "name": "Talanx AG",
+   "zone": "eu",
+   "currency": "EUR",
+   "qty": 1,
+   "date": "2026-12-08",
+   "quoteDate": "2026-12-08",
+   "price": 138.9,
+   "fxEur": 1,
+   "indexAt": 653.22998046875,
+   "score": 0.6009269145302882,
+   "rank": 3,
+   "confidence": "Élevée",
+   "pillars": {
+    "technical": 0.5909090909090909,
+    "trend": 0.9946618675996912,
+    "fundamentals": 0.5416666666666666,
+    "consensus": 0.17546091515754036,
+    "revisions": 0.6720834069673579,
+    "news": 0.6842105263157895,
+    "macro": 0.1302041171533798
+   },
+   "quick": 0.5664484068459207
+  },
+  {
+   "id": "2026-12-08-SOON.SW",
+   "symbol": "SOON.SW",
+   "name": "Sonova Holding AG",
+   "zone": "eu",
+   "currency": "CHF",
+   "qty": 1,
+   "date": "2026-12-08",
+   "quoteDate": "2026-12-08",
+   "price": 307.4,
+   "fxEur": 1.0758588042905248,
+   "indexAt": 653.22998046875,
+   "score": 0.5715387330124749,
+   "rank": 9,
+   "confidence": "Élevée",
+   "pillars": {
+    "technical": 0.7727272727272727,
+    "trend": 1,
+    "fundamentals": 0.4166666666666667,
+    "consensus": 0.02371828723216582,
+    "revisions": 0.6951754385964909,
+    "news": 0.10638255776537069,
+    "macro": 0.2543950406620676
+   },
+   "quick": 0.5080278817794912
   }
  ],
  "runs": [
@@ -470,6 +603,8 @@
    "valueEur": 6211.044031214187
   },
   {
+   "sold": [],
+   "realizedEur": 0,
    "date": "2026-12-07",
    "analysed": 1117,
    "failed": 0,
@@ -479,17 +614,31 @@
     "DIS",
     "VZN.SW"
    ],
-   "sold": [],
    "investedEur": 8125.447165767337,
-   "valueEur": 8075.185870409453,
+   "valueEur": 8075.185870409453
+  },
+  {
+   "date": "2026-12-08",
+   "analysed": 1117,
+   "failed": 0,
+   "bought": [
+    "VTRS",
+    "IR",
+    "PLTR",
+    "TLX.DE",
+    "SOON.SW"
+   ],
+   "sold": [],
+   "investedEur": 8862.875120180082,
+   "valueEur": 8844.349639925302,
    "realizedEur": 0
   }
  ],
  "snapshot": {
-  "updatedAt": "2026-12-07T23:24:50.478Z",
+  "updatedAt": "2026-12-08T18:40:19.836Z",
   "universe": 1117,
-  "investedEur": 8125.447165767337,
-  "valueEur": 8075.185870409453,
+  "investedEur": 8862.875120180082,
+  "valueEur": 8844.349639925302,
   "realizedEur": 0,
   "positions": [
    {
@@ -502,14 +651,14 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 1018.84,
-    "priceNow": 1035.23,
+    "priceNow": 1055.54,
     "costEur": 941.3062078776699,
-    "valueEur": 952.2045259861428,
-    "perf": 0.016086922382317237,
-    "perfEur": 0.01157786702909891,
-    "indexPerf": -0.010213659311424927,
+    "valueEur": 971.6244853715073,
+    "perf": 0.036021357622394,
+    "perfEur": 0.03220872999679347,
+    "indexPerf": -0.0072014940179260245,
     "score": 0.6090741539254073,
-    "nowScore": 0.5952155140633253,
+    "nowScore": 0.5809710211397278,
     "inTop": 0,
     "watch": null
    },
@@ -523,15 +672,15 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 429.61,
-    "priceNow": 427.56,
+    "priceNow": 420.145,
     "costEur": 396.91665027514205,
-    "valueEur": 393.26967643000614,
-    "perf": -0.004771769744652099,
-    "perfEur": -0.009188261169209788,
-    "indexPerf": -0.010213659311424927,
+    "valueEur": 386.7434388146464,
+    "perf": -0.022031610064942697,
+    "perfEur": -0.025630598901415613,
+    "indexPerf": -0.0072014940179260245,
     "score": 0.5675437722106961,
-    "nowScore": 0.5263801937505631,
-    "inTop": 4,
+    "nowScore": 0.4889430914746039,
+    "inTop": -1,
     "watch": null
    },
    {
@@ -544,15 +693,15 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 371.25,
-    "priceNow": 383.52,
+    "priceNow": 385.5,
     "costEur": 342.9978501772456,
-    "valueEur": 352.7616856217512,
-    "perf": 0.033050505050505,
-    "perfEur": 0.028466170967136106,
-    "indexPerf": -0.010213659311424927,
+    "valueEur": 354.85271909232813,
+    "perf": 0.03838383838383841,
+    "perfEur": 0.0345625166716248,
+    "indexPerf": -0.0072014940179260245,
     "score": 0.5394484488459156,
-    "nowScore": 0.5285922981091683,
-    "inTop": 3,
+    "nowScore": 0.5481740573789888,
+    "inTop": 1,
     "watch": null
    },
    {
@@ -565,15 +714,15 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 274.16,
-    "priceNow": 266.56,
+    "priceNow": 261.7525,
     "costEur": 253.29640566893914,
-    "valueEur": 245.18188078674908,
-    "perf": -0.027721038809454424,
-    "perfEur": -0.03203568902116927,
-    "indexPerf": -0.010213659311424927,
+    "valueEur": 240.94315526385117,
+    "perf": -0.04525641960898752,
+    "perfEur": -0.04876993959888165,
+    "indexPerf": -0.0072014940179260245,
     "score": 0.5372219677669564,
-    "nowScore": 0.5233933763654743,
-    "inTop": 5,
+    "nowScore": 0.47716028101535984,
+    "inTop": -1,
     "watch": null
    },
    {
@@ -586,14 +735,14 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 673.89,
-    "priceNow": 654.76,
+    "priceNow": 660.4,
     "costEur": 622.6069259419368,
-    "valueEur": 602.248230281857,
-    "perf": -0.02838742227960056,
-    "perfEur": -0.032699115303414406,
-    "indexPerf": -0.010213659311424927,
+    "valueEur": 607.8981470520713,
+    "perf": -0.02001810384484115,
+    "perfEur": -0.0236245025183629,
+    "indexPerf": -0.0072014940179260245,
     "score": 0.5253431066059081,
-    "nowScore": 0.47871911087125146,
+    "nowScore": 0.4943217626749131,
     "inTop": -1,
     "watch": null
    },
@@ -607,14 +756,14 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 492.57,
-    "priceNow": 489.66,
+    "priceNow": 491.17,
     "costEur": 455.08539006547034,
-    "valueEur": 450.3892547495481,
-    "perf": -0.005907789755770665,
-    "perfEur": -0.010319239901871224,
-    "indexPerf": -0.010213659311424927,
+    "valueEur": 452.1219456201785,
+    "perf": -0.0028422356213330113,
+    "perfEur": -0.006511842634336129,
+    "indexPerf": -0.0072014940179260245,
     "score": 0.5133962286339736,
-    "nowScore": 0.4355172380283757,
+    "nowScore": 0.4578828764475831,
     "inTop": -1,
     "watch": null
    },
@@ -628,15 +777,15 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 107.67,
-    "priceNow": 107.88,
+    "priceNow": 107.625,
     "costEur": 99.47630580089975,
-    "valueEur": 99.22802108071161,
-    "perf": 0.0019504040122595434,
-    "perfEur": -0.0024959181806074593,
-    "indexPerf": -0.010213659311424927,
+    "valueEur": 99.06880387110718,
+    "perf": -0.0004179437169128386,
+    "perfEur": -0.004096472285653463,
+    "indexPerf": -0.0072014940179260245,
     "score": 0.5132668438033976,
-    "nowScore": 0.5614999385797759,
-    "inTop": 1,
+    "nowScore": 0.5045207161878565,
+    "inTop": 7,
     "watch": null
    },
    {
@@ -649,14 +798,14 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 465.63,
-    "priceNow": 464.62,
+    "priceNow": 463.36,
     "costEur": 430.1955258667498,
-    "valueEur": 427.35746342714344,
-    "perf": -0.0021691042243840997,
-    "perfEur": -0.006597145411701533,
-    "indexPerf": -0.010213659311424927,
+    "valueEur": 426.52284284986035,
+    "perf": -0.004875115435001964,
+    "perfEur": -0.008537241314841126,
+    "indexPerf": -0.0072014940179260245,
     "score": 0.5089275819026925,
-    "nowScore": 0.4520327784411807,
+    "nowScore": 0.4146938849809511,
     "inTop": -1,
     "watch": null
    },
@@ -670,15 +819,15 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 196.05,
-    "priceNow": 191.2,
+    "priceNow": 193.95,
     "costEur": 181.1305818915798,
-    "valueEur": 175.86575482602947,
-    "perf": -0.024738587095128883,
-    "perfEur": -0.02906647243424476,
-    "indexPerf": -0.010213659311424927,
+    "valueEur": 178.5309594499534,
+    "perf": -0.010711553175210553,
+    "perfEur": -0.014352200575286966,
+    "indexPerf": -0.0072014940179260245,
     "score": 0.5086274592053606,
-    "nowScore": 0.5085668827408991,
-    "inTop": 8,
+    "nowScore": 0.5354017161078202,
+    "inTop": 5,
     "watch": null
    },
    {
@@ -691,15 +840,15 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 184.37,
-    "priceNow": 184.95,
+    "priceNow": 184.46,
     "costEur": 170.33943067253543,
-    "valueEur": 170.11700499515769,
-    "perf": 0.003145848022997111,
-    "perfEur": -0.0013057791522465,
-    "indexPerf": -0.010213659311424927,
+    "valueEur": 169.79541521081933,
+    "perf": 0.0004881488311547777,
+    "perfEur": -0.003193714218535426,
+    "indexPerf": -0.0072014940179260245,
     "score": 0.5039848979508083,
-    "nowScore": 0.531674913424839,
-    "inTop": 2,
+    "nowScore": 0.4960460845854918,
+    "inTop": 8,
     "watch": null
    },
    {
@@ -712,15 +861,15 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 56,
-    "priceNow": 58.4,
+    "priceNow": 58.05,
     "costEur": 56,
-    "valueEur": 58.4,
-    "perf": 0.04285714285714293,
-    "perfEur": 0.04285714285714293,
-    "indexPerf": 0,
+    "valueEur": 58.05,
+    "perf": 0.03660714285714284,
+    "perfEur": 0.03660714285714284,
+    "indexPerf": -0.005132493515827785,
     "score": 0.656844972080515,
-    "nowScore": 0.5887685021653787,
-    "inTop": 7,
+    "nowScore": 0.6119842879234023,
+    "inTop": 1,
     "watch": null
    },
    {
@@ -733,15 +882,15 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 310.4,
-    "priceNow": 307,
+    "priceNow": 309.7,
     "costEur": 310.4,
-    "valueEur": 307,
-    "perf": -0.010953608247422641,
-    "perfEur": -0.010953608247422641,
-    "indexPerf": 0,
+    "valueEur": 309.7,
+    "perf": -0.0022551546391752497,
+    "perfEur": -0.0022551546391752497,
+    "indexPerf": -0.005132493515827785,
     "score": 0.6458693607083547,
-    "nowScore": 0.6090981076863768,
-    "inTop": 2,
+    "nowScore": 0.5574272920317637,
+    "inTop": -1,
     "watch": null
    },
    {
@@ -754,15 +903,15 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 1112.5,
-    "priceNow": 1092.5,
+    "priceNow": 1099,
     "costEur": 1112.5,
-    "valueEur": 1092.5,
-    "perf": -0.017977528089887618,
-    "perfEur": -0.017977528089887618,
-    "indexPerf": 0,
+    "valueEur": 1099,
+    "perf": -0.012134831460674178,
+    "perfEur": -0.012134831460674178,
+    "indexPerf": -0.005132493515827785,
     "score": 0.6275861478217034,
-    "nowScore": 0.6149416716699232,
-    "inTop": 0,
+    "nowScore": 0.5736701532520329,
+    "inTop": 7,
     "watch": null
    },
    {
@@ -775,15 +924,15 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 70.1,
-    "priceNow": 71.12,
+    "priceNow": 70.19,
     "costEur": 15.790422129116546,
-    "valueEur": 16.073151824840615,
-    "perf": 0.014550641940085818,
-    "perfEur": 0.017905138533486964,
-    "indexPerf": 0,
+    "valueEur": 15.761345519053288,
+    "perf": 0.001283880171184082,
+    "perfEur": -0.001841408027315694,
+    "indexPerf": -0.005132493515827785,
     "score": 0.6105290413161383,
-    "nowScore": 0.6095730898315789,
-    "inTop": 1,
+    "nowScore": 0.5790923206194802,
+    "inTop": 4,
     "watch": null
    },
    {
@@ -796,15 +945,15 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 14,
-    "priceNow": 13.92,
+    "priceNow": 13.91,
     "costEur": 14,
-    "valueEur": 13.92,
-    "perf": -0.005714285714285672,
-    "perfEur": -0.005714285714285672,
-    "indexPerf": 0,
+    "valueEur": 13.91,
+    "perf": -0.00642857142857145,
+    "perfEur": -0.00642857142857145,
+    "indexPerf": -0.005132493515827785,
     "score": 0.6087111302938024,
-    "nowScore": 0.6026024429066367,
-    "inTop": 3,
+    "nowScore": 0.5706571753118853,
+    "inTop": 9,
     "watch": null
    },
    {
@@ -817,15 +966,15 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 196.5,
-    "priceNow": 195,
+    "priceNow": 193.8,
     "costEur": 212.86967825804354,
-    "valueEur": 210.41046225560015,
-    "perf": -0.007633587786259555,
-    "perfEur": -0.011552683419111864,
-    "indexPerf": 0,
+    "valueEur": 208.50143627150374,
+    "perf": -0.013740458015267132,
+    "perfEur": -0.02052073372913432,
+    "indexPerf": -0.005132493515827785,
     "score": 0.608364875940963,
-    "nowScore": 0.5918912458096411,
-    "inTop": 6,
+    "nowScore": 0.5613239290017015,
+    "inTop": -1,
     "watch": null
    },
    {
@@ -838,15 +987,15 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 4.819,
-    "priceNow": 4.79,
+    "priceNow": 4.89,
     "costEur": 4.819,
-    "valueEur": 4.79,
-    "perf": -0.006017846026146523,
-    "perfEur": -0.006017846026146523,
-    "indexPerf": 0,
+    "valueEur": 4.89,
+    "perf": 0.014733347167461996,
+    "perfEur": 0.014733347167461996,
+    "indexPerf": -0.005132493515827785,
     "score": 0.6025513158182106,
-    "nowScore": 0.5971447764065811,
-    "inTop": 4,
+    "nowScore": 0.645783782719199,
+    "inTop": 0,
     "watch": null
    },
    {
@@ -859,15 +1008,15 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 276.6,
-    "priceNow": 274.6,
+    "priceNow": 275.8,
     "costEur": 276.6,
-    "valueEur": 274.6,
-    "perf": -0.007230657989877098,
-    "perfEur": -0.007230657989877098,
-    "indexPerf": 0,
+    "valueEur": 275.8,
+    "perf": -0.002892263195950817,
+    "perfEur": -0.002892263195950817,
+    "indexPerf": -0.005132493515827785,
     "score": 0.5938389434630662,
-    "nowScore": 0.58625234783707,
-    "inTop": 8,
+    "nowScore": 0.5884492127942688,
+    "inTop": 3,
     "watch": null
    },
    {
@@ -880,15 +1029,15 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 195.3,
-    "priceNow": 196.5,
+    "priceNow": 197.8,
     "costEur": 17.415621625333177,
-    "valueEur": 17.51463340936378,
-    "perf": 0.006144393241167334,
-    "perfEur": 0.005685228248561325,
-    "indexPerf": 0,
+    "valueEur": 17.588225669917556,
+    "perf": 0.01280081925243226,
+    "perfEur": 0.009910874747835807,
+    "indexPerf": -0.005132493515827785,
     "score": 0.5823281858766968,
-    "nowScore": 0.576219498489531,
-    "inTop": 9,
+    "nowScore": 0.5647843574854848,
+    "inTop": -1,
     "watch": null
    },
    {
@@ -901,15 +1050,15 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 532.8,
-    "priceNow": 538.8,
+    "priceNow": 537,
     "costEur": 47.511741945609394,
-    "valueEur": 48.02485740949213,
-    "perf": 0.011261261261261257,
-    "perfEur": 0.01079976112999903,
-    "indexPerf": 0,
+    "valueEur": 47.74963187434644,
+    "perf": 0.007882882882882969,
+    "perfEur": 0.005006971308469055,
+    "indexPerf": -0.005132493515827785,
     "score": 0.5763611905377588,
-    "nowScore": 0.5687745949117626,
-    "inTop": -1,
+    "nowScore": 0.577946445105016,
+    "inTop": 5,
     "watch": null
    },
    {
@@ -922,14 +1071,14 @@
     "date": "2026-12-06",
     "quoteDate": "2026-12-04",
     "price": 270.37,
-    "priceNow": 270.64,
+    "priceNow": 270.465,
     "costEur": 249.79482492234854,
-    "valueEur": 248.93466467634215,
-    "perf": 0.0009986315049745897,
-    "perfEur": -0.0034434670384936306,
-    "indexPerf": -0.010213659311424927,
+    "valueEur": 248.96301081532172,
+    "perf": 0.0003513703443427385,
+    "perfEur": -0.003329989351402274,
+    "indexPerf": -0.0072014940179260245,
     "score": 0.5068707516266359,
-    "nowScore": 0.49883476932027304,
+    "nowScore": 0.44409833691593464,
     "inTop": -1,
     "watch": null
    },
@@ -943,15 +1092,15 @@
     "date": "2026-12-07",
     "quoteDate": "2026-12-07",
     "price": 1428.54,
-    "priceNow": 1428.54,
+    "priceNow": 1430.095,
     "costEur": 1313.9710533429716,
-    "valueEur": 1313.9710533429716,
-    "perf": 0,
-    "perfEur": 0,
-    "indexPerf": 0,
+    "valueEur": 1316.4023328413568,
+    "perf": 0.0010885239475268982,
+    "perfEur": 0.001850329573242604,
+    "indexPerf": 0.0030432479916862043,
     "score": 0.5161609004710304,
-    "nowScore": 0.5161609004710304,
-    "inTop": 6,
+    "nowScore": 0.49454435916482725,
+    "inTop": 9,
     "watch": null
    },
    {
@@ -964,15 +1113,15 @@
     "date": "2026-12-07",
     "quoteDate": "2026-12-07",
     "price": 309.38,
-    "priceNow": 309.38,
+    "priceNow": 313.05,
     "costEur": 284.5677156280178,
-    "valueEur": 284.5677156280178,
-    "perf": 0,
-    "perfEur": 0,
-    "indexPerf": 0,
+    "valueEur": 288.16249990104626,
+    "perf": 0.011862434546512368,
+    "perfEur": 0.012632438873450669,
+    "indexPerf": 0.0030432479916862043,
     "score": 0.5096539399817952,
-    "nowScore": 0.5096539399817952,
-    "inTop": 7,
+    "nowScore": 0.5470327574912361,
+    "inTop": 2,
     "watch": null
    },
    {
@@ -985,15 +1134,15 @@
     "date": "2026-12-07",
     "quoteDate": "2026-12-07",
     "price": 132.94,
-    "priceNow": 132.94,
+    "priceNow": 132.98,
     "costEur": 122.2782084025751,
-    "valueEur": 122.2782084025751,
-    "perf": 0,
-    "perfEur": 0,
-    "indexPerf": 0,
+    "valueEur": 122.40807933825627,
+    "perf": 0.00030088761847446577,
+    "perfEur": 0.0010620938708358896,
+    "indexPerf": 0.0030432479916862043,
     "score": 0.4998711695615268,
-    "nowScore": 0.4998711695615268,
-    "inTop": 9,
+    "nowScore": 0.46955643952080955,
+    "inTop": -1,
     "watch": null
    },
    {
@@ -1006,20 +1155,190 @@
     "date": "2026-12-07",
     "quoteDate": "2026-12-04",
     "price": 179.4,
-    "priceNow": 179.4,
+    "priceNow": 178.4,
     "costEur": 193.57762527515214,
-    "valueEur": 193.57762527515214,
+    "valueEur": 191.93321068542963,
+    "perf": -0.005574136008918651,
+    "perfEur": -0.008494858780218717,
+    "indexPerf": -0.005132493515827785,
+    "score": 0.5933809080570155,
+    "nowScore": 0.5766419048321655,
+    "inTop": 6,
+    "watch": null
+   },
+   {
+    "id": "2026-12-08-VTRS",
+    "symbol": "VTRS",
+    "name": "Viatris Inc.",
+    "zone": "us",
+    "currency": "USD",
+    "qty": 1,
+    "date": "2026-12-08",
+    "quoteDate": "2026-12-08",
+    "price": 20.55,
+    "priceNow": 20.55,
+    "costEur": 18.91627335239259,
+    "valueEur": 18.91627335239259,
     "perf": 0,
     "perfEur": 0,
     "indexPerf": 0,
-    "score": 0.5933809080570155,
-    "nowScore": 0.5933809080570155,
-    "inTop": 5,
+    "score": 0.5463250682989756,
+    "nowScore": 0.5463250682989756,
+    "inTop": 3,
+    "watch": null
+   },
+   {
+    "id": "2026-12-08-IR",
+    "symbol": "IR",
+    "name": "Ingersoll Rand Inc.",
+    "zone": "us",
+    "currency": "USD",
+    "qty": 1,
+    "date": "2026-12-08",
+    "quoteDate": "2026-12-08",
+    "price": 87.25,
+    "priceNow": 87.25,
+    "costEur": 80.31361800468386,
+    "valueEur": 80.31361800468386,
+    "perf": 0,
+    "perfEur": 0,
+    "indexPerf": 0,
+    "score": 0.541102883522053,
+    "nowScore": 0.541102883522053,
+    "inTop": 4,
+    "watch": null
+   },
+   {
+    "id": "2026-12-08-PLTR",
+    "symbol": "PLTR",
+    "name": "Palantir Technologies Inc.",
+    "zone": "us",
+    "currency": "USD",
+    "qty": 1,
+    "date": "2026-12-08",
+    "quoteDate": "2026-12-08",
+    "price": 183.1386,
+    "priceNow": 183.1386,
+    "costEur": 168.5790666167633,
+    "valueEur": 168.5790666167633,
+    "perf": 0,
+    "perfEur": 0,
+    "indexPerf": 0,
+    "score": 0.5244908314020508,
+    "nowScore": 0.5244908314020508,
+    "inTop": 6,
+    "watch": null
+   },
+   {
+    "id": "2026-12-08-TLX.DE",
+    "symbol": "TLX.DE",
+    "name": "Talanx AG",
+    "zone": "eu",
+    "currency": "EUR",
+    "qty": 1,
+    "date": "2026-12-08",
+    "quoteDate": "2026-12-08",
+    "price": 138.9,
+    "priceNow": 138.9,
+    "costEur": 138.9,
+    "valueEur": 138.9,
+    "perf": 0,
+    "perfEur": 0,
+    "indexPerf": 0,
+    "score": 0.6009269145302882,
+    "nowScore": 0.6009269145302882,
+    "inTop": 2,
+    "watch": null
+   },
+   {
+    "id": "2026-12-08-SOON.SW",
+    "symbol": "SOON.SW",
+    "name": "Sonova Holding AG",
+    "zone": "eu",
+    "currency": "CHF",
+    "qty": 1,
+    "date": "2026-12-08",
+    "quoteDate": "2026-12-08",
+    "price": 307.4,
+    "priceNow": 307.4,
+    "costEur": 330.7189964389073,
+    "valueEur": 330.7189964389073,
+    "perf": 0,
+    "perfEur": 0,
+    "indexPerf": 0,
+    "score": 0.5715387330124749,
+    "nowScore": 0.5715387330124749,
+    "inTop": 8,
     "watch": null
    }
   ],
   "closed": [],
   "journal": [
+   {
+    "date": "2026-12-08",
+    "quoteDate": "2026-12-08",
+    "side": "buy",
+    "symbol": "IR",
+    "name": "Ingersoll Rand Inc.",
+    "zone": "us",
+    "currency": "USD",
+    "qty": 1,
+    "price": 87.25,
+    "amountEur": 80.31361800468386,
+    "note": "n° 5 des meilleures convictions · note 77/100 · confiance élevée"
+   },
+   {
+    "date": "2026-12-08",
+    "quoteDate": "2026-12-08",
+    "side": "buy",
+    "symbol": "PLTR",
+    "name": "Palantir Technologies Inc.",
+    "zone": "us",
+    "currency": "USD",
+    "qty": 1,
+    "price": 183.1386,
+    "amountEur": 168.5790666167633,
+    "note": "n° 7 des meilleures convictions · note 76/100 · confiance élevée"
+   },
+   {
+    "date": "2026-12-08",
+    "quoteDate": "2026-12-08",
+    "side": "buy",
+    "symbol": "SOON.SW",
+    "name": "Sonova Holding AG",
+    "zone": "eu",
+    "currency": "CHF",
+    "qty": 1,
+    "price": 307.4,
+    "amountEur": 330.7189964389073,
+    "note": "n° 9 des meilleures convictions · note 79/100 · confiance élevée"
+   },
+   {
+    "date": "2026-12-08",
+    "quoteDate": "2026-12-08",
+    "side": "buy",
+    "symbol": "TLX.DE",
+    "name": "Talanx AG",
+    "zone": "eu",
+    "currency": "EUR",
+    "qty": 1,
+    "price": 138.9,
+    "amountEur": 138.9,
+    "note": "n° 3 des meilleures convictions · note 80/100 · confiance élevée"
+   },
+   {
+    "date": "2026-12-08",
+    "quoteDate": "2026-12-08",
+    "side": "buy",
+    "symbol": "VTRS",
+    "name": "Viatris Inc.",
+    "zone": "us",
+    "currency": "USD",
+    "qty": 1,
+    "price": 20.55,
+    "amountEur": 18.91627335239259,
+    "note": "n° 4 des meilleures convictions · note 77/100 · confiance élevée"
+   },
    {
     "date": "2026-12-07",
     "quoteDate": "2026-12-07",
@@ -1357,22 +1676,29 @@
    {
     "date": "2026-12-07",
     "investedEur": 8125.447165767337,
-    "valueEur": 8098.8043346827435,
+    "valueEur": 8095.570503861661,
     "realizedEur": 0,
-    "gainEur": -26.642831084593126
+    "gainEur": -29.876661905675974
+   },
+   {
+    "date": "2026-12-08",
+    "investedEur": 8862.875120180082,
+    "valueEur": 8844.596692107885,
+    "realizedEur": 0,
+    "gainEur": -18.27842807219713
    }
   ],
   "periods": [
    {
     "id": "1d",
     "label": "1 jour",
-    "from": "2026-12-04",
+    "from": "2026-12-07",
     "partial": false,
-    "gainEur": -26.642831084593126,
-    "pct": -0.0032789372130607015,
+    "gainEur": 11.598233833478844,
+    "pct": 0.0013086310792161068,
     "index": {
-     "us": -0.010213659311424927,
-     "eu": 0
+     "us": 0.0030432479916862043,
+     "eu": -0.0026870788742821006
     }
    },
    {
@@ -1380,11 +1706,11 @@
     "label": "1 mois",
     "from": "2026-12-04",
     "partial": true,
-    "gainEur": -26.642831084593126,
-    "pct": -0.0032789372130607015,
+    "gainEur": -18.27842807219713,
+    "pct": -0.0021518814824129954,
     "index": {
-     "us": -0.010213659311424927,
-     "eu": 0
+     "us": -0.0072014940179260245,
+     "eu": -0.005132493515827785
     }
    },
    {
@@ -1392,11 +1718,11 @@
     "label": "3 mois",
     "from": "2026-12-04",
     "partial": true,
-    "gainEur": -26.642831084593126,
-    "pct": -0.0032789372130607015,
+    "gainEur": -18.27842807219713,
+    "pct": -0.0021518814824129954,
     "index": {
-     "us": -0.010213659311424927,
-     "eu": 0
+     "us": -0.0072014940179260245,
+     "eu": -0.005132493515827785
     }
    },
    {
@@ -1404,11 +1730,11 @@
     "label": "6 mois",
     "from": "2026-12-04",
     "partial": true,
-    "gainEur": -26.642831084593126,
-    "pct": -0.0032789372130607015,
+    "gainEur": -18.27842807219713,
+    "pct": -0.0021518814824129954,
     "index": {
-     "us": -0.010213659311424927,
-     "eu": 0
+     "us": -0.0072014940179260245,
+     "eu": -0.005132493515827785
     }
    },
    {
@@ -1416,11 +1742,11 @@
     "label": "1 an",
     "from": "2026-12-04",
     "partial": true,
-    "gainEur": -26.642831084593126,
-    "pct": -0.0032789372130607015,
+    "gainEur": -18.27842807219713,
+    "pct": -0.0021518814824129954,
     "index": {
-     "us": -0.010213659311424927,
-     "eu": 0
+     "us": -0.0072014940179260245,
+     "eu": -0.005132493515827785
     }
    }
   ],
@@ -1430,49 +1756,153 @@
      "symbol": "REGN",
      "name": "Regeneron Pharmaceuticals, Inc.",
      "currency": "USD",
-     "price": 1035.23,
-     "score": 0.5952155140633253,
+     "price": 1055.54,
+     "score": 0.5809710211397278,
      "verdict": "Achat fort",
      "confidence": "Élevée",
      "pros": [
-      "Cours / MM 200 j : 35,9 %",
+      "Cours / MM 200 j : 38,4 %",
       "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 19,0 %"
+      "Cours / MM 50 j : 20,6 %"
      ],
      "cons": [
       "PEG : 7,16"
      ]
     },
     {
-     "symbol": "EW",
-     "name": "Edwards Lifesciences Corporation",
+     "symbol": "CBOE",
+     "name": "Cboe Global Markets, Inc.",
      "currency": "USD",
-     "price": 107.88,
-     "score": 0.5614999385797759,
+     "price": 385.5,
+     "score": 0.5481740573789888,
      "verdict": "Achat fort",
      "confidence": "Élevée",
      "pros": [
-      "Cours / MM 200 j : 22,1 %",
+      "Cours / MM 200 j : 26,9 %",
       "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 12,5 %"
+      "Cours / MM 50 j : 15,5 %"
+     ],
+     "cons": [
+      "Cours / actif net : 6,8"
+     ]
+    },
+    {
+     "symbol": "TRGP",
+     "name": "Targa Resources Corp.",
+     "currency": "USD",
+     "price": 313.05,
+     "score": 0.5470327574912361,
+     "verdict": "Achat fort",
+     "confidence": "Élevée",
+     "pros": [
+      "Cours / MM 200 j : 15,8 %",
+      "MM 50 / MM 200 : croisement haussier",
+      "Cours / MM 50 j : 7,6 %"
+     ],
+     "cons": [
+      "Cours / actif net : 17,6",
+      "Dette / capitaux propres : 501 %"
+     ]
+    },
+    {
+     "symbol": "VTRS",
+     "name": "Viatris Inc.",
+     "currency": "USD",
+     "price": 20.55,
+     "score": 0.5463250682989756,
+     "verdict": "Achat fort",
+     "confidence": "Élevée",
+     "pros": [
+      "Cours / MM 200 j : 23,6 %",
+      "MM 50 / MM 200 : croisement haussier",
+      "Cours / MM 50 j : 7,7 %"
+     ],
+     "cons": [
+      "Marge nette : -4,1 %",
+      "Rentabilité des capitaux (ROE) : -4,2 %"
+     ]
+    },
+    {
+     "symbol": "IR",
+     "name": "Ingersoll Rand Inc.",
+     "currency": "USD",
+     "price": 87.25,
+     "score": 0.541102883522053,
+     "verdict": "Achat fort",
+     "confidence": "Élevée",
+     "pros": [
+      "Cours / MM 200 j : 9,0 %",
+      "MM 50 / MM 200 : croisement haussier",
+      "Cours / MM 50 j : 7,7 %"
+     ],
+     "cons": []
+    },
+    {
+     "symbol": "ANET",
+     "name": "Arista Networks, Inc.",
+     "currency": "USD",
+     "price": 193.95,
+     "score": 0.5354017161078202,
+     "verdict": "Achat fort",
+     "confidence": "Élevée",
+     "pros": [
+      "Cours / MM 200 j : 13,3 %",
+      "MM 50 / MM 200 : croisement haussier",
+      "Cours / MM 50 j : 2,7 %"
+     ],
+     "cons": [
+      "Cours / actif net : 14,9",
+      "PER prévisionnel : 32,1"
+     ]
+    },
+    {
+     "symbol": "PLTR",
+     "name": "Palantir Technologies Inc.",
+     "currency": "USD",
+     "price": 183.1386,
+     "score": 0.5244908314020508,
+     "verdict": "Achat fort",
+     "confidence": "Élevée",
+     "pros": [
+      "Cours / MM 200 j : 17,4 %",
+      "MM 50 / MM 200 : croisement haussier",
+      "Cours / MM 50 j : 1,0 %"
+     ],
+     "cons": [
+      "PER prévisionnel : 71,4",
+      "Cours / actif net : 39,3"
+     ]
+    },
+    {
+     "symbol": "EW",
+     "name": "Edwards Lifesciences Corporation",
+     "currency": "USD",
+     "price": 107.625,
+     "score": 0.5045207161878565,
+     "verdict": "Achat fort",
+     "confidence": "Élevée",
+     "pros": [
+      "Cours / MM 200 j : 21,7 %",
+      "MM 50 / MM 200 : croisement haussier",
+      "Cours / MM 50 j : 11,7 %"
      ],
      "cons": [
       "PEG : 9,16",
-      "PER prévisionnel : 31,7"
+      "PER prévisionnel : 31,6"
      ]
     },
     {
      "symbol": "A",
      "name": "Agilent Technologies, Inc.",
      "currency": "USD",
-     "price": 184.95,
-     "score": 0.531674913424839,
-     "verdict": "Achat fort",
+     "price": 184.46,
+     "score": 0.4960460845854918,
+     "verdict": "Achat",
      "confidence": "Élevée",
      "pros": [
-      "Cours / MM 200 j : 30,5 %",
+      "Cours / MM 200 j : 29,9 %",
       "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 5,5 %"
+      "Cours / MM 50 j : 5,1 %"
      ],
      "cons": [
       "PEG : 6,41",
@@ -1480,264 +1910,67 @@
      ]
     },
     {
-     "symbol": "CBOE",
-     "name": "Cboe Global Markets, Inc.",
-     "currency": "USD",
-     "price": 383.52,
-     "score": 0.5285922981091683,
-     "verdict": "Achat fort",
-     "confidence": "Élevée",
-     "pros": [
-      "Cours / MM 200 j : 26,4 %",
-      "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 15,8 %"
-     ],
-     "cons": [
-      "Cours / actif net : 6,8"
-     ]
-    },
-    {
-     "symbol": "HUM",
-     "name": "Humana Inc.",
-     "currency": "USD",
-     "price": 427.56,
-     "score": 0.5263801937505631,
-     "verdict": "Achat fort",
-     "confidence": "Élevée",
-     "pros": [
-      "Cours / MM 200 j : 27,9 %",
-      "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 3,0 %"
-     ],
-     "cons": [
-      "Croissance du BPA : -17,9 %",
-      "Marge nette : 0,8 %"
-     ]
-    },
-    {
-     "symbol": "NUE",
-     "name": "Nucor Corporation",
-     "currency": "USD",
-     "price": 266.56,
-     "score": 0.5233933763654743,
-     "verdict": "Achat fort",
-     "confidence": "Élevée",
-     "pros": [
-      "Cours / MM 200 j : 14,3 %",
-      "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 4,2 %"
-     ],
-     "cons": [
-      "PEG : 3,72"
-     ]
-    },
-    {
      "symbol": "LLY",
      "name": "Eli Lilly and Company",
      "currency": "USD",
-     "price": 1428.54,
-     "score": 0.5161609004710304,
-     "verdict": "Achat fort",
+     "price": 1430.095,
+     "score": 0.49454435916482725,
+     "verdict": "Achat",
      "confidence": "Élevée",
      "pros": [
       "Cours / MM 200 j : 25,7 %",
       "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 8,6 %"
+      "Cours / MM 50 j : 8,4 %"
      ],
      "cons": [
-      "Cours / actif net : 31,6",
+      "Cours / actif net : 31,7",
       "PER prévisionnel : 28,1"
-     ]
-    },
-    {
-     "symbol": "TRGP",
-     "name": "Targa Resources Corp.",
-     "currency": "USD",
-     "price": 309.38,
-     "score": 0.5096539399817952,
-     "verdict": "Achat fort",
-     "confidence": "Élevée",
-     "pros": [
-      "Cours / MM 200 j : 14,6 %",
-      "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 6,5 %"
-     ],
-     "cons": [
-      "Cours / actif net : 17,4",
-      "Dette / capitaux propres : 501 %"
-     ]
-    },
-    {
-     "symbol": "ANET",
-     "name": "Arista Networks, Inc.",
-     "currency": "USD",
-     "price": 191.2,
-     "score": 0.5085668827408991,
-     "verdict": "Achat fort",
-     "confidence": "Élevée",
-     "pros": [
-      "Cours / MM 200 j : 11,9 %",
-      "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 1,2 %"
-     ],
-     "cons": [
-      "Cours / actif net : 14,7",
-      "PER prévisionnel : 31,7"
-     ]
-    },
-    {
-     "symbol": "DIS",
-     "name": "The Walt Disney Company",
-     "currency": "USD",
-     "price": 132.94,
-     "score": 0.4998711695615268,
-     "verdict": "Achat",
-     "confidence": "Élevée",
-     "pros": [
-      "Cours / MM 200 j : 26,4 %",
-      "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 15,5 %"
-     ],
-     "cons": [
-      "Liquidité générale : 0,74",
-      "Achats / ventes (90 j) : 0 / 1"
      ]
     }
    ],
    "eu": [
     {
-     "symbol": "ARGX.BR",
-     "name": "argenx SE",
-     "currency": "EUR",
-     "price": 1092.5,
-     "score": 0.6149416716699232,
-     "verdict": "Achat fort",
-     "confidence": "Élevée",
-     "pros": [
-      "Cours / MM 200 j : 45,2 %",
-      "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 33,0 %"
-     ],
-     "cons": [
-      "Cours / actif net : 9,1",
-      "Recommandation vs il y a 3 mois : 1,93 → 2,07"
-     ]
-    },
-    {
-     "symbol": "ALE.WA",
-     "name": "Allegro.eu S.A.",
-     "currency": "PLN",
-     "price": 71.12,
-     "score": 0.6095730898315789,
-     "verdict": "Achat fort",
-     "confidence": "Élevée",
-     "pros": [
-      "Cours / MM 200 j : 65,8 %",
-      "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 17,9 %"
-     ],
-     "cons": [
-      "PER prévisionnel : 36,1",
-      "Cours / actif net : 6,5"
-     ]
-    },
-    {
-     "symbol": "UCB.BR",
-     "name": "UCB SA",
-     "currency": "EUR",
-     "price": 307,
-     "score": 0.6090981076863768,
-     "verdict": "Achat fort",
-     "confidence": "Élevée",
-     "pros": [
-      "Cours / MM 200 j : 26,7 %",
-      "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 20,7 %"
-     ],
-     "cons": [
-      "Cours / actif net : 5,0"
-     ]
-    },
-    {
-     "symbol": "BAMNB.AS",
-     "name": "Koninklijke BAM Groep nv",
-     "currency": "EUR",
-     "price": 13.92,
-     "score": 0.6026024429066367,
-     "verdict": "Achat fort",
-     "confidence": "Moyenne",
-     "pros": [
-      "Cours / MM 200 j : 26,3 %",
-      "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 11,8 %"
-     ],
-     "cons": [
-      "Liquidité générale : 0,97"
-     ]
-    },
-    {
      "symbol": "EUROB.AT",
      "name": "Eurobank S.A.",
      "currency": "EUR",
-     "price": 4.79,
-     "score": 0.5971447764065811,
+     "price": 4.89,
+     "score": 0.645783782719199,
      "verdict": "Achat fort",
      "confidence": "Élevée",
      "pros": [
-      "Cours / MM 200 j : 14,0 %",
+      "Cours / MM 200 j : 15,5 %",
       "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 4,2 %"
+      "Cours / MM 50 j : 5,7 %"
      ],
      "cons": []
-    },
-    {
-     "symbol": "VZN.SW",
-     "name": "VZ Holding AG",
-     "currency": "CHF",
-     "price": 179.4,
-     "score": 0.5933809080570155,
-     "verdict": "Achat fort",
-     "confidence": "Élevée",
-     "pros": [
-      "Cours / MM 200 j : 12,6 %",
-      "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 6,9 %"
-     ],
-     "cons": [
-      "Force relative 3 mois vs SMI : -5,1 %",
-      "Cours / actif net : 5,9"
-     ]
-    },
-    {
-     "symbol": "GALD.SW",
-     "name": "Galderma Group AG",
-     "currency": "CHF",
-     "price": 195,
-     "score": 0.5918912458096411,
-     "verdict": "Achat fort",
-     "confidence": "Élevée",
-     "pros": [
-      "Cours / MM 200 j : 17,1 %",
-      "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 8,4 %"
-     ],
-     "cons": [
-      "PER prévisionnel : 35,4",
-      "Cours / actif net : 6,7"
-     ]
     },
     {
      "symbol": "VPK.AS",
      "name": "Koninklijke Vopak N.V.",
      "currency": "EUR",
-     "price": 58.4,
-     "score": 0.5887685021653787,
+     "price": 58.05,
+     "score": 0.6119842879234023,
      "verdict": "Achat fort",
      "confidence": "Élevée",
      "pros": [
-      "Cours / MM 200 j : 17,0 %",
+      "Cours / MM 200 j : 21,0 %",
       "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 6,1 %"
+      "Cours / MM 50 j : 9,1 %"
+     ],
+     "cons": []
+    },
+    {
+     "symbol": "TLX.DE",
+     "name": "Talanx AG",
+     "currency": "EUR",
+     "price": 138.9,
+     "score": 0.6009269145302882,
+     "verdict": "Achat fort",
+     "confidence": "Élevée",
+     "pros": [
+      "Cours / MM 200 j : 19,6 %",
+      "MM 50 / MM 200 : croisement haussier",
+      "Cours / MM 50 j : 7,9 %"
      ],
      "cons": []
     },
@@ -1745,32 +1978,119 @@
      "symbol": "SOF.BR",
      "name": "Sofina Société Anonyme",
      "currency": "EUR",
-     "price": 274.6,
-     "score": 0.58625234783707,
+     "price": 275.8,
+     "score": 0.5884492127942688,
      "verdict": "Achat fort",
      "confidence": "Moyenne",
      "pros": [
-      "Cours / MM 200 j : 15,6 %",
+      "Cours / MM 200 j : 15,1 %",
       "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 4,9 %"
+      "Cours / MM 50 j : 4,1 %"
      ],
      "cons": []
     },
     {
-     "symbol": "SAGA-B.ST",
-     "name": "AB Sagax (publ)",
+     "symbol": "ALE.WA",
+     "name": "Allegro.eu S.A.",
+     "currency": "PLN",
+     "price": 70.19,
+     "score": 0.5790923206194802,
+     "verdict": "Achat fort",
+     "confidence": "Élevée",
+     "pros": [
+      "Cours / MM 200 j : 64,4 %",
+      "MM 50 / MM 200 : croisement haussier",
+      "Cours / MM 50 j : 16,4 %"
+     ],
+     "cons": [
+      "PER prévisionnel : 35,6",
+      "Cours / actif net : 6,4"
+     ]
+    },
+    {
+     "symbol": "INDU-C.ST",
+     "name": "AB Industrivärden (publ)",
      "currency": "SEK",
-     "price": 196.5,
-     "score": 0.576219498489531,
+     "price": 537,
+     "score": 0.577946445105016,
      "verdict": "Achat fort",
      "confidence": "Moyenne",
      "pros": [
-      "Cours / MM 200 j : 14,0 %",
+      "Cours / MM 200 j : 5,1 %",
       "MM 50 / MM 200 : croisement haussier",
-      "Cours / MM 50 j : 12,1 %"
+      "Cours / MM 50 j : 3,3 %"
+     ],
+     "cons": []
+    },
+    {
+     "symbol": "VZN.SW",
+     "name": "VZ Holding AG",
+     "currency": "CHF",
+     "price": 178.4,
+     "score": 0.5766419048321655,
+     "verdict": "Achat fort",
+     "confidence": "Élevée",
+     "pros": [
+      "Cours / MM 200 j : 11,9 %",
+      "MM 50 / MM 200 : croisement haussier",
+      "Cours / MM 50 j : 5,9 %"
      ],
      "cons": [
-      "Liquidité générale : 0,12"
+      "Cours / actif net : 5,8",
+      "Liquidité générale : 0,35"
+     ]
+    },
+    {
+     "symbol": "ARGX.BR",
+     "name": "argenx SE",
+     "currency": "EUR",
+     "price": 1099,
+     "score": 0.5736701532520329,
+     "verdict": "Achat fort",
+     "confidence": "Élevée",
+     "pros": [
+      "Cours / MM 200 j : 42,7 %",
+      "MM 50 / MM 200 : croisement haussier",
+      "Cours / MM 50 j : 29,8 %"
+     ],
+     "cons": [
+      "Cours / actif net : 9,2",
+      "Recommandation vs il y a 3 mois : 1,93 → 2,07"
+     ]
+    },
+    {
+     "symbol": "SOON.SW",
+     "name": "Sonova Holding AG",
+     "currency": "CHF",
+     "price": 307.4,
+     "score": 0.5715387330124749,
+     "verdict": "Achat fort",
+     "confidence": "Élevée",
+     "pros": [
+      "Cours / MM 200 j : 36,9 %",
+      "MM 50 / MM 200 : croisement haussier",
+      "Cours / MM 50 j : 9,4 %"
+     ],
+     "cons": [
+      "PEG : 2,82",
+      "Cours / actif net : 6,6"
+     ]
+    },
+    {
+     "symbol": "BAMNB.AS",
+     "name": "Koninklijke BAM Groep nv",
+     "currency": "EUR",
+     "price": 13.91,
+     "score": 0.5706571753118853,
+     "verdict": "Achat fort",
+     "confidence": "Moyenne",
+     "pros": [
+      "Cours / MM 200 j : 25,0 %",
+      "MM 50 / MM 200 : croisement haussier",
+      "Cours / MM 50 j : 10,7 %"
+     ],
+     "cons": [
+      "Liquidité générale : 0,97"
      ]
     }
    ]
@@ -2238,6 +2558,139 @@
      "macro": 0.19332924555920625
     },
     "quick": 0.5536997402637912
+   },
+   {
+    "id": "2026-12-08-VTRS",
+    "symbol": "VTRS",
+    "name": "Viatris Inc.",
+    "zone": "us",
+    "currency": "USD",
+    "qty": 1,
+    "date": "2026-12-08",
+    "quoteDate": "2026-12-08",
+    "price": 20.55,
+    "fxEur": 0.9204999198244569,
+    "indexAt": 7244.52001953125,
+    "score": 0.5463250682989756,
+    "rank": 4,
+    "confidence": "Élevée",
+    "pillars": {
+     "technical": 0.6363636363636364,
+     "trend": 0.9274197870139367,
+     "fundamentals": -0.125,
+     "consensus": 0.4645678244910186,
+     "revisions": 0.7935897435897435,
+     "news": 0.5588563093936069,
+     "congress": null,
+     "macro": -0.04429516079705093
+    },
+    "quick": 0.5949464865725742
+   },
+   {
+    "id": "2026-12-08-IR",
+    "symbol": "IR",
+    "name": "Ingersoll Rand Inc.",
+    "zone": "us",
+    "currency": "USD",
+    "qty": 1,
+    "date": "2026-12-08",
+    "quoteDate": "2026-12-08",
+    "price": 87.25,
+    "fxEur": 0.9204999198244569,
+    "indexAt": 7244.52001953125,
+    "score": 0.541102883522053,
+    "rank": 5,
+    "confidence": "Élevée",
+    "pillars": {
+     "technical": 0.4787878787878788,
+     "trend": 0.8136049124343934,
+     "fundamentals": 0.5625,
+     "consensus": 0.5830689281040318,
+     "revisions": 0.48862423591073906,
+     "news": 0.733944690788705,
+     "congress": null,
+     "macro": -0.04429516079705093
+    },
+    "quick": 0.44745851782455404
+   },
+   {
+    "id": "2026-12-08-PLTR",
+    "symbol": "PLTR",
+    "name": "Palantir Technologies Inc.",
+    "zone": "us",
+    "currency": "USD",
+    "qty": 1,
+    "date": "2026-12-08",
+    "quoteDate": "2026-12-08",
+    "price": 183.1386,
+    "fxEur": 0.920499919824457,
+    "indexAt": 7244.52001953125,
+    "score": 0.5244908314020508,
+    "rank": 7,
+    "confidence": "Élevée",
+    "pillars": {
+     "technical": 0.4666666666666667,
+     "trend": 0.7857812273301767,
+     "fundamentals": 0.5416666666666666,
+     "consensus": 0.8612824323990835,
+     "revisions": 0.6537586159360353,
+     "news": 0.1500400811001189,
+     "congress": null,
+     "macro": -0.04429516079705093
+    },
+    "quick": 0.3775768446786845
+   },
+   {
+    "id": "2026-12-08-TLX.DE",
+    "symbol": "TLX.DE",
+    "name": "Talanx AG",
+    "zone": "eu",
+    "currency": "EUR",
+    "qty": 1,
+    "date": "2026-12-08",
+    "quoteDate": "2026-12-08",
+    "price": 138.9,
+    "fxEur": 1,
+    "indexAt": 653.22998046875,
+    "score": 0.6009269145302882,
+    "rank": 3,
+    "confidence": "Élevée",
+    "pillars": {
+     "technical": 0.5909090909090909,
+     "trend": 0.9946618675996912,
+     "fundamentals": 0.5416666666666666,
+     "consensus": 0.17546091515754036,
+     "revisions": 0.6720834069673579,
+     "news": 0.6842105263157895,
+     "macro": 0.1302041171533798
+    },
+    "quick": 0.5664484068459207
+   },
+   {
+    "id": "2026-12-08-SOON.SW",
+    "symbol": "SOON.SW",
+    "name": "Sonova Holding AG",
+    "zone": "eu",
+    "currency": "CHF",
+    "qty": 1,
+    "date": "2026-12-08",
+    "quoteDate": "2026-12-08",
+    "price": 307.4,
+    "fxEur": 1.0758588042905248,
+    "indexAt": 653.22998046875,
+    "score": 0.5715387330124749,
+    "rank": 9,
+    "confidence": "Élevée",
+    "pillars": {
+     "technical": 0.7727272727272727,
+     "trend": 1,
+     "fundamentals": 0.4166666666666667,
+     "consensus": 0.02371828723216582,
+     "revisions": 0.6951754385964909,
+     "news": 0.10638255776537069,
+     "macro": 0.2543950406620676
+    },
+    "quick": 0.5080278817794912
    }
   ],
   "runs": [
@@ -2265,13 +2718,29 @@
     "investedEur": 8125.447165767337,
     "valueEur": 8075.185870409453,
     "realizedEur": 0
+   },
+   {
+    "date": "2026-12-08",
+    "analysed": 1117,
+    "failed": 0,
+    "bought": [
+     "VTRS",
+     "IR",
+     "PLTR",
+     "TLX.DE",
+     "SOON.SW"
+    ],
+    "sold": [],
+    "investedEur": 8862.875120180082,
+    "valueEur": 8844.349639925302,
+    "realizedEur": 0
    }
   ],
   "snapshot": {
-   "updatedAt": "2026-12-07T23:24:50.488Z",
+   "updatedAt": "2026-12-08T18:40:19.846Z",
    "universe": 1117,
-   "investedEur": 8125.447165767337,
-   "valueEur": 8075.185870409453,
+   "investedEur": 8862.875120180082,
+   "valueEur": 8844.349639925302,
    "realizedEur": 0,
    "positions": [
     {
@@ -2284,14 +2753,14 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 1018.84,
-     "priceNow": 1035.23,
+     "priceNow": 1055.54,
      "costEur": 941.3062078776699,
-     "valueEur": 952.2045259861428,
-     "perf": 0.016086922382317237,
-     "perfEur": 0.01157786702909891,
-     "indexPerf": -0.010213659311424927,
+     "valueEur": 971.6244853715073,
+     "perf": 0.036021357622394,
+     "perfEur": 0.03220872999679347,
+     "indexPerf": -0.0072014940179260245,
      "score": 0.6090741539254073,
-     "nowScore": 0.5952155140633253,
+     "nowScore": 0.5809710211397278,
      "inTop": 0,
      "watch": null
     },
@@ -2305,15 +2774,15 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 429.61,
-     "priceNow": 427.56,
+     "priceNow": 420.145,
      "costEur": 396.91665027514205,
-     "valueEur": 393.26967643000614,
-     "perf": -0.004771769744652099,
-     "perfEur": -0.009188261169209788,
-     "indexPerf": -0.010213659311424927,
+     "valueEur": 386.7434388146464,
+     "perf": -0.022031610064942697,
+     "perfEur": -0.025630598901415613,
+     "indexPerf": -0.0072014940179260245,
      "score": 0.5675437722106961,
-     "nowScore": 0.5263801937505631,
-     "inTop": 4,
+     "nowScore": 0.4889430914746039,
+     "inTop": -1,
      "watch": null
     },
     {
@@ -2326,15 +2795,15 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 371.25,
-     "priceNow": 383.52,
+     "priceNow": 385.5,
      "costEur": 342.9978501772456,
-     "valueEur": 352.7616856217512,
-     "perf": 0.033050505050505,
-     "perfEur": 0.028466170967136106,
-     "indexPerf": -0.010213659311424927,
+     "valueEur": 354.85271909232813,
+     "perf": 0.03838383838383841,
+     "perfEur": 0.0345625166716248,
+     "indexPerf": -0.0072014940179260245,
      "score": 0.5394484488459156,
-     "nowScore": 0.5285922981091683,
-     "inTop": 3,
+     "nowScore": 0.5481740573789888,
+     "inTop": 1,
      "watch": null
     },
     {
@@ -2347,15 +2816,15 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 274.16,
-     "priceNow": 266.56,
+     "priceNow": 261.7525,
      "costEur": 253.29640566893914,
-     "valueEur": 245.18188078674908,
-     "perf": -0.027721038809454424,
-     "perfEur": -0.03203568902116927,
-     "indexPerf": -0.010213659311424927,
+     "valueEur": 240.94315526385117,
+     "perf": -0.04525641960898752,
+     "perfEur": -0.04876993959888165,
+     "indexPerf": -0.0072014940179260245,
      "score": 0.5372219677669564,
-     "nowScore": 0.5233933763654743,
-     "inTop": 5,
+     "nowScore": 0.47716028101535984,
+     "inTop": -1,
      "watch": null
     },
     {
@@ -2368,14 +2837,14 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 673.89,
-     "priceNow": 654.76,
+     "priceNow": 660.4,
      "costEur": 622.6069259419368,
-     "valueEur": 602.248230281857,
-     "perf": -0.02838742227960056,
-     "perfEur": -0.032699115303414406,
-     "indexPerf": -0.010213659311424927,
+     "valueEur": 607.8981470520713,
+     "perf": -0.02001810384484115,
+     "perfEur": -0.0236245025183629,
+     "indexPerf": -0.0072014940179260245,
      "score": 0.5253431066059081,
-     "nowScore": 0.47871911087125146,
+     "nowScore": 0.4943217626749131,
      "inTop": -1,
      "watch": null
     },
@@ -2389,14 +2858,14 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 492.57,
-     "priceNow": 489.66,
+     "priceNow": 491.17,
      "costEur": 455.08539006547034,
-     "valueEur": 450.3892547495481,
-     "perf": -0.005907789755770665,
-     "perfEur": -0.010319239901871224,
-     "indexPerf": -0.010213659311424927,
+     "valueEur": 452.1219456201785,
+     "perf": -0.0028422356213330113,
+     "perfEur": -0.006511842634336129,
+     "indexPerf": -0.0072014940179260245,
      "score": 0.5133962286339736,
-     "nowScore": 0.4355172380283757,
+     "nowScore": 0.4578828764475831,
      "inTop": -1,
      "watch": null
     },
@@ -2410,15 +2879,15 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 107.67,
-     "priceNow": 107.88,
+     "priceNow": 107.625,
      "costEur": 99.47630580089975,
-     "valueEur": 99.22802108071161,
-     "perf": 0.0019504040122595434,
-     "perfEur": -0.0024959181806074593,
-     "indexPerf": -0.010213659311424927,
+     "valueEur": 99.06880387110718,
+     "perf": -0.0004179437169128386,
+     "perfEur": -0.004096472285653463,
+     "indexPerf": -0.0072014940179260245,
      "score": 0.5132668438033976,
-     "nowScore": 0.5614999385797759,
-     "inTop": 1,
+     "nowScore": 0.5045207161878565,
+     "inTop": 7,
      "watch": null
     },
     {
@@ -2431,14 +2900,14 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 465.63,
-     "priceNow": 464.62,
+     "priceNow": 463.36,
      "costEur": 430.1955258667498,
-     "valueEur": 427.35746342714344,
-     "perf": -0.0021691042243840997,
-     "perfEur": -0.006597145411701533,
-     "indexPerf": -0.010213659311424927,
+     "valueEur": 426.52284284986035,
+     "perf": -0.004875115435001964,
+     "perfEur": -0.008537241314841126,
+     "indexPerf": -0.0072014940179260245,
      "score": 0.5089275819026925,
-     "nowScore": 0.4520327784411807,
+     "nowScore": 0.4146938849809511,
      "inTop": -1,
      "watch": null
     },
@@ -2452,15 +2921,15 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 196.05,
-     "priceNow": 191.2,
+     "priceNow": 193.95,
      "costEur": 181.1305818915798,
-     "valueEur": 175.86575482602947,
-     "perf": -0.024738587095128883,
-     "perfEur": -0.02906647243424476,
-     "indexPerf": -0.010213659311424927,
+     "valueEur": 178.5309594499534,
+     "perf": -0.010711553175210553,
+     "perfEur": -0.014352200575286966,
+     "indexPerf": -0.0072014940179260245,
      "score": 0.5086274592053606,
-     "nowScore": 0.5085668827408991,
-     "inTop": 8,
+     "nowScore": 0.5354017161078202,
+     "inTop": 5,
      "watch": null
     },
     {
@@ -2473,15 +2942,15 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 184.37,
-     "priceNow": 184.95,
+     "priceNow": 184.46,
      "costEur": 170.33943067253543,
-     "valueEur": 170.11700499515769,
-     "perf": 0.003145848022997111,
-     "perfEur": -0.0013057791522465,
-     "indexPerf": -0.010213659311424927,
+     "valueEur": 169.79541521081933,
+     "perf": 0.0004881488311547777,
+     "perfEur": -0.003193714218535426,
+     "indexPerf": -0.0072014940179260245,
      "score": 0.5039848979508083,
-     "nowScore": 0.531674913424839,
-     "inTop": 2,
+     "nowScore": 0.4960460845854918,
+     "inTop": 8,
      "watch": null
     },
     {
@@ -2494,15 +2963,15 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 56,
-     "priceNow": 58.4,
+     "priceNow": 58.05,
      "costEur": 56,
-     "valueEur": 58.4,
-     "perf": 0.04285714285714293,
-     "perfEur": 0.04285714285714293,
-     "indexPerf": 0,
+     "valueEur": 58.05,
+     "perf": 0.03660714285714284,
+     "perfEur": 0.03660714285714284,
+     "indexPerf": -0.005132493515827785,
      "score": 0.656844972080515,
-     "nowScore": 0.5887685021653787,
-     "inTop": 7,
+     "nowScore": 0.6119842879234023,
+     "inTop": 1,
      "watch": null
     },
     {
@@ -2515,15 +2984,15 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 310.4,
-     "priceNow": 307,
+     "priceNow": 309.7,
      "costEur": 310.4,
-     "valueEur": 307,
-     "perf": -0.010953608247422641,
-     "perfEur": -0.010953608247422641,
-     "indexPerf": 0,
+     "valueEur": 309.7,
+     "perf": -0.0022551546391752497,
+     "perfEur": -0.0022551546391752497,
+     "indexPerf": -0.005132493515827785,
      "score": 0.6458693607083547,
-     "nowScore": 0.6090981076863768,
-     "inTop": 2,
+     "nowScore": 0.5574272920317637,
+     "inTop": -1,
      "watch": null
     },
     {
@@ -2536,15 +3005,15 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 1112.5,
-     "priceNow": 1092.5,
+     "priceNow": 1099,
      "costEur": 1112.5,
-     "valueEur": 1092.5,
-     "perf": -0.017977528089887618,
-     "perfEur": -0.017977528089887618,
-     "indexPerf": 0,
+     "valueEur": 1099,
+     "perf": -0.012134831460674178,
+     "perfEur": -0.012134831460674178,
+     "indexPerf": -0.005132493515827785,
      "score": 0.6275861478217034,
-     "nowScore": 0.6149416716699232,
-     "inTop": 0,
+     "nowScore": 0.5736701532520329,
+     "inTop": 7,
      "watch": null
     },
     {
@@ -2557,15 +3026,15 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 70.1,
-     "priceNow": 71.12,
+     "priceNow": 70.19,
      "costEur": 15.790422129116546,
-     "valueEur": 16.073151824840615,
-     "perf": 0.014550641940085818,
-     "perfEur": 0.017905138533486964,
-     "indexPerf": 0,
+     "valueEur": 15.761345519053288,
+     "perf": 0.001283880171184082,
+     "perfEur": -0.001841408027315694,
+     "indexPerf": -0.005132493515827785,
      "score": 0.6105290413161383,
-     "nowScore": 0.6095730898315789,
-     "inTop": 1,
+     "nowScore": 0.5790923206194802,
+     "inTop": 4,
      "watch": null
     },
     {
@@ -2578,15 +3047,15 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 14,
-     "priceNow": 13.92,
+     "priceNow": 13.91,
      "costEur": 14,
-     "valueEur": 13.92,
-     "perf": -0.005714285714285672,
-     "perfEur": -0.005714285714285672,
-     "indexPerf": 0,
+     "valueEur": 13.91,
+     "perf": -0.00642857142857145,
+     "perfEur": -0.00642857142857145,
+     "indexPerf": -0.005132493515827785,
      "score": 0.6087111302938024,
-     "nowScore": 0.6026024429066367,
-     "inTop": 3,
+     "nowScore": 0.5706571753118853,
+     "inTop": 9,
      "watch": null
     },
     {
@@ -2599,15 +3068,15 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 196.5,
-     "priceNow": 195,
+     "priceNow": 193.8,
      "costEur": 212.86967825804354,
-     "valueEur": 210.41046225560015,
-     "perf": -0.007633587786259555,
-     "perfEur": -0.011552683419111864,
-     "indexPerf": 0,
+     "valueEur": 208.50143627150374,
+     "perf": -0.013740458015267132,
+     "perfEur": -0.02052073372913432,
+     "indexPerf": -0.005132493515827785,
      "score": 0.608364875940963,
-     "nowScore": 0.5918912458096411,
-     "inTop": 6,
+     "nowScore": 0.5613239290017015,
+     "inTop": -1,
      "watch": null
     },
     {
@@ -2620,15 +3089,15 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 4.819,
-     "priceNow": 4.79,
+     "priceNow": 4.89,
      "costEur": 4.819,
-     "valueEur": 4.79,
-     "perf": -0.006017846026146523,
-     "perfEur": -0.006017846026146523,
-     "indexPerf": 0,
+     "valueEur": 4.89,
+     "perf": 0.014733347167461996,
+     "perfEur": 0.014733347167461996,
+     "indexPerf": -0.005132493515827785,
      "score": 0.6025513158182106,
-     "nowScore": 0.5971447764065811,
-     "inTop": 4,
+     "nowScore": 0.645783782719199,
+     "inTop": 0,
      "watch": null
     },
     {
@@ -2641,15 +3110,15 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 276.6,
-     "priceNow": 274.6,
+     "priceNow": 275.8,
      "costEur": 276.6,
-     "valueEur": 274.6,
-     "perf": -0.007230657989877098,
-     "perfEur": -0.007230657989877098,
-     "indexPerf": 0,
+     "valueEur": 275.8,
+     "perf": -0.002892263195950817,
+     "perfEur": -0.002892263195950817,
+     "indexPerf": -0.005132493515827785,
      "score": 0.5938389434630662,
-     "nowScore": 0.58625234783707,
-     "inTop": 8,
+     "nowScore": 0.5884492127942688,
+     "inTop": 3,
      "watch": null
     },
     {
@@ -2662,15 +3131,15 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 195.3,
-     "priceNow": 196.5,
+     "priceNow": 197.8,
      "costEur": 17.415621625333177,
-     "valueEur": 17.51463340936378,
-     "perf": 0.006144393241167334,
-     "perfEur": 0.005685228248561325,
-     "indexPerf": 0,
+     "valueEur": 17.588225669917556,
+     "perf": 0.01280081925243226,
+     "perfEur": 0.009910874747835807,
+     "indexPerf": -0.005132493515827785,
      "score": 0.5823281858766968,
-     "nowScore": 0.576219498489531,
-     "inTop": 9,
+     "nowScore": 0.5647843574854848,
+     "inTop": -1,
      "watch": null
     },
     {
@@ -2683,15 +3152,15 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 532.8,
-     "priceNow": 538.8,
+     "priceNow": 537,
      "costEur": 47.511741945609394,
-     "valueEur": 48.02485740949213,
-     "perf": 0.011261261261261257,
-     "perfEur": 0.01079976112999903,
-     "indexPerf": 0,
+     "valueEur": 47.74963187434644,
+     "perf": 0.007882882882882969,
+     "perfEur": 0.005006971308469055,
+     "indexPerf": -0.005132493515827785,
      "score": 0.5763611905377588,
-     "nowScore": 0.5687745949117626,
-     "inTop": -1,
+     "nowScore": 0.577946445105016,
+     "inTop": 5,
      "watch": null
     },
     {
@@ -2704,14 +3173,14 @@
      "date": "2026-12-06",
      "quoteDate": "2026-12-04",
      "price": 270.37,
-     "priceNow": 270.64,
+     "priceNow": 270.465,
      "costEur": 249.79482492234854,
-     "valueEur": 248.93466467634215,
-     "perf": 0.0009986315049745897,
-     "perfEur": -0.0034434670384936306,
-     "indexPerf": -0.010213659311424927,
+     "valueEur": 248.96301081532172,
+     "perf": 0.0003513703443427385,
+     "perfEur": -0.003329989351402274,
+     "indexPerf": -0.0072014940179260245,
      "score": 0.5068707516266359,
-     "nowScore": 0.49883476932027304,
+     "nowScore": 0.44409833691593464,
      "inTop": -1,
      "watch": null
     },
@@ -2725,15 +3194,15 @@
      "date": "2026-12-07",
      "quoteDate": "2026-12-07",
      "price": 1428.54,
-     "priceNow": 1428.54,
+     "priceNow": 1430.095,
      "costEur": 1313.9710533429716,
-     "valueEur": 1313.9710533429716,
-     "perf": 0,
-     "perfEur": 0,
-     "indexPerf": 0,
+     "valueEur": 1316.4023328413568,
+     "perf": 0.0010885239475268982,
+     "perfEur": 0.001850329573242604,
+     "indexPerf": 0.0030432479916862043,
      "score": 0.5161609004710304,
-     "nowScore": 0.5161609004710304,
-     "inTop": 6,
+     "nowScore": 0.49454435916482725,
+     "inTop": 9,
      "watch": null
     },
     {
@@ -2746,15 +3215,15 @@
      "date": "2026-12-07",
      "quoteDate": "2026-12-07",
      "price": 309.38,
-     "priceNow": 309.38,
+     "priceNow": 313.05,
      "costEur": 284.5677156280178,
-     "valueEur": 284.5677156280178,
-     "perf": 0,
-     "perfEur": 0,
-     "indexPerf": 0,
+     "valueEur": 288.16249990104626,
+     "perf": 0.011862434546512368,
+     "perfEur": 0.012632438873450669,
+     "indexPerf": 0.0030432479916862043,
      "score": 0.5096539399817952,
-     "nowScore": 0.5096539399817952,
-     "inTop": 7,
+     "nowScore": 0.5470327574912361,
+     "inTop": 2,
      "watch": null
     },
     {
@@ -2767,15 +3236,15 @@
      "date": "2026-12-07",
      "quoteDate": "2026-12-07",
      "price": 132.94,
-     "priceNow": 132.94,
+     "priceNow": 132.98,
      "costEur": 122.2782084025751,
-     "valueEur": 122.2782084025751,
-     "perf": 0,
-     "perfEur": 0,
-     "indexPerf": 0,
+     "valueEur": 122.40807933825627,
+     "perf": 0.00030088761847446577,
+     "perfEur": 0.0010620938708358896,
+     "indexPerf": 0.0030432479916862043,
      "score": 0.4998711695615268,
-     "nowScore": 0.4998711695615268,
-     "inTop": 9,
+     "nowScore": 0.46955643952080955,
+     "inTop": -1,
      "watch": null
     },
     {
@@ -2788,20 +3257,190 @@
      "date": "2026-12-07",
      "quoteDate": "2026-12-04",
      "price": 179.4,
-     "priceNow": 179.4,
+     "priceNow": 178.4,
      "costEur": 193.57762527515214,
-     "valueEur": 193.57762527515214,
+     "valueEur": 191.93321068542963,
+     "perf": -0.005574136008918651,
+     "perfEur": -0.008494858780218717,
+     "indexPerf": -0.005132493515827785,
+     "score": 0.5933809080570155,
+     "nowScore": 0.5766419048321655,
+     "inTop": 6,
+     "watch": null
+    },
+    {
+     "id": "2026-12-08-VTRS",
+     "symbol": "VTRS",
+     "name": "Viatris Inc.",
+     "zone": "us",
+     "currency": "USD",
+     "qty": 1,
+     "date": "2026-12-08",
+     "quoteDate": "2026-12-08",
+     "price": 20.55,
+     "priceNow": 20.55,
+     "costEur": 18.91627335239259,
+     "valueEur": 18.91627335239259,
      "perf": 0,
      "perfEur": 0,
      "indexPerf": 0,
-     "score": 0.5933809080570155,
-     "nowScore": 0.5933809080570155,
-     "inTop": 5,
+     "score": 0.5463250682989756,
+     "nowScore": 0.5463250682989756,
+     "inTop": 3,
+     "watch": null
+    },
+    {
+     "id": "2026-12-08-IR",
+     "symbol": "IR",
+     "name": "Ingersoll Rand Inc.",
+     "zone": "us",
+     "currency": "USD",
+     "qty": 1,
+     "date": "2026-12-08",
+     "quoteDate": "2026-12-08",
+     "price": 87.25,
+     "priceNow": 87.25,
+     "costEur": 80.31361800468386,
+     "valueEur": 80.31361800468386,
+     "perf": 0,
+     "perfEur": 0,
+     "indexPerf": 0,
+     "score": 0.541102883522053,
+     "nowScore": 0.541102883522053,
+     "inTop": 4,
+     "watch": null
+    },
+    {
+     "id": "2026-12-08-PLTR",
+     "symbol": "PLTR",
+     "name": "Palantir Technologies Inc.",
+     "zone": "us",
+     "currency": "USD",
+     "qty": 1,
+     "date": "2026-12-08",
+     "quoteDate": "2026-12-08",
+     "price": 183.1386,
+     "priceNow": 183.1386,
+     "costEur": 168.5790666167633,
+     "valueEur": 168.5790666167633,
+     "perf": 0,
+     "perfEur": 0,
+     "indexPerf": 0,
+     "score": 0.5244908314020508,
+     "nowScore": 0.5244908314020508,
+     "inTop": 6,
+     "watch": null
+    },
+    {
+     "id": "2026-12-08-TLX.DE",
+     "symbol": "TLX.DE",
+     "name": "Talanx AG",
+     "zone": "eu",
+     "currency": "EUR",
+     "qty": 1,
+     "date": "2026-12-08",
+     "quoteDate": "2026-12-08",
+     "price": 138.9,
+     "priceNow": 138.9,
+     "costEur": 138.9,
+     "valueEur": 138.9,
+     "perf": 0,
+     "perfEur": 0,
+     "indexPerf": 0,
+     "score": 0.6009269145302882,
+     "nowScore": 0.6009269145302882,
+     "inTop": 2,
+     "watch": null
+    },
+    {
+     "id": "2026-12-08-SOON.SW",
+     "symbol": "SOON.SW",
+     "name": "Sonova Holding AG",
+     "zone": "eu",
+     "currency": "CHF",
+     "qty": 1,
+     "date": "2026-12-08",
+     "quoteDate": "2026-12-08",
+     "price": 307.4,
+     "priceNow": 307.4,
+     "costEur": 330.7189964389073,
+     "valueEur": 330.7189964389073,
+     "perf": 0,
+     "perfEur": 0,
+     "indexPerf": 0,
+     "score": 0.5715387330124749,
+     "nowScore": 0.5715387330124749,
+     "inTop": 8,
      "watch": null
     }
    ],
    "closed": [],
    "journal": [
+    {
+     "date": "2026-12-08",
+     "quoteDate": "2026-12-08",
+     "side": "buy",
+     "symbol": "IR",
+     "name": "Ingersoll Rand Inc.",
+     "zone": "us",
+     "currency": "USD",
+     "qty": 1,
+     "price": 87.25,
+     "amountEur": 80.31361800468386,
+     "note": "n° 5 des meilleures convictions · note 77/100 · confiance élevée"
+    },
+    {
+     "date": "2026-12-08",
+     "quoteDate": "2026-12-08",
+     "side": "buy",
+     "symbol": "PLTR",
+     "name": "Palantir Technologies Inc.",
+     "zone": "us",
+     "currency": "USD",
+     "qty": 1,
+     "price": 183.1386,
+     "amountEur": 168.5790666167633,
+     "note": "n° 7 des meilleures convictions · note 76/100 · confiance élevée"
+    },
+    {
+     "date": "2026-12-08",
+     "quoteDate": "2026-12-08",
+     "side": "buy",
+     "symbol": "SOON.SW",
+     "name": "Sonova Holding AG",
+     "zone": "eu",
+     "currency": "CHF",
+     "qty": 1,
+     "price": 307.4,
+     "amountEur": 330.7189964389073,
+     "note": "n° 9 des meilleures convictions · note 79/100 · confiance élevée"
+    },
+    {
+     "date": "2026-12-08",
+     "quoteDate": "2026-12-08",
+     "side": "buy",
+     "symbol": "TLX.DE",
+     "name": "Talanx AG",
+     "zone": "eu",
+     "currency": "EUR",
+     "qty": 1,
+     "price": 138.9,
+     "amountEur": 138.9,
+     "note": "n° 3 des meilleures convictions · note 80/100 · confiance élevée"
+    },
+    {
+     "date": "2026-12-08",
+     "quoteDate": "2026-12-08",
+     "side": "buy",
+     "symbol": "VTRS",
+     "name": "Viatris Inc.",
+     "zone": "us",
+     "currency": "USD",
+     "qty": 1,
+     "price": 20.55,
+     "amountEur": 18.91627335239259,
+     "note": "n° 4 des meilleures convictions · note 77/100 · confiance élevée"
+    },
     {
      "date": "2026-12-07",
      "quoteDate": "2026-12-07",
@@ -3139,22 +3778,29 @@
     {
      "date": "2026-12-07",
      "investedEur": 8125.447165767337,
-     "valueEur": 8098.8043346827435,
+     "valueEur": 8095.570503861661,
      "realizedEur": 0,
-     "gainEur": -26.642831084593126
+     "gainEur": -29.876661905675974
+    },
+    {
+     "date": "2026-12-08",
+     "investedEur": 8862.875120180082,
+     "valueEur": 8844.596692107885,
+     "realizedEur": 0,
+     "gainEur": -18.27842807219713
     }
    ],
    "periods": [
     {
      "id": "1d",
      "label": "1 jour",
-     "from": "2026-12-04",
+     "from": "2026-12-07",
      "partial": false,
-     "gainEur": -26.642831084593126,
-     "pct": -0.0032789372130607015,
+     "gainEur": 11.598233833478844,
+     "pct": 0.0013086310792161068,
      "index": {
-      "us": -0.010213659311424927,
-      "eu": 0
+      "us": 0.0030432479916862043,
+      "eu": -0.0026870788742821006
      }
     },
     {
@@ -3162,11 +3808,11 @@
      "label": "1 mois",
      "from": "2026-12-04",
      "partial": true,
-     "gainEur": -26.642831084593126,
-     "pct": -0.0032789372130607015,
+     "gainEur": -18.27842807219713,
+     "pct": -0.0021518814824129954,
      "index": {
-      "us": -0.010213659311424927,
-      "eu": 0
+      "us": -0.0072014940179260245,
+      "eu": -0.005132493515827785
      }
     },
     {
@@ -3174,11 +3820,11 @@
      "label": "3 mois",
      "from": "2026-12-04",
      "partial": true,
-     "gainEur": -26.642831084593126,
-     "pct": -0.0032789372130607015,
+     "gainEur": -18.27842807219713,
+     "pct": -0.0021518814824129954,
      "index": {
-      "us": -0.010213659311424927,
-      "eu": 0
+      "us": -0.0072014940179260245,
+      "eu": -0.005132493515827785
      }
     },
     {
@@ -3186,11 +3832,11 @@
      "label": "6 mois",
      "from": "2026-12-04",
      "partial": true,
-     "gainEur": -26.642831084593126,
-     "pct": -0.0032789372130607015,
+     "gainEur": -18.27842807219713,
+     "pct": -0.0021518814824129954,
      "index": {
-      "us": -0.010213659311424927,
-      "eu": 0
+      "us": -0.0072014940179260245,
+      "eu": -0.005132493515827785
      }
     },
     {
@@ -3198,11 +3844,11 @@
      "label": "1 an",
      "from": "2026-12-04",
      "partial": true,
-     "gainEur": -26.642831084593126,
-     "pct": -0.0032789372130607015,
+     "gainEur": -18.27842807219713,
+     "pct": -0.0021518814824129954,
      "index": {
-      "us": -0.010213659311424927,
-      "eu": 0
+      "us": -0.0072014940179260245,
+      "eu": -0.005132493515827785
      }
     }
    ],
@@ -3212,49 +3858,153 @@
       "symbol": "REGN",
       "name": "Regeneron Pharmaceuticals, Inc.",
       "currency": "USD",
-      "price": 1035.23,
-      "score": 0.5952155140633253,
+      "price": 1055.54,
+      "score": 0.5809710211397278,
       "verdict": "Achat fort",
       "confidence": "Élevée",
       "pros": [
-       "Cours / MM 200 j : 35,9 %",
+       "Cours / MM 200 j : 38,4 %",
        "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 19,0 %"
+       "Cours / MM 50 j : 20,6 %"
       ],
       "cons": [
        "PEG : 7,16"
       ]
      },
      {
-      "symbol": "EW",
-      "name": "Edwards Lifesciences Corporation",
+      "symbol": "CBOE",
+      "name": "Cboe Global Markets, Inc.",
       "currency": "USD",
-      "price": 107.88,
-      "score": 0.5614999385797759,
+      "price": 385.5,
+      "score": 0.5481740573789888,
       "verdict": "Achat fort",
       "confidence": "Élevée",
       "pros": [
-       "Cours / MM 200 j : 22,1 %",
+       "Cours / MM 200 j : 26,9 %",
        "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 12,5 %"
+       "Cours / MM 50 j : 15,5 %"
+      ],
+      "cons": [
+       "Cours / actif net : 6,8"
+      ]
+     },
+     {
+      "symbol": "TRGP",
+      "name": "Targa Resources Corp.",
+      "currency": "USD",
+      "price": 313.05,
+      "score": 0.5470327574912361,
+      "verdict": "Achat fort",
+      "confidence": "Élevée",
+      "pros": [
+       "Cours / MM 200 j : 15,8 %",
+       "MM 50 / MM 200 : croisement haussier",
+       "Cours / MM 50 j : 7,6 %"
+      ],
+      "cons": [
+       "Cours / actif net : 17,6",
+       "Dette / capitaux propres : 501 %"
+      ]
+     },
+     {
+      "symbol": "VTRS",
+      "name": "Viatris Inc.",
+      "currency": "USD",
+      "price": 20.55,
+      "score": 0.5463250682989756,
+      "verdict": "Achat fort",
+      "confidence": "Élevée",
+      "pros": [
+       "Cours / MM 200 j : 23,6 %",
+       "MM 50 / MM 200 : croisement haussier",
+       "Cours / MM 50 j : 7,7 %"
+      ],
+      "cons": [
+       "Marge nette : -4,1 %",
+       "Rentabilité des capitaux (ROE) : -4,2 %"
+      ]
+     },
+     {
+      "symbol": "IR",
+      "name": "Ingersoll Rand Inc.",
+      "currency": "USD",
+      "price": 87.25,
+      "score": 0.541102883522053,
+      "verdict": "Achat fort",
+      "confidence": "Élevée",
+      "pros": [
+       "Cours / MM 200 j : 9,0 %",
+       "MM 50 / MM 200 : croisement haussier",
+       "Cours / MM 50 j : 7,7 %"
+      ],
+      "cons": []
+     },
+     {
+      "symbol": "ANET",
+      "name": "Arista Networks, Inc.",
+      "currency": "USD",
+      "price": 193.95,
+      "score": 0.5354017161078202,
+      "verdict": "Achat fort",
+      "confidence": "Élevée",
+      "pros": [
+       "Cours / MM 200 j : 13,3 %",
+       "MM 50 / MM 200 : croisement haussier",
+       "Cours / MM 50 j : 2,7 %"
+      ],
+      "cons": [
+       "Cours / actif net : 14,9",
+       "PER prévisionnel : 32,1"
+      ]
+     },
+     {
+      "symbol": "PLTR",
+      "name": "Palantir Technologies Inc.",
+      "currency": "USD",
+      "price": 183.1386,
+      "score": 0.5244908314020508,
+      "verdict": "Achat fort",
+      "confidence": "Élevée",
+      "pros": [
+       "Cours / MM 200 j : 17,4 %",
+       "MM 50 / MM 200 : croisement haussier",
+       "Cours / MM 50 j : 1,0 %"
+      ],
+      "cons": [
+       "PER prévisionnel : 71,4",
+       "Cours / actif net : 39,3"
+      ]
+     },
+     {
+      "symbol": "EW",
+      "name": "Edwards Lifesciences Corporation",
+      "currency": "USD",
+      "price": 107.625,
+      "score": 0.5045207161878565,
+      "verdict": "Achat fort",
+      "confidence": "Élevée",
+      "pros": [
+       "Cours / MM 200 j : 21,7 %",
+       "MM 50 / MM 200 : croisement haussier",
+       "Cours / MM 50 j : 11,7 %"
       ],
       "cons": [
        "PEG : 9,16",
-       "PER prévisionnel : 31,7"
+       "PER prévisionnel : 31,6"
       ]
      },
      {
       "symbol": "A",
       "name": "Agilent Technologies, Inc.",
       "currency": "USD",
-      "price": 184.95,
-      "score": 0.531674913424839,
-      "verdict": "Achat fort",
+      "price": 184.46,
+      "score": 0.4960460845854918,
+      "verdict": "Achat",
       "confidence": "Élevée",
       "pros": [
-       "Cours / MM 200 j : 30,5 %",
+       "Cours / MM 200 j : 29,9 %",
        "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 5,5 %"
+       "Cours / MM 50 j : 5,1 %"
       ],
       "cons": [
        "PEG : 6,41",
@@ -3262,264 +4012,67 @@
       ]
      },
      {
-      "symbol": "CBOE",
-      "name": "Cboe Global Markets, Inc.",
-      "currency": "USD",
-      "price": 383.52,
-      "score": 0.5285922981091683,
-      "verdict": "Achat fort",
-      "confidence": "Élevée",
-      "pros": [
-       "Cours / MM 200 j : 26,4 %",
-       "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 15,8 %"
-      ],
-      "cons": [
-       "Cours / actif net : 6,8"
-      ]
-     },
-     {
-      "symbol": "HUM",
-      "name": "Humana Inc.",
-      "currency": "USD",
-      "price": 427.56,
-      "score": 0.5263801937505631,
-      "verdict": "Achat fort",
-      "confidence": "Élevée",
-      "pros": [
-       "Cours / MM 200 j : 27,9 %",
-       "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 3,0 %"
-      ],
-      "cons": [
-       "Croissance du BPA : -17,9 %",
-       "Marge nette : 0,8 %"
-      ]
-     },
-     {
-      "symbol": "NUE",
-      "name": "Nucor Corporation",
-      "currency": "USD",
-      "price": 266.56,
-      "score": 0.5233933763654743,
-      "verdict": "Achat fort",
-      "confidence": "Élevée",
-      "pros": [
-       "Cours / MM 200 j : 14,3 %",
-       "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 4,2 %"
-      ],
-      "cons": [
-       "PEG : 3,72"
-      ]
-     },
-     {
       "symbol": "LLY",
       "name": "Eli Lilly and Company",
       "currency": "USD",
-      "price": 1428.54,
-      "score": 0.5161609004710304,
-      "verdict": "Achat fort",
+      "price": 1430.095,
+      "score": 0.49454435916482725,
+      "verdict": "Achat",
       "confidence": "Élevée",
       "pros": [
        "Cours / MM 200 j : 25,7 %",
        "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 8,6 %"
+       "Cours / MM 50 j : 8,4 %"
       ],
       "cons": [
-       "Cours / actif net : 31,6",
+       "Cours / actif net : 31,7",
        "PER prévisionnel : 28,1"
-      ]
-     },
-     {
-      "symbol": "TRGP",
-      "name": "Targa Resources Corp.",
-      "currency": "USD",
-      "price": 309.38,
-      "score": 0.5096539399817952,
-      "verdict": "Achat fort",
-      "confidence": "Élevée",
-      "pros": [
-       "Cours / MM 200 j : 14,6 %",
-       "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 6,5 %"
-      ],
-      "cons": [
-       "Cours / actif net : 17,4",
-       "Dette / capitaux propres : 501 %"
-      ]
-     },
-     {
-      "symbol": "ANET",
-      "name": "Arista Networks, Inc.",
-      "currency": "USD",
-      "price": 191.2,
-      "score": 0.5085668827408991,
-      "verdict": "Achat fort",
-      "confidence": "Élevée",
-      "pros": [
-       "Cours / MM 200 j : 11,9 %",
-       "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 1,2 %"
-      ],
-      "cons": [
-       "Cours / actif net : 14,7",
-       "PER prévisionnel : 31,7"
-      ]
-     },
-     {
-      "symbol": "DIS",
-      "name": "The Walt Disney Company",
-      "currency": "USD",
-      "price": 132.94,
-      "score": 0.4998711695615268,
-      "verdict": "Achat",
-      "confidence": "Élevée",
-      "pros": [
-       "Cours / MM 200 j : 26,4 %",
-       "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 15,5 %"
-      ],
-      "cons": [
-       "Liquidité générale : 0,74",
-       "Achats / ventes (90 j) : 0 / 1"
       ]
      }
     ],
     "eu": [
      {
-      "symbol": "ARGX.BR",
-      "name": "argenx SE",
-      "currency": "EUR",
-      "price": 1092.5,
-      "score": 0.6149416716699232,
-      "verdict": "Achat fort",
-      "confidence": "Élevée",
-      "pros": [
-       "Cours / MM 200 j : 45,2 %",
-       "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 33,0 %"
-      ],
-      "cons": [
-       "Cours / actif net : 9,1",
-       "Recommandation vs il y a 3 mois : 1,93 → 2,07"
-      ]
-     },
-     {
-      "symbol": "ALE.WA",
-      "name": "Allegro.eu S.A.",
-      "currency": "PLN",
-      "price": 71.12,
-      "score": 0.6095730898315789,
-      "verdict": "Achat fort",
-      "confidence": "Élevée",
-      "pros": [
-       "Cours / MM 200 j : 65,8 %",
-       "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 17,9 %"
-      ],
-      "cons": [
-       "PER prévisionnel : 36,1",
-       "Cours / actif net : 6,5"
-      ]
-     },
-     {
-      "symbol": "UCB.BR",
-      "name": "UCB SA",
-      "currency": "EUR",
-      "price": 307,
-      "score": 0.6090981076863768,
-      "verdict": "Achat fort",
-      "confidence": "Élevée",
-      "pros": [
-       "Cours / MM 200 j : 26,7 %",
-       "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 20,7 %"
-      ],
-      "cons": [
-       "Cours / actif net : 5,0"
-      ]
-     },
-     {
-      "symbol": "BAMNB.AS",
-      "name": "Koninklijke BAM Groep nv",
-      "currency": "EUR",
-      "price": 13.92,
-      "score": 0.6026024429066367,
-      "verdict": "Achat fort",
-      "confidence": "Moyenne",
-      "pros": [
-       "Cours / MM 200 j : 26,3 %",
-       "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 11,8 %"
-      ],
-      "cons": [
-       "Liquidité générale : 0,97"
-      ]
-     },
-     {
       "symbol": "EUROB.AT",
       "name": "Eurobank S.A.",
       "currency": "EUR",
-      "price": 4.79,
-      "score": 0.5971447764065811,
+      "price": 4.89,
+      "score": 0.645783782719199,
       "verdict": "Achat fort",
       "confidence": "Élevée",
       "pros": [
-       "Cours / MM 200 j : 14,0 %",
+       "Cours / MM 200 j : 15,5 %",
        "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 4,2 %"
+       "Cours / MM 50 j : 5,7 %"
       ],
       "cons": []
-     },
-     {
-      "symbol": "VZN.SW",
-      "name": "VZ Holding AG",
-      "currency": "CHF",
-      "price": 179.4,
-      "score": 0.5933809080570155,
-      "verdict": "Achat fort",
-      "confidence": "Élevée",
-      "pros": [
-       "Cours / MM 200 j : 12,6 %",
-       "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 6,9 %"
-      ],
-      "cons": [
-       "Force relative 3 mois vs SMI : -5,1 %",
-       "Cours / actif net : 5,9"
-      ]
-     },
-     {
-      "symbol": "GALD.SW",
-      "name": "Galderma Group AG",
-      "currency": "CHF",
-      "price": 195,
-      "score": 0.5918912458096411,
-      "verdict": "Achat fort",
-      "confidence": "Élevée",
-      "pros": [
-       "Cours / MM 200 j : 17,1 %",
-       "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 8,4 %"
-      ],
-      "cons": [
-       "PER prévisionnel : 35,4",
-       "Cours / actif net : 6,7"
-      ]
      },
      {
       "symbol": "VPK.AS",
       "name": "Koninklijke Vopak N.V.",
       "currency": "EUR",
-      "price": 58.4,
-      "score": 0.5887685021653787,
+      "price": 58.05,
+      "score": 0.6119842879234023,
       "verdict": "Achat fort",
       "confidence": "Élevée",
       "pros": [
-       "Cours / MM 200 j : 17,0 %",
+       "Cours / MM 200 j : 21,0 %",
        "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 6,1 %"
+       "Cours / MM 50 j : 9,1 %"
+      ],
+      "cons": []
+     },
+     {
+      "symbol": "TLX.DE",
+      "name": "Talanx AG",
+      "currency": "EUR",
+      "price": 138.9,
+      "score": 0.6009269145302882,
+      "verdict": "Achat fort",
+      "confidence": "Élevée",
+      "pros": [
+       "Cours / MM 200 j : 19,6 %",
+       "MM 50 / MM 200 : croisement haussier",
+       "Cours / MM 50 j : 7,9 %"
       ],
       "cons": []
      },
@@ -3527,32 +4080,119 @@
       "symbol": "SOF.BR",
       "name": "Sofina Société Anonyme",
       "currency": "EUR",
-      "price": 274.6,
-      "score": 0.58625234783707,
+      "price": 275.8,
+      "score": 0.5884492127942688,
       "verdict": "Achat fort",
       "confidence": "Moyenne",
       "pros": [
-       "Cours / MM 200 j : 15,6 %",
+       "Cours / MM 200 j : 15,1 %",
        "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 4,9 %"
+       "Cours / MM 50 j : 4,1 %"
       ],
       "cons": []
      },
      {
-      "symbol": "SAGA-B.ST",
-      "name": "AB Sagax (publ)",
+      "symbol": "ALE.WA",
+      "name": "Allegro.eu S.A.",
+      "currency": "PLN",
+      "price": 70.19,
+      "score": 0.5790923206194802,
+      "verdict": "Achat fort",
+      "confidence": "Élevée",
+      "pros": [
+       "Cours / MM 200 j : 64,4 %",
+       "MM 50 / MM 200 : croisement haussier",
+       "Cours / MM 50 j : 16,4 %"
+      ],
+      "cons": [
+       "PER prévisionnel : 35,6",
+       "Cours / actif net : 6,4"
+      ]
+     },
+     {
+      "symbol": "INDU-C.ST",
+      "name": "AB Industrivärden (publ)",
       "currency": "SEK",
-      "price": 196.5,
-      "score": 0.576219498489531,
+      "price": 537,
+      "score": 0.577946445105016,
       "verdict": "Achat fort",
       "confidence": "Moyenne",
       "pros": [
-       "Cours / MM 200 j : 14,0 %",
+       "Cours / MM 200 j : 5,1 %",
        "MM 50 / MM 200 : croisement haussier",
-       "Cours / MM 50 j : 12,1 %"
+       "Cours / MM 50 j : 3,3 %"
+      ],
+      "cons": []
+     },
+     {
+      "symbol": "VZN.SW",
+      "name": "VZ Holding AG",
+      "currency": "CHF",
+      "price": 178.4,
+      "score": 0.5766419048321655,
+      "verdict": "Achat fort",
+      "confidence": "Élevée",
+      "pros": [
+       "Cours / MM 200 j : 11,9 %",
+       "MM 50 / MM 200 : croisement haussier",
+       "Cours / MM 50 j : 5,9 %"
       ],
       "cons": [
-       "Liquidité générale : 0,12"
+       "Cours / actif net : 5,8",
+       "Liquidité générale : 0,35"
+      ]
+     },
+     {
+      "symbol": "ARGX.BR",
+      "name": "argenx SE",
+      "currency": "EUR",
+      "price": 1099,
+      "score": 0.5736701532520329,
+      "verdict": "Achat fort",
+      "confidence": "Élevée",
+      "pros": [
+       "Cours / MM 200 j : 42,7 %",
+       "MM 50 / MM 200 : croisement haussier",
+       "Cours / MM 50 j : 29,8 %"
+      ],
+      "cons": [
+       "Cours / actif net : 9,2",
+       "Recommandation vs il y a 3 mois : 1,93 → 2,07"
+      ]
+     },
+     {
+      "symbol": "SOON.SW",
+      "name": "Sonova Holding AG",
+      "currency": "CHF",
+      "price": 307.4,
+      "score": 0.5715387330124749,
+      "verdict": "Achat fort",
+      "confidence": "Élevée",
+      "pros": [
+       "Cours / MM 200 j : 36,9 %",
+       "MM 50 / MM 200 : croisement haussier",
+       "Cours / MM 50 j : 9,4 %"
+      ],
+      "cons": [
+       "PEG : 2,82",
+       "Cours / actif net : 6,6"
+      ]
+     },
+     {
+      "symbol": "BAMNB.AS",
+      "name": "Koninklijke BAM Groep nv",
+      "currency": "EUR",
+      "price": 13.91,
+      "score": 0.5706571753118853,
+      "verdict": "Achat fort",
+      "confidence": "Moyenne",
+      "pros": [
+       "Cours / MM 200 j : 25,0 %",
+       "MM 50 / MM 200 : croisement haussier",
+       "Cours / MM 50 j : 10,7 %"
+      ],
+      "cons": [
+       "Liquidité générale : 0,97"
       ]
      }
     ]

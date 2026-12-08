@@ -1,6 +1,6 @@
 # Apprentissage de la simulation : ce qui prédit vraiment la performance
 
-Photos d'analyse : **2** séance(s) (du 2026-12-04 au 2026-12-07), dans `simulation/analyses/` (toutes les actions, notes complètes, piliers, sous-notes, note rapide et ses facteurs, pièges). Mesures recalculées à chaque `npm run simulation` avec les cours connus depuis ; données brutes dans `apprentissage.json`.
+Photos d'analyse : **3** séance(s) (du 2026-12-04 au 2026-12-08), dans `simulation/analyses/` (toutes les actions, notes complètes, piliers, sous-notes, note rapide et ses facteurs, pièges). Mesures recalculées à chaque `npm run simulation` avec les cours connus depuis ; données brutes dans `apprentissage.json`.
 
 ## Pistes d'amélioration
 
@@ -12,29 +12,29 @@ Corrélation de rang (Spearman) entre l'indicateur et la performance des séance
 
 | Indicateur | 1 séance (corr. · t · > 0) | 5 séances (corr. · t · > 0) | 20 séances (corr. · t · > 0) | 60 séances (corr. · t · > 0) |
 |---|---|---|---|---|
-| Note complète (synthèse) | +0.063 · 0,8 · 50 % | — | — | — |
-| Note rapide du Hall of Targets | +0.112 · 4,1 · 100 % | — | — | — |
-| Pilier technique | +0.080 · 1,0 · 100 % | — | — | — |
-| Pilier tendance de fond | +0.151 · 3,6 · 100 % | — | — | — |
-| Pilier fondamentaux | −0.084 · -8,4 · 0 % | — | — | — |
-| Pilier consensus analystes | −0.151 · -11,1 · 0 % | — | — | — |
-| Pilier dynamique (révisions, initiés) | −0.077 · -5,5 · 0 % | — | — | — |
-| Pilier actualité | −0.030 · -0,4 · 50 % | — | — | — |
-| Pilier contexte de marché | −0.068 · — · 0 % | — | — | — |
-| Pilier Congrès américain | +0.001 · — · 100 % | — | — | — |
-| Note rapide : tendance | +0.151 · 7,6 · 100 % | — | — | — |
-| Note rapide : analystes | −0.067 · -3,2 · 0 % | — | — | — |
-| Note rapide : valorisation | +0.059 · 2,3 · 100 % | — | — | — |
-| Note rapide : croissance | −0.048 · -4,2 · 0 % | — | — | — |
-| Technique : moyennes mobiles | +0.069 · 0,9 · 50 % | — | — | — |
-| Technique : oscillateurs | +0.117 · 1,7 · 100 % | — | — | — |
-| Fondamentaux : valorisation | +0.040 · 3,7 · 100 % | — | — | — |
-| Fondamentaux : croissance | −0.138 · -8,0 · 0 % | — | — | — |
-| Fondamentaux : rentabilité | +0.042 · 3,7 · 100 % | — | — | — |
-| Fondamentaux : santé financière | −0.155 · -9,5 · 0 % | — | — | — |
-| Couverture des données | −0.107 · -2,1 · 0 % | — | — | — |
+| Note complète (synthèse) | +0.141 · 9,6 · 100 % | — | — | — |
+| Note rapide du Hall of Targets | +0.120 · 13,7 · 100 % | — | — | — |
+| Pilier technique | +0.146 · 28,1 · 100 % | — | — | — |
+| Pilier tendance de fond | +0.184 · 9,2 · 100 % | — | — | — |
+| Pilier fondamentaux | −0.011 · -0,3 · 50 % | — | — | — |
+| Pilier consensus analystes | −0.192 · -2,2 · 25 % | — | — | — |
+| Pilier dynamique (révisions, initiés) | +0.006 · 0,2 · 50 % | — | — | — |
+| Pilier actualité | +0.078 · 1,7 · 75 % | — | — | — |
+| Pilier contexte de marché | +0.017 · 1,0 · 100 % | — | — | — |
+| Pilier Congrès américain | +0.012 · 1,1 · 100 % | — | — | — |
+| Note rapide : tendance | +0.198 · 5,1 · 100 % | — | — | — |
+| Note rapide : analystes | −0.121 · -1,5 · 25 % | — | — | — |
+| Note rapide : valorisation | +0.019 · 0,3 · 75 % | — | — | — |
+| Note rapide : croissance | −0.043 · -0,9 · 25 % | — | — | — |
+| Technique : moyennes mobiles | +0.144 · 11,5 · 100 % | — | — | — |
+| Technique : oscillateurs | +0.100 · 2,5 · 100 % | — | — | — |
+| Fondamentaux : valorisation | +0.047 · 1,0 · 75 % | — | — | — |
+| Fondamentaux : croissance | −0.083 · -1,4 · 25 % | — | — | — |
+| Fondamentaux : rentabilité | +0.062 · 2,7 · 100 % | — | — | — |
+| Fondamentaux : santé financière | −0.080 · -2,0 · 25 % | — | — | — |
+| Couverture des données | −0.032 · -1,6 · 25 % | — | — | — |
 
-Séances évaluables : 1 à 1 séance · 0 à 5 séances · 0 à 20 séances · 0 à 60 séances.
+Séances évaluables : 2 à 1 séance · 0 à 5 séances · 0 à 20 séances · 0 à 60 séances.
 
 ## Note complète par quintile
 
@@ -42,7 +42,7 @@ Surperformance moyenne par rapport à la moyenne de la zone, du quintile le moin
 
 | Horizon | Q1 | Q2 | Q3 | Q4 | Q5 | Q5 − Q1 |
 |---|---|---|---|---|---|---|
-| 1 séance | −0,08 % | −0,49 % | +0,21 % | +0,21 % | +0,15 % | +0,23 % |
+| 1 séance | −0,24 % | −0,34 % | +0,09 % | +0,26 % | +0,24 % | +0,49 % |
 | 5 séances | — | — | — | — | — | — |
 | 20 séances | — | — | — | — | — | — |
 | 60 séances | — | — | — | — | — | — |
@@ -53,11 +53,11 @@ Surperformance moyenne par rapport à la zone (même séance, même horizon) ; �
 
 | Groupe | 1 séance (moy. · > 0 · n) | 5 séances (moy. · > 0 · n) | 20 séances (moy. · > 0 · n) | 60 séances (moy. · > 0 · n) |
 |---|---|---|---|---|
-| Meilleures convictions (top 10) | +0,68 % · 70 % · 10 | — | — | — |
-| Toutes les notes à l'achat (> 55/100, confiance au moins moyenne) | +0,12 % · 61 % · 399 | — | — | — |
-| Ventes confirmées (< 45/100, confiance au moins moyenne) | −0,12 % · 49 % · 69 | — | — | — |
-| Pièges potentiels | +0,28 % · 59 % · 125 | — | — | — |
-| Note rapide ≥ 60/100 sans piège | +0,16 % · 63 % · 304 | — | — | — |
+| Meilleures convictions (top 10) | +0,33 % · 53 % · 40 | — | — | — |
+| Toutes les notes à l'achat (> 55/100, confiance au moins moyenne) | +0,16 % · 58 % · 1383 | — | — | — |
+| Ventes confirmées (< 45/100, confiance au moins moyenne) | −0,34 % · 44 % · 278 | — | — | — |
+| Pièges potentiels | +0,04 % · 56 % · 466 | — | — | — |
+| Note rapide ≥ 60/100 sans piège | +0,19 % · 58 % · 993 | — | — | — |
 
 ## Règles de vente
 
