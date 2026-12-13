@@ -14,6 +14,7 @@ import { download, fromCsv, toCsv } from '../../shared/csv';
 import { Transaction, totalFees, uid } from '../../core/models';
 import { guessTtf } from '../../core/fees';
 import { tr } from '../../i18n/i18n';
+import { ReinforceInput, ReinforcePanel } from './reinforce-panel';
 
 const css = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const SERIES = ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6', '--s7'];
@@ -22,7 +23,7 @@ interface DraftLine extends RepriseLine { name: string; }
 
 @Component({
   selector: 'fa-pea',
-  imports: [FormsModule, RouterLink, SymbolSearch, TimeChart, ...FORMAT_PIPES],
+  imports: [FormsModule, RouterLink, SymbolSearch, TimeChart, ReinforcePanel, ...FORMAT_PIPES],
   templateUrl: './pea.html',
   styleUrl: './pea.css',
 })
@@ -65,6 +66,12 @@ export class PeaPage {
     const total = rows.reduce((s, r) => s + (r.valueEur ?? r.costEur), 0);
     return rows.map(r => ({ ...r, weightPct: total ? ((r.valueEur ?? r.costEur) / total) * 100 : 0 })).sort((a, b) => b.weightPct - a.weightPct);
   });
+
+  /** Lignes transmises au panneau « Renforcer ? » (même référence tant que symboles et poids arrondis ne changent pas). */
+  protected readonly reinforceLines = computed<ReinforceInput[]>(
+    () => this.positions().map(p => ({ symbol: p.symbol, name: p.name, weightPct: p.weightPct })),
+    { equal: (a, b) => a.map(x => `${x.symbol}:${Math.round(x.weightPct)}`).join() === b.map(x => `${x.symbol}:${Math.round(x.weightPct)}`).join() },
+  );
 
   protected readonly cash = computed(() => this.ledger().cashEur);
   protected readonly marketValue = computed(() => this.positions().reduce((s, p) => s + (p.valueEur ?? p.costEur), 0));

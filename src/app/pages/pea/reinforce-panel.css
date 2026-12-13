@@ -1,0 +1,25 @@
+:host { display: block; min-width: 0; }
+.small { font-size: 12.5px; }
+
+/* Indication d'ensemble et contexte de marché côte à côte ; empilés sur écran étroit. */
+.top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .top { grid-template-columns: minmax(0, 1fr); } }
+
+.verdict { display: grid; gap: 6px; padding: 14px 16px; background: var(--hull-2); border: 1px solid var(--rule); border-left: 3px solid var(--rule-strong); }
+.verdict p { margin: 0; }
+.verdict .big { font: 700 20px/1.2 var(--f-mono); letter-spacing: .02em; }
+.verdict.buy { border-left-color: var(--up); }
+.verdict.buy .big { color: var(--up); }
+.verdict.stagger { border-left-color: var(--cyan); }
+.verdict.stagger .big { color: var(--cyan); }
+.verdict.avoid { border-left-color: var(--down); }
+.verdict.avoid .big { color: var(--down); }
+
+.context { display: grid; gap: 6px; }
+table.compact td, table.compact th { padding: 5px 8px; }
+
+.tag { white-space: nowrap; }
+.why { white-space: normal; min-width: 260px; font-size: 12.5px; color: var(--ink-dim); }
+.score { font-family: var(--f-mono); font-weight: 600; }
+.score.up { color: var(--up); }
+.score.down { color: var(--down); }

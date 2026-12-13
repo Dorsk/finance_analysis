@@ -1,0 +1,68 @@
+<section class="card stack reinforce" aria-live="polite">
+  <div class="card-head">
+    <h2 class="card-title">Renforcer ?</h2>
+    <div class="row">
+      @if (at(); as t) { <span class="faint small">Analyse du {{ t | when }}</span> }
+      <button type="button" class="btn btn-sm" [disabled]="loading()" (click)="run(true)">{{ loading() ? 'Analyse…' : '⟳ Actualiser' }}</button>
+    </div>
+  </div>
+
+  @if (error(); as e) { <p class="banner bad">Analyse impossible : {{ e }}</p> }
+
+  @if (results().length) {
+    @let g = global();
+    <div class="top">
+      <div class="verdict" [class]="'verdict ' + g.action">
+        <span class="label">Indication d'ensemble</span>
+        <span class="big">{{ labels[g.action] }}</span>
+        <p>{{ g.text }}</p>
+        @if (g.priority.length) { <p class="faint small">En priorité : <b class="mono">{{ g.priority.join(' · ') }}</b></p> }
+      </div>
+
+      <div class="context">
+        <span class="label">Contexte de marché</span>
+        <table class="data compact">
+          <thead><tr><th>Indice</th><th class="num">vs plus haut 1 an</th><th class="num">vs MM 200 j</th><th class="num">Contexte</th></tr></thead>
+          <tbody>
+            @for (i of indices(); track i.symbol) {
+              <tr>
+                <td>{{ i.label }}</td>
+                <td class="num" [class]="(i.fromHigh ?? 0) | sign">{{ p100(i.fromHigh) | pct }}</td>
+                <td class="num" [class]="(i.vsMa200 ?? 0) | sign">{{ p100(i.vsMa200) | pct }}</td>
+                <td class="num">{{ note(i.context) }}/100</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (vixText(); as v) { <span class="faint small">{{ v }}</span> }
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Ligne</th><th>Indice suivi</th><th class="num">Poids</th><th class="num">Court terme</th><th class="num">Long terme</th>
+          <th>Indication</th><th>Pourquoi</th></tr></thead>
+        <tbody>
+          @for (r of results(); track r.symbol) {
+            <tr>
+              <td><span class="sym">{{ r.symbol }}</span><span class="sym-name">{{ r.name }}</span></td>
+              <td>{{ r.index }}</td>
+              <td class="num">{{ p100(r.line.weight) | pct: false : 1 }}</td>
+              <td class="num"><span class="score" [class]="'score ' + tone(r.line.swing)">{{ note(r.line.swing) }}</span></td>
+              <td class="num"><span class="score" [class]="'score ' + tone(r.line.long)">{{ note(r.line.long) }}</span></td>
+              <td><span [class]="tagClass(r.action)">{{ labels[r.action] }}</span></td>
+              <td class="why">{{ r.reason }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="faint small">Notes de l'algorithme de l'application (/100) : court terme = quelques semaines, long terme = plusieurs années.
+      Aide à la décision, pas un conseil en investissement.</p>
+  } @else if (loading()) {
+    <p class="faint small">Analyse des lignes et du contexte de marché…</p>
+  } @else if (!error()) {
+    <p class="faint small">Aucune ligne à analyser.</p>
+  }
+</section>

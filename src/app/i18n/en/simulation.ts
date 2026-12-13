@@ -68,6 +68,31 @@ export const SIMULATION: Record<string, string> = {
     'Sells first: Hall of Targets “Confirmed sell” (full score < {n}/{n}, confidence at least medium) or “Potential trap”; violent drop ({n} % on the session, {n} % over {n} sessions or {n} % since purchase) when the score is no longer a buy (≤ {n}/{n}).',
   "Achats ensuite : une action de chaque valeur des « Meilleures convictions » (top {n} Amérique S&P {n} + Nasdaq {n}, top {n} Europe STOXX {n}) qui n'est pas détenue, ni vendue depuis moins de {n} jours.":
     'Then buys: one share of each “Top convictions” stock (top {n} America S&P {n} + Nasdaq {n}, top {n} Europe STOXX {n}) not held and not sold in the last {n} days.',
+  // Suivi PEA : panneau « Renforcer ? »
+  'Renforcer ?': 'Add to positions?',
+  "Indication d'ensemble": 'Overall indication',
+  'Ligne': 'Position',
+  'En priorité :': 'Priority:',
+  'Indice suivi': 'Tracked index',
+  'Court terme': 'Short term',
+  'Indication': 'Indication',
+  'Pourquoi': 'Why',
+  'Renforcer progressivement': 'Add gradually',
+  'Ne pas renforcer': 'Do not add',
+  'Analyse…': 'Analysing…',
+  '⟳ Actualiser': '⟳ Refresh',
+  'Contexte de marché': 'Market context',
+  'vs plus haut {n} an': 'vs {n}-year high',
+  'vs MM {n} j': 'vs {n}-day MA',
+  'Contexte': 'Context',
+  'Analyse des lignes et du contexte de marché…': 'Analysing positions and market context…',
+  'Aucune ligne à analyser.': 'No positions to analyse.',
+  'analyse indisponible : pas d\'indication': 'analysis unavailable: no indication',
+  "Attendre : aucune ligne n'est à l'achat sur le long terme d'après l'algorithme.": 'Wait: no position is a long-term buy according to the algorithm.',
+  'ETF à levier en tendance baissière : le levier quotidien amplifie les pertes et érode la valeur dans un marché agité':
+    'Leveraged ETF in a downtrend: daily leverage amplifies losses and erodes value in a choppy market',
+  "Notes de l'algorithme de l'application (/{n}) : court terme = quelques semaines, long terme = plusieurs années. Aide à la décision, pas un conseil en investissement.":
+    "Scores from the app's algorithm (/{n}): short term = a few weeks, long term = several years. A decision aid, not investment advice.",
   'Prix : dernier cours connu (clôture de la dernière séance si la bourse est fermée). Montants convertis en euros au change du jour. Ni frais ni impôts.':
     "Prices: last known price (last session's close when the market is closed). Amounts converted to euros at the day's rate. No fees or taxes.",
   'analyse indisponible ce jour : conservée': 'analysis unavailable today: kept',
@@ -138,6 +163,25 @@ export const SIMULATION_PATTERNS: Pattern[] = [
     const t = tr(m[1].charAt(0).toUpperCase() + m[1].slice(1));
     return `${t.charAt(0).toLowerCase()}${t.slice(1)}: to be confirmed at the next run`;
   }],
+];
+
+/** Suivi PEA : panneau « Renforcer ? » (textes avec notes et pourcentages). */
+export const REINFORCE_PATTERNS: Pattern[] = [
+  [/^En priorité : (.+)$/, m => `Priority: ${m[1]}`],
+  [/^Analyse impossible : (.+)$/, m => `Analysis failed: ${m[1]}`],
+  [/^(.+) · court terme (\S+) · long terme (\S+) · poids (.+)$/, m => `${m[1]} · short term ${m[2]} · long term ${m[3]} · weight ${m[4]}`],
+  [/^VIX \(peur\) (\S+)( · moyenne 6 mois (\S+))?$/, m => `VIX (fear) ${m[1]}${m[3] ? ` · 6-month average ${m[3]}` : ''}`],
+  [/^Analyse du (.+?)\.?$/, m => `Analysis of ${m[1]}`],
+  [/^note long terme (\S+) : (défavorable|neutre)$/, m => `long-term score ${m[1]}: ${m[2] === 'neutre' ? 'neutral' : 'unfavourable'}`],
+  [/^long terme (\S+) favorable, mais la ligne pèse déjà (\d+) % du PEA : éviter de concentrer davantage$/, m =>
+    `long term ${m[1]} favourable, but the position is already ${m[2]} % of the PEA: avoid concentrating further`],
+  [/^long terme (\S+) favorable, court terme (\S+) et marché (\S+) : étaler les achats$/, m =>
+    `long term ${m[1]} favourable, short term ${m[2]} and market ${m[3]}: spread purchases out`],
+  [/^long terme (\S+) et court terme (\S+) favorables, marché (\S+)$/, m => `long term ${m[1]} and short term ${m[2]} favourable, market ${m[3]}`],
+  [/^Marché en repli \(contexte (\S+)\) mais notes long terme favorables : renforcer en plusieurs versements étalés \(par exemple 3 ou 4 sur un mois\) plutôt qu'en une fois\.$/, m =>
+    `Market pulling back (context ${m[1]}) but long-term scores favourable: add in several instalments (for example 3 or 4 over a month) rather than all at once.`],
+  [/^Contexte de marché (\S+) et notes long terme favorables : conditions plutôt propices pour renforcer\.$/, m =>
+    `Market context ${m[1]} and long-term scores favourable: conditions rather supportive for adding.`],
 ];
 
 /** En dernier recours : alertes multiples « a · b », chaque partie traduite (si toutes le sont). */
