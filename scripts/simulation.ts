@@ -140,6 +140,11 @@ async function main(): Promise<void> {
   const stocks: TargetStock[] = targets.stocks;
   const quoteDay = String(targets.at).slice(0, 10);
   console.log(`Univers : ${stocks.length} actions (cours du ${targets.at})`);
+  // Univers amputé (source d'indice en panne) : le top 10 serait faussé, on s'arrête avant d'enregistrer quoi que ce soit.
+  const usual = state.runs.at(-1)?.analysed ?? 0;
+  if (stocks.length < usual * 0.8) {
+    throw new Error(`Univers incomplet : ${stocks.length} actions contre ${usual} au passage précédent. Rien n'a été enregistré. ${(targets.errors ?? []).join(' ; ')}`);
+  }
   /** Euros pour une unité de la devise de cotation (pence compris), d'après le cours converti par le serveur. */
   const fxOf = (s: TargetStock | undefined) => (s?.currency === 'EUR' ? 1 : s && s.priceEur && s.price ? s.priceEur / s.price : null);
 

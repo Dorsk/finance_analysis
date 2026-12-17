@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { UA, cached, fetchText, getFundamentals, searchSymbols, yahooSession } from './market.mjs';
 
 const UNIVERSE_TTL = 7 * 24 * 3600_000;
+/** Une source a échoué : nouvel essai au bout d'un jour au lieu d'une semaine. */
+const UNIVERSE_RETRY = 24 * 3600_000;
 
 // ---- Secteurs (GICS / ICB) et pays en français ------------------------------------------------
 
@@ -178,10 +180,8 @@ export function getUniverse(dataDir, force = false) {
 
 async function buildOrLoad(dataDir, force) {
   const file = join(dataDir, 'universe.json');
-  if (!force && existsSync(file)) {
-    const saved = JSON.parse(await readFile(file, 'utf8'));
-    if (Date.now() - Date.parse(saved.builtAt) < UNIVERSE_TTL) return saved;
-  }
+  const saved = existsSync(file) ? JSON.parse(await readFile(file, 'utf8')) : null;
+  if (!force && saved && Date.now() - Date.parse(saved.builtAt) < (saved.partial ? UNIVERSE_RETRY : UNIVERSE_TTL)) return saved;
   const errors = [];
   const settle = async (label, fn) => {
     try { return await fn(); } catch (err) { errors.push(`${label} : ${err.message}`); return []; }
@@ -218,6 +218,21 @@ async function buildOrLoad(dataDir, force) {
   if (unresolved.length) errors.push(`STOXX 600 : ${unresolved.length} valeur(s) non trouvée(s) sur Yahoo (${unresolved.slice(0, 8).join(', ')}${unresolved.length > 8 ? '…' : ''})`);
   for (const x of stoxx) add(x, 'STOXX600', x.country, 'Europe');
 
+  // Source en échec : la composition précédente de l'indice est conservée, sinon l'univers serait amputé.
+  const counts = { SP500: sp.length, NDX: ndx.length, DJI: dji.length, STOXX600: stoxx.length };
+  // Le Dow Jones est déjà contenu dans le S&P 500 : son échec ne justifie pas un nouvel essai anticipé.
+  const partial = !sp.length || !ndx.length || !stoxx.length;
+  for (const index of Object.keys(counts).filter(k => !counts[k])) {
+    const previous = (saved?.stocks ?? []).filter(x => x.indices.includes(index));
+    for (const x of previous) {
+      const cur = map.get(x.symbol);
+      if (!cur) map.set(x.symbol, { ...x, indices: [index] });
+      else if (!cur.indices.includes(index)) cur.indices.push(index);
+    }
+    counts[index] = previous.length;
+    if (previous.length) errors.push(`${index} : composition précédente conservée (${previous.length} valeurs)`);
+  }
+
   const noSector = [...map.values()].filter(x => x.sector === 'Autre');
   for (let i = 0; i < noSector.length; i += 5) {
     await Promise.all(noSector.slice(i, i + 5).map(async x => {
@@ -225,7 +240,7 @@ async function buildOrLoad(dataDir, force) {
     }));
   }
 
-  const universe = { builtAt: new Date().toISOString(), stocks: [...map.values()], errors, counts: { SP500: sp.length, NDX: ndx.length, DJI: dji.length, STOXX600: stoxx.length } };
+  const universe = { builtAt: new Date().toISOString(), stocks: [...map.values()], errors, counts, partial };
   if (universe.stocks.length > 100) {
     await mkdir(dataDir, { recursive: true });
     await writeFile(file, JSON.stringify(universe), 'utf8');
