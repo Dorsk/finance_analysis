@@ -1,6 +1,6 @@
 # Simulation de portefeuille : test des « Meilleures convictions »
 
-Dernière mise à jour : **2026-12-16** · 1117 actions analysées sur 1117 (0 échecs) en 4 min.
+Dernière mise à jour : **2026-12-17** · 1117 actions analysées sur 1117 (0 échecs) en 3 min.
 
 > Simulation seulement : aucun ordre réel. Règles appliquées à chaque passage (`npm run simulation`) :
 >
@@ -14,14 +14,14 @@ Dernière mise à jour : **2026-12-16** · 1117 actions analysées sur 1117 (0 �
 | | Valeur |
 |---|---|
 | Début de la simulation | 2026-12-06 |
-| Lignes détenues | 48 (27 Amérique, 21 Europe) |
-| Lignes vendues | 11 |
-| Investi (lignes détenues) | 14 055,37 € |
-| Valeur actuelle | 13 831,56 € |
-| Plus-value latente | −223,81 € (−1,59 %) |
-| Plus-value réalisée | −139,98 € |
-| **Plus-value totale** | **−363,79 €** |
-| Opérations de ce jour | ventes : EUROB.AT, VTRS · achats : DHR, WAT, BFT.WA, ENX.PA, DEMANT.CO, REY.MI |
+| Lignes détenues | 51 (28 Amérique, 23 Europe) |
+| Lignes vendues | 12 |
+| Investi (lignes détenues) | 15 366,77 € |
+| Valeur actuelle | 15 263,23 € |
+| Plus-value latente | −103,54 € (−0,67 %) |
+| Plus-value réalisée | −159,86 € |
+| **Plus-value totale** | **−263,40 €** |
+| Opérations de ce jour | ventes : GALD.SW · achats : MPWR, MYCR.ST, HILS.L, SCT.L |
 
 ## Comparaison des règles de vente
 
@@ -29,88 +29,92 @@ Deux portefeuilles fictifs, mêmes achats, règles de vente différentes (détai
 
 | | Règles actuelles | Nouvelles règles |
 |---|---|---|
-| Valeur des lignes détenues | 13 831,56 € | 14 246,77 € |
-| Lignes détenues / vendues | 48 / 11 | 53 / 6 |
-| Plus-value réalisée | −139,98 € | −193,25 € |
-| **Plus-value totale** | **−363,79 €** | **−387,67 €** |
-| Plus-value 1 mois (depuis le début) | −361,94 € (−3,35 %) | −385,63 € (−3,40 %) |
-| Plus-value 3 mois (depuis le début) | −361,94 € (−3,35 %) | −385,63 € (−3,40 %) |
-| Plus-value 1 an (depuis le début) | −361,94 € (−3,35 %) | −385,63 € (−3,40 %) |
+| Valeur des lignes détenues | 15 263,23 € | 15 870,14 € |
+| Lignes détenues / vendues | 51 / 12 | 56 / 7 |
+| Plus-value réalisée | −159,86 € | −193,35 € |
+| **Plus-value totale** | **−263,40 €** | **−283,85 €** |
+| Plus-value 1 mois (depuis le début) | −263,33 € (−2,33 %) | −283,79 € (−2,39 %) |
+| Plus-value 3 mois (depuis le début) | −263,33 € (−2,33 %) | −283,79 € (−2,39 %) |
+| Plus-value 1 an (depuis le début) | −263,33 € (−2,33 %) | −283,79 € (−2,39 %) |
 | Pire recul de la plus-value | −528,43 € | −557,13 € |
-| Opérations de ce jour | ventes : EUROB.AT, VTRS · achats : DHR, WAT, BFT.WA, ENX.PA, DEMANT.CO, REY.MI | ventes : ROP, RCL · achats : DHR, WAT, BFT.WA, ENX.PA, DEMANT.CO, REY.MI |
+| Opérations de ce jour | ventes : GALD.SW · achats : MPWR, MYCR.ST, HILS.L, SCT.L | ventes : EUROB.AT · achats : MPWR, MYCR.ST, HILS.L, SCT.L |
 
 ## Plus-values par période
 
 | Période | Depuis | Plus-value | En % du capital investi | S&P 500 | STOXX 600 |
 |---|---|---|---|---|---|
-| 1 jour | 2026-12-15 | +166,48 € | +1,18 % | +0,65 % | −0,89 % |
-| 1 mois (depuis le début) | 2026-12-04 | −361,94 € | −3,35 % | −4,92 % | −4,20 % |
-| 3 mois (depuis le début) | 2026-12-04 | −361,94 € | −3,35 % | −4,92 % | −4,20 % |
-| 6 mois (depuis le début) | 2026-12-04 | −361,94 € | −3,35 % | −4,92 % | −4,20 % |
-| 1 an (depuis le début) | 2026-12-04 | −361,94 € | −3,35 % | −4,92 % | −4,20 % |
+| 1 jour | 2026-12-16 | +168,32 € | +1,10 % | +3,19 % | +1,20 % |
+| 1 mois (depuis le début) | 2026-12-04 | −263,33 € | −2,33 % | −1,38 % | −3,05 % |
+| 3 mois (depuis le début) | 2026-12-04 | −263,33 € | −2,33 % | −1,38 % | −3,05 % |
+| 6 mois (depuis le début) | 2026-12-04 | −263,33 € | −2,33 % | −1,38 % | −3,05 % |
+| 1 an (depuis le début) | 2026-12-04 | −263,33 € | −2,33 % | −1,38 % | −3,05 % |
 
 ## Portefeuille S&P 500 + Nasdaq 100
 
 | Action | Achat le (séance) | Prix d'achat | Cours actuel | Qté | Plus-value | En € | S&P 500 même période | Écart | Note achat → aujourd'hui | Top 10 | Alerte |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| **P** Everpure, Inc. | 2026-12-09 (2026-12-09) | 113,98 USD | 116,55 USD | 1 | +2,25 % | +4,44 € | −4,23 % | +8,46 % | 76 → 73 | n° 6 | — |
-| **ANET** Arista Networks, Inc. | 2026-12-06 (2026-12-04) | 196,05 USD | 201,10 USD | 1 | +2,58 % | +7,38 € | −4,92 % | +8,99 % | 75 → 78 | n° 1 | — |
-| **REGN** Regeneron Pharmaceuticals, Inc. | 2026-12-06 (2026-12-04) | 1 018,84 USD | 1 026,41 USD | 1 | +0,74 % | +20,85 € | −4,92 % | +7,14 % | 80 → 73 | n° 4 | — |
-| **HUM** Humana Inc. | 2026-12-06 (2026-12-04) | 429,61 USD | 431,35 USD | 1 | +0,40 % | +7,43 € | −4,92 % | +6,79 % | 78 → 74 | n° 2 | — |
-| **DGX** Quest Diagnostics Incorporated | 2026-12-06 (2026-12-04) | 270,37 USD | 269,30 USD | 1 | −0,40 % | +2,65 € | −4,92 % | +5,98 % | 75 → 72 | n° 8 | — |
-| **SHOP** Shopify Inc. | 2026-12-14 (2026-12-14) | 164,23 USD | 164,39 USD | 1 | +0,10 % | +1,23 € | −0,67 % | +1,47 % | 72 → 69 | non | — |
-| **BIIB** Biogen Inc. | 2026-12-10 (2026-12-10) | 301,41 USD | 300,24 USD | 1 | −0,39 % | +1,44 € | −1,54 % | +2,05 % | 71 → 68 | non | — |
-| **EW** Edwards Lifesciences Corporation | 2026-12-06 (2026-12-04) | 107,67 USD | 106,32 USD | 1 | −1,26 % | +0,18 € | −4,92 % | +5,10 % | 76 → 73 | n° 3 | — |
-| **SNPS** Synopsys, Inc. | 2026-12-14 (2026-12-14) | 453,55 USD | 450,84 USD | 1 | −0,60 % | +0,45 € | −0,67 % | +0,77 % | 74 → 73 | n° 7 | — |
-| **DG** Dollar General Corporation | 2026-12-11 (2026-12-11) | 139,82 USD | 138,38 USD | 1 | −1,03 % | +0,09 € | −2,01 % | +2,08 % | 71 → 68 | non | — |
-| **DHR** Danaher Corporation | 2026-12-16 (2026-12-16) | 230,21 USD | 230,21 USD | 1 | +0,00 % | +0,00 € | +0,00 % | +0,00 % | 71 → 71 | n° 9 | — |
-| **WAT** Waters Corporation | 2026-12-16 (2026-12-16) | 474,85 USD | 474,85 USD | 1 | +0,00 % | +0,00 € | +0,00 % | +0,00 % | 71 → 71 | n° 10 | — |
-| **ABNB** Airbnb, Inc. | 2026-12-10 (2026-12-10) | 184,07 USD | 182,29 USD | 1 | −0,97 % | −0,12 € | −1,54 % | +1,47 % | 70 → 70 | non | — |
-| **RMD** ResMed Inc. | 2026-12-14 (2026-12-14) | 239,58 USD | 237,49 USD | 1 | −0,87 % | −0,38 € | −0,67 % | +0,50 % | 70 → 60 | non | — |
-| **PLTR** Palantir Technologies Inc. | 2026-12-08 (2026-12-08) | 183,14 USD | 179,31 USD | 1 | −2,09 % | −0,49 € | −4,23 % | +3,94 % | 76 → 71 | non | — |
-| **VRSK** Verisk Analytics, Inc. | 2026-12-10 (2026-12-10) | 211,29 USD | 208,54 USD | 1 | −1,30 % | −0,80 € | −1,54 % | +1,13 % | 74 → 66 | non | — |
-| **TDY** Teledyne Technologies Incorporated | 2026-12-11 (2026-12-11) | 656,31 USD | 645,85 USD | 1 | −1,59 % | −3,04 € | −2,01 % | +1,51 % | 71 → 66 | non | — |
-| **HWM** Howmet Aerospace Inc. | 2026-12-14 (2026-12-14) | 237,61 USD | 234,57 USD | 1 | −1,28 % | −1,28 € | −0,67 % | +0,09 % | 70 → 64 | non | — |
-| **SN** SharkNinja, Inc. | 2026-12-10 (2026-12-10) | 246,83 USD | 242,51 USD | 1 | −1,75 % | −1,98 € | −1,54 % | +0,68 % | 71 → 70 | non | — |
-| **META** Meta Platforms, Inc. | 2026-12-11 (2026-12-11) | 682,24 USD | 666,20 USD | 1 | −2,35 % | −8,01 € | −2,01 % | +0,74 % | 73 → 71 | non | — |
-| **CPAY** Corpay, Inc. | 2026-12-06 (2026-12-04) | 465,63 USD | 449,06 USD | 1 | −3,56 % | −9,25 € | −4,92 % | +2,77 % | 75 → 70 | non | — |
-| **DIS** The Walt Disney Company | 2026-12-07 (2026-12-07) | 132,94 USD | 126,06 USD | 1 | −5,18 % | −4,11 € | −3,94 % | +0,58 % | 75 → 66 | non | — |
-| **IR** Ingersoll Rand Inc. | 2026-12-08 (2026-12-08) | 87,25 USD | 82,06 USD | 1 | −5,95 % | −3,40 € | −4,23 % | +0,00 % | 77 → 64 | non | — |
-| **TRGP** Targa Resources Corp. | 2026-12-07 (2026-12-07) | 309,38 USD | 289,65 USD | 1 | −6,38 % | −13,05 € | −3,94 % | −0,65 % | 75 → 60 | non | — |
-| **LLY** Eli Lilly and Company | 2026-12-07 (2026-12-07) | 1 428,54 USD | 1 336,28 USD | 1 | −6,46 % | −61,34 € | −3,94 % | −0,73 % | 76 → 62 | non | — |
-| **ULTA** Ulta Beauty, Inc. | 2026-12-06 (2026-12-04) | 673,89 USD | 618,80 USD | 1 | −8,17 % | −42,54 € | −4,92 % | −1,91 % | 76 → 57 | non | — |
-| **ROP** Roper Technologies, Inc. | 2026-12-06 (2026-12-04) | 492,57 USD | 447,90 USD | 1 | −9,07 % | −35,23 € | −4,92 % | −2,82 % | 76 → 57 | non | — |
+| **ANET** Arista Networks, Inc. | 2026-12-06 (2026-12-04) | 196,05 USD | 219,67 USD | 1 | +12,05 % | +23,58 € | −1,38 % | +14,40 % | 75 → 80 | n° 1 | — |
+| **P** Everpure, Inc. | 2026-12-09 (2026-12-09) | 113,98 USD | 127,02 USD | 1 | +11,45 % | +13,56 € | −0,66 % | +13,60 % | 76 → 76 | n° 6 | — |
+| **PLTR** Palantir Technologies Inc. | 2026-12-08 (2026-12-08) | 183,14 USD | 194,80 USD | 1 | +6,37 % | +12,96 € | −0,66 % | +8,35 % | 76 → 79 | n° 2 | — |
+| **SNPS** Synopsys, Inc. | 2026-12-14 (2026-12-14) | 453,55 USD | 474,32 USD | 1 | +4,58 % | +19,85 € | +3,04 % | +1,67 % | 74 → 78 | n° 3 | — |
+| **META** Meta Platforms, Inc. | 2026-12-11 (2026-12-11) | 682,24 USD | 703,80 USD | 1 | +3,16 % | +23,37 € | +1,64 % | +2,05 % | 73 → 75 | non | — |
+| **SHOP** Shopify Inc. | 2026-12-14 (2026-12-14) | 164,23 USD | 166,63 USD | 1 | +1,46 % | +2,42 € | +3,04 % | −1,45 % | 72 → 71 | non | — |
+| **HWM** Howmet Aerospace Inc. | 2026-12-14 (2026-12-14) | 237,61 USD | 240,92 USD | 1 | +1,39 % | +3,35 € | +3,04 % | −1,52 % | 70 → 70 | non | — |
+| **WAT** Waters Corporation | 2026-12-16 (2026-12-16) | 474,85 USD | 484,42 USD | 1 | +2,02 % | +6,31 € | +3,73 % | −2,31 % | 71 → 74 | non | — |
+| **REGN** Regeneron Pharmaceuticals, Inc. | 2026-12-06 (2026-12-04) | 1 018,84 USD | 1 023,72 USD | 1 | +0,48 % | +12,70 € | −1,38 % | +2,73 % | 80 → 76 | n° 8 | — |
+| **DGX** Quest Diagnostics Incorporated | 2026-12-06 (2026-12-04) | 270,37 USD | 271,33 USD | 1 | +0,36 % | +3,06 € | −1,38 % | +2,60 % | 75 → 74 | non | — |
+| **DHR** Danaher Corporation | 2026-12-16 (2026-12-16) | 230,21 USD | 234,16 USD | 1 | +1,72 % | +2,42 € | +3,73 % | −2,61 % | 71 → 76 | n° 9 | — |
+| **DG** Dollar General Corporation | 2026-12-11 (2026-12-11) | 139,82 USD | 140,44 USD | 1 | +0,45 % | +1,25 € | +1,64 % | −0,68 % | 71 → 75 | non | — |
+| **SN** SharkNinja, Inc. | 2026-12-10 (2026-12-10) | 246,83 USD | 248,44 USD | 1 | +0,65 % | +2,22 € | +2,13 % | −1,16 % | 71 → 75 | non | — |
+| **TDY** Teledyne Technologies Incorporated | 2026-12-11 (2026-12-11) | 656,31 USD | 658,51 USD | 1 | +0,34 % | +5,21 € | +1,64 % | −0,79 % | 71 → 74 | non | — |
+| **HUM** Humana Inc. | 2026-12-06 (2026-12-04) | 429,61 USD | 429,11 USD | 1 | −0,12 % | +2,97 € | −1,38 % | +2,13 % | 78 → 77 | n° 4 | — |
+| **CPAY** Corpay, Inc. | 2026-12-06 (2026-12-04) | 465,63 USD | 462,51 USD | 1 | −0,67 % | +0,82 € | −1,38 % | +1,57 % | 75 → 75 | n° 10 | — |
+| **MPWR** Monolithic Power Systems, Inc. | 2026-12-17 (2026-12-17) | 1 539,97 USD | 1 539,97 USD | 1 | +0,00 % | +0,00 € | +0,00 % | +0,00 % | 76 → 76 | n° 7 | — |
+| **EW** Edwards Lifesciences Corporation | 2026-12-06 (2026-12-04) | 107,67 USD | 106,30 USD | 1 | −1,27 % | −0,42 € | −1,38 % | +0,96 % | 76 → 75 | non | — |
+| **ABNB** Airbnb, Inc. | 2026-12-10 (2026-12-10) | 184,07 USD | 182,45 USD | 1 | −0,88 % | −0,98 € | +2,13 % | −2,70 % | 70 → 72 | non | — |
+| **RMD** ResMed Inc. | 2026-12-14 (2026-12-14) | 239,58 USD | 237,10 USD | 1 | −1,04 % | −2,05 € | +3,04 % | −3,95 % | 70 → 61 | non | — |
+| **BIIB** Biogen Inc. | 2026-12-10 (2026-12-10) | 301,41 USD | 296,52 USD | 1 | −1,62 % | −3,68 € | +2,13 % | −3,44 % | 71 → 69 | non | — |
+| **TRGP** Targa Resources Corp. | 2026-12-07 (2026-12-07) | 309,38 USD | 298,92 USD | 1 | −3,38 % | −6,00 € | −0,36 % | −1,75 % | 75 → 73 | non | — |
+| **VRSK** Verisk Analytics, Inc. | 2026-12-10 (2026-12-10) | 211,29 USD | 204,88 USD | 1 | −3,03 % | −5,36 € | +2,13 % | −4,86 % | 74 → 64 | non | — |
+| **DIS** The Walt Disney Company | 2026-12-07 (2026-12-07) | 132,94 USD | 126,37 USD | 1 | −4,94 % | −4,51 € | −0,36 % | −3,33 % | 75 → 68 | non | — |
+| **IR** Ingersoll Rand Inc. | 2026-12-08 (2026-12-08) | 87,25 USD | 82,73 USD | 1 | −5,18 % | −3,22 € | −0,66 % | −3,34 % | 77 → 66 | non | — |
+| **LLY** Eli Lilly and Company | 2026-12-07 (2026-12-07) | 1 428,54 USD | 1 325,00 USD | 1 | −7,25 % | −79,20 € | −0,36 % | −5,67 % | 76 → 63 | non | — |
+| **ULTA** Ulta Beauty, Inc. | 2026-12-06 (2026-12-04) | 673,89 USD | 620,21 USD | 1 | −7,97 % | −44,63 € | −1,38 % | −5,79 % | 76 → 61 | non | — |
+| **ROP** Roper Technologies, Inc. | 2026-12-06 (2026-12-04) | 492,57 USD | 445,42 USD | 1 | −9,57 % | −40,00 € | −1,38 % | −7,41 % | 76 → 61 | non | — |
 
 ## Portefeuille Europe (STOXX 600)
 
 | Action | Achat le (séance) | Prix d'achat | Cours actuel | Qté | Plus-value | En € | STOXX 600 même période | Écart | Note achat → aujourd'hui | Top 10 | Alerte |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| **VPK.AS** Koninklijke Vopak N.V. | 2026-12-06 (2026-12-04) | 56,00 EUR | 57,20 EUR | 1 | +2,14 % | +1,20 € | −4,20 % | +6,34 % | 83 → 79 | n° 1 | — |
-| **SAGA-B.ST** AB Sagax (publ) | 2026-12-06 (2026-12-04) | 195,30 SEK | 200,40 SEK | 1 | +2,61 % | +0,20 € | −4,20 % | +5,35 % | 79 → 72 | non | — |
-| **SOON.SW** Sonova Holding AG | 2026-12-08 (2026-12-08) | 307,40 CHF | 308,80 CHF | 1 | +0,46 % | +0,54 € | −3,70 % | +3,87 % | 79 → 75 | non | — |
-| **BFT.WA** Benefit Systems S.A. | 2026-12-16 (2026-12-16) | 6 800,00 PLN | 6 800,00 PLN | 1 | +0,00 % | +0,00 € | +0,00 % | +0,00 % | 78 → 78 | n° 2 | — |
-| **ENX.PA** Euronext N.V. | 2026-12-16 (2026-12-16) | 176,80 EUR | 176,80 EUR | 1 | +0,00 % | +0,00 € | +0,00 % | +0,00 % | 77 → 77 | n° 5 | — |
-| **DEMANT.CO** Demant A/S | 2026-12-16 (2026-12-16) | 383,40 DKK | 383,40 DKK | 1 | +0,00 % | +0,00 € | +0,00 % | +0,00 % | 75 → 75 | n° 8 | — |
-| **REY.MI** Reply S.p.A. | 2026-12-16 (2026-12-16) | 134,50 EUR | 134,50 EUR | 1 | +0,00 % | +0,00 € | +0,00 % | +0,00 % | 75 → 75 | n° 9 | — |
-| **SOF.BR** Sofina Société Anonyme | 2026-12-06 (2026-12-04) | 276,60 EUR | 276,20 EUR | 1 | −0,14 % | −0,40 € | −4,20 % | +4,05 % | 80 → 77 | n° 4 | — |
-| **ALE.WA** Allegro.eu S.A. | 2026-12-06 (2026-12-04) | 70,10 PLN | 70,32 PLN | 1 | +0,31 % | −0,05 € | −4,20 % | +3,87 % | 81 → 78 | n° 3 | — |
-| **SUBC.OL** Subsea 7 S.A. | 2026-12-14 (2026-12-11) | 377,60 NOK | 376,80 NOK | 1 | −0,21 % | −0,17 € | −2,27 % | +1,78 % | 76 → 77 | n° 6 | — |
-| **SAN.PA** Sanofi | 2026-12-11 (2026-12-11) | 98,33 EUR | 97,58 EUR | 1 | −0,76 % | −0,75 € | −2,27 % | +1,51 % | 76 → 72 | non | — |
-| **BBY.L** Balfour Beatty plc | 2026-12-14 (2026-12-14) | 958,00 GBp | 950,00 GBp | 1 | −0,84 % | −0,11 € | −2,27 % | +1,30 % | 76 → 73 | non | — |
-| **BAMNB.AS** Koninklijke BAM Groep nv | 2026-12-06 (2026-12-04) | 14,00 EUR | 13,86 EUR | 1 | −1,00 % | −0,14 € | −4,20 % | +3,20 % | 80 → 74 | non | — |
-| **SECT-B.ST** Sectra AB (publ) | 2026-12-09 (2026-12-09) | 413,80 SEK | 410,00 SEK | 1 | −0,92 % | −0,76 € | −4,11 % | +2,04 % | 79 → 76 | n° 7 | — |
-| **LOOMIS.ST** Loomis AB (publ) | 2026-12-11 (2026-12-11) | 566,00 SEK | 557,00 SEK | 1 | −1,59 % | −1,24 € | −2,27 % | −0,20 % | 76 → 69 | non | — |
-| **TLX.DE** Talanx AG | 2026-12-08 (2026-12-08) | 138,90 EUR | 134,80 EUR | 1 | −2,95 % | −4,10 € | −3,70 % | +0,75 % | 80 → 69 | non | — |
-| **ARGX.BR** argenx SE | 2026-12-06 (2026-12-04) | 1 112,50 EUR | 1 066,50 EUR | 1 | −4,13 % | −46,00 € | −4,20 % | +0,06 % | 81 → 75 | n° 10 | — |
-| **INDU-C.ST** AB Industrivärden (publ) | 2026-12-06 (2026-12-04) | 532,80 SEK | 517,40 SEK | 1 | −2,89 % | −2,03 € | −4,20 % | −0,07 % | 79 → 51 | non | — |
-| **GALD.SW** Galderma Group AG | 2026-12-06 (2026-12-04) | 196,50 CHF | 188,25 CHF | 1 | −4,20 % | −10,93 € | −4,20 % | −0,93 % | 80 → 67 | non | — |
-| **UCB.BR** UCB SA | 2026-12-06 (2026-12-04) | 310,40 EUR | 291,90 EUR | 1 | −5,96 % | −18,50 € | −4,20 % | −1,76 % | 82 → 72 | non | — |
-| **TEN.MI** Tenaris S.A. | 2026-12-09 (2026-12-09) | 28,10 EUR | 26,41 EUR | 1 | −6,01 % | −1,69 € | −4,11 % | −1,90 % | 80 → 72 | non | — |
+| **VPK.AS** Koninklijke Vopak N.V. | 2026-12-06 (2026-12-04) | 56,00 EUR | 58,25 EUR | 1 | +4,02 % | +2,25 € | −3,05 % | +7,07 % | 83 → 82 | n° 1 | — |
+| **REY.MI** Reply S.p.A. | 2026-12-16 (2026-12-16) | 134,50 EUR | 139,50 EUR | 1 | +3,72 % | +5,00 € | +1,20 % | +2,52 % | 75 → 77 | non | — |
+| **DEMANT.CO** Demant A/S | 2026-12-16 (2026-12-16) | 383,40 DKK | 395,60 DKK | 1 | +3,18 % | +1,63 € | +1,20 % | +1,99 % | 75 → 78 | n° 10 | — |
+| **ALE.WA** Allegro.eu S.A. | 2026-12-06 (2026-12-04) | 70,10 PLN | 71,74 PLN | 1 | +2,34 % | +0,35 € | −3,05 % | +5,27 % | 81 → 79 | n° 5 | — |
+| **SUBC.OL** Subsea 7 S.A. | 2026-12-14 (2026-12-11) | 377,60 NOK | 382,80 NOK | 1 | +1,38 % | +0,68 € | −1,11 % | +3,04 % | 76 → 77 | non | — |
+| **BFT.WA** Benefit Systems S.A. | 2026-12-16 (2026-12-16) | 6 800,00 PLN | 6 875,00 PLN | 1 | +1,10 % | +24,82 € | +1,20 % | +0,44 % | 78 → 77 | non | — |
+| **SAGA-B.ST** AB Sagax (publ) | 2026-12-06 (2026-12-04) | 195,30 SEK | 198,70 SEK | 1 | +1,74 % | +0,14 € | −3,05 % | +3,86 % | 79 → 74 | non | — |
+| **SOF.BR** Sofina Société Anonyme | 2026-12-06 (2026-12-04) | 276,60 EUR | 278,80 EUR | 1 | +0,80 % | +2,20 € | −3,05 % | +3,85 % | 80 → 82 | n° 2 | — |
+| **MYCR.ST** Mycronic AB (publ) | 2026-12-17 (2026-12-17) | 316,40 SEK | 316,40 SEK | 1 | +0,00 % | +0,00 € | +0,00 % | +0,00 % | 79 → 79 | n° 4 | — |
+| **HILS.L** Hill & Smith PLC | 2026-12-17 (2026-12-17) | 3 195,00 GBp | 3 195,00 GBp | 1 | +0,00 % | +0,00 € | +0,00 % | +0,00 % | 79 → 79 | n° 6 | — |
+| **SCT.L** Softcat plc | 2026-12-17 (2026-12-17) | 1 936,00 GBp | 1 936,00 GBp | 1 | +0,00 % | +0,00 € | +0,00 % | +0,00 % | 78 → 78 | n° 8 | — |
+| **SOON.SW** Sonova Holding AG | 2026-12-08 (2026-12-08) | 307,40 CHF | 307,00 CHF | 1 | −0,13 % | −0,55 € | −2,55 % | +2,39 % | 79 → 76 | non | — |
+| **BBY.L** Balfour Beatty plc | 2026-12-14 (2026-12-14) | 958,00 GBp | 953,00 GBp | 1 | −0,52 % | −0,09 € | −1,11 % | +0,33 % | 76 → 75 | non | — |
+| **SECT-B.ST** Sectra AB (publ) | 2026-12-09 (2026-12-09) | 413,80 SEK | 411,20 SEK | 1 | −0,63 % | −0,47 € | −2,97 % | +1,69 % | 79 → 78 | n° 9 | — |
+| **LOOMIS.ST** Loomis AB (publ) | 2026-12-11 (2026-12-11) | 566,00 SEK | 557,50 SEK | 1 | −1,50 % | −0,95 € | −1,11 % | −0,78 % | 76 → 71 | non | — |
+| **SAN.PA** Sanofi | 2026-12-11 (2026-12-11) | 98,33 EUR | 96,44 EUR | 1 | −1,92 % | −1,89 € | −1,11 % | −0,82 % | 76 → 71 | non | — |
+| **BAMNB.AS** Koninklijke BAM Groep nv | 2026-12-06 (2026-12-04) | 14,00 EUR | 13,73 EUR | 1 | −1,93 % | −0,27 € | −3,05 % | +1,13 % | 80 → 74 | non | — |
+| **INDU-C.ST** AB Industrivärden (publ) | 2026-12-06 (2026-12-04) | 532,80 SEK | 524,80 SEK | 1 | −1,50 % | −1,14 € | −3,05 % | +0,65 % | 79 → 65 | non | — |
+| **TLX.DE** Talanx AG | 2026-12-08 (2026-12-08) | 138,90 EUR | 134,40 EUR | 1 | −3,24 % | −4,50 € | −2,55 % | −0,69 % | 80 → 70 | non | — |
+| **ENX.PA** Euronext N.V. | 2026-12-16 (2026-12-16) | 176,80 EUR | 170,50 EUR | 1 | −3,56 % | −6,30 € | +1,20 % | −4,76 % | 77 → 63 | non | — |
+| **TEN.MI** Tenaris S.A. | 2026-12-09 (2026-12-09) | 28,10 EUR | 27,08 EUR | 1 | −3,63 % | −1,02 € | −2,97 % | −0,66 % | 80 → 81 | n° 3 | — |
+| **ARGX.BR** argenx SE | 2026-12-06 (2026-12-04) | 1 112,50 EUR | 1 064,00 EUR | 1 | −4,36 % | −48,50 € | −3,05 % | −1,31 % | 81 → 75 | non | — |
+| **UCB.BR** UCB SA | 2026-12-06 (2026-12-04) | 310,40 EUR | 289,50 EUR | 1 | −6,73 % | −20,90 € | −3,05 % | −3,68 % | 82 → 74 | non | — |
 
 ## Lignes vendues
 
 | Action | Achat | Vente | Prix d'achat → de vente | Plus-value | En € | Raison |
 |---|---|---|---|---|---|---|
+| **GALD.SW** Galderma Group AG | 2026-12-06 | 2026-12-17 | 196,50 CHF → 179,45 CHF | −8,68 % | −19,88 € | Piège potentiel : actualité négative |
 | **VTRS** Viatris Inc. | 2026-12-08 | 2026-12-16 | 20,55 USD → 19,35 USD | −5,84 % | −0,78 € | Piège potentiel : actualité négative |
 | **EUROB.AT** Eurobank S.A. | 2026-12-06 | 2026-12-16 | 4,82 EUR → 4,58 EUR | −4,90 % | −0,24 € | Piège potentiel : analyse complète bien moins bonne |
 | **RCL** Royal Caribbean Cruises Ltd. | 2026-12-11 | 2026-12-14 | 330,20 USD → 316,00 USD | −4,30 % | −11,99 € | Piège potentiel : analyse complète bien moins bonne |
@@ -127,6 +131,11 @@ Deux portefeuilles fictifs, mêmes achats, règles de vente différentes (détai
 
 | Jour (séance) | Opération | Action | Qté | Prix | Montant | Détail |
 |---|---|---|---|---|---|---|
+| 2026-12-17 (2026-12-17) | Vente | **GALD.SW** Galderma Group AG | 1 | 179,45 CHF | 192,99 € | Piège potentiel : actualité négative · −19,88 € |
+| 2026-12-17 (2026-12-17) | Achat | **HILS.L** Hill & Smith PLC | 1 | 3 195,00 GBp | 38,12 € | n° 6 des meilleures convictions · note 79/100 · confiance élevée |
+| 2026-12-17 (2026-12-17) | Achat | **MPWR** Monolithic Power Systems, Inc. | 1 | 1 539,97 USD | 1 435,10 € | n° 7 des meilleures convictions · note 76/100 · confiance élevée |
+| 2026-12-17 (2026-12-17) | Achat | **MYCR.ST** Mycronic AB (publ) | 1 | 316,40 SEK | 27,96 € | n° 4 des meilleures convictions · note 79/100 · confiance élevée |
+| 2026-12-17 (2026-12-17) | Achat | **SCT.L** Softcat plc | 1 | 1 936,00 GBp | 23,10 € | n° 8 des meilleures convictions · note 78/100 · confiance élevée |
 | 2026-12-16 (2026-12-16) | Vente | **EUROB.AT** Eurobank S.A. | 1 | 4,58 EUR | 4,58 € | Piège potentiel : analyse complète bien moins bonne · −0,24 € |
 | 2026-12-16 (2026-12-16) | Vente | **VTRS** Viatris Inc. | 1 | 19,35 USD | 18,14 € | Piège potentiel : actualité négative · −0,78 € |
 | 2026-12-16 (2026-12-16) | Achat | **BFT.WA** Benefit Systems S.A. | 1 | 6 800,00 PLN | 1 521,90 € | n° 2 des meilleures convictions · note 78/100 · confiance élevée |
@@ -198,37 +207,37 @@ Deux portefeuilles fictifs, mêmes achats, règles de vente différentes (détai
 | 2026-12-06 (2026-12-04) | Achat | **ULTA** Ulta Beauty, Inc. | 1 | 673,89 USD | 622,61 € | n° 5 des meilleures convictions · note 76/100 · confiance élevée |
 | 2026-12-06 (2026-12-04) | Achat | **VPK.AS** Koninklijke Vopak N.V. | 1 | 56,00 EUR | 56,00 € | n° 1 des meilleures convictions · note 83/100 · confiance élevée |
 
-## Meilleures convictions du 2026-12-16
+## Meilleures convictions du 2026-12-17
 
 ### S&P 500 + Nasdaq 100
 
 | # | Action | Cours | Note /100 | Verdict | Confiance | Points forts | Points faibles |
 |---|---|---|---|---|---|---|---|
-| 1 | **ANET** Arista Networks, Inc. | 201,10 USD | 78 | Achat fort | Moyenne | Cours / MM 200 j : 16,2 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 7,5 % | Cours / actif net : 15,4 ; PER prévisionnel : 33,3 |
-| 2 | **HUM** Humana Inc. | 431,35 USD | 74 | Achat | Moyenne | Cours / MM 200 j : 26,0 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 3,0 % | Perf. 1 mois : -6,4 % ; Croissance du BPA : -17,9 % |
-| 3 | **EW** Edwards Lifesciences Corporation | 106,32 USD | 73 | Achat | Moyenne | Cours / MM 200 j : 19,4 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 7,8 % | PEG : 9,21 ; PER prévisionnel : 31,2 |
-| 4 | **REGN** Regeneron Pharmaceuticals, Inc. | 1 026,41 USD | 73 | Achat | Moyenne | Cours / MM 200 j : 33,2 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 12,7 % | PEG : 7,39 |
-| 5 | **A** Agilent Technologies, Inc. | 181,67 USD | 73 | Achat | Moyenne | Cours / MM 200 j : 26,4 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 3,0 % | PEG : 6,17 ; Cours / actif net : 6,6 |
-| 6 | **P** Everpure, Inc. | 116,55 USD | 73 | Achat | Moyenne | Cours / MM 200 j : 27,8 % ; MM 50 / MM 200 : croisement haussier ; Perf. 1 mois : 12,5 % | Cours / MM 50 j : -0,6 % ; Cours / actif net : 23,1 |
-| 7 | **SNPS** Synopsys, Inc. | 450,84 USD | 73 | Achat | Moyenne | Cours / MM 200 j : 2,3 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 0,2 % | Croissance du BPA : -65,0 % ; Rentabilité des capitaux (ROE) : 2,7 % |
-| 8 | **DGX** Quest Diagnostics Incorporated | 269,30 USD | 72 | Achat | Moyenne | Cours / MM 200 j : 21,0 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 6,3 % | — |
-| 9 | **DHR** Danaher Corporation | 230,21 USD | 71 | Achat | Moyenne | Cours / MM 200 j : 13,7 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 0,8 % | — |
-| 10 | **WAT** Waters Corporation | 474,85 USD | 71 | Achat | Moyenne | Cours / MM 200 j : 22,9 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 3,7 % | Croissance du BPA : -67,0 % ; Flux de trésorerie disponible : négatif |
+| 1 | **ANET** Arista Networks, Inc. | 219,67 USD | 80 | Achat fort | Élevée | Cours / MM 200 j : 26,6 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 17,4 % | Cours / actif net : 16,9 ; PER prévisionnel : 36,2 |
+| 2 | **PLTR** Palantir Technologies Inc. | 194,80 USD | 79 | Achat fort | Élevée | Cours / MM 200 j : 23,6 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 8,0 % | PER prévisionnel : 75,9 ; Cours / actif net : 41,8 |
+| 3 | **SNPS** Synopsys, Inc. | 474,32 USD | 78 | Achat fort | Élevée | Cours / MM 200 j : 7,6 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 5,5 % | Croissance du BPA : -65,0 % ; Rentabilité des capitaux (ROE) : 2,7 % |
+| 4 | **HUM** Humana Inc. | 429,11 USD | 77 | Achat fort | Élevée | Cours / MM 200 j : 24,8 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 2,2 % | Perf. 1 mois : -3,2 % ; Croissance du BPA : -17,9 % |
+| 5 | **A** Agilent Technologies, Inc. | 185,19 USD | 76 | Achat fort | Élevée | Cours / MM 200 j : 28,6 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 4,8 % | PEG : 6,47 ; Cours / actif net : 6,7 |
+| 6 | **P** Everpure, Inc. | 127,02 USD | 76 | Achat fort | Élevée | Cours / MM 200 j : 38,7 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 8,6 % | Cours / actif net : 25,1 ; PER prévisionnel : 29,6 |
+| 7 | **MPWR** Monolithic Power Systems, Inc. | 1 539,97 USD | 76 | Achat fort | Élevée | Cours / MM 200 j : 14,4 % ; Cours / MM 50 j : 18,8 % ; Perf. 1 mois : 16,9 % | MM 50 / MM 200 : croisement baissier ; Cours / actif net : 20,1 |
+| 8 | **REGN** Regeneron Pharmaceuticals, Inc. | 1 023,72 USD | 76 | Achat fort | Élevée | Cours / MM 200 j : 32,6 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 11,7 % | PEG : 7,31 |
+| 9 | **DHR** Danaher Corporation | 234,16 USD | 76 | Achat fort | Élevée | Cours / MM 200 j : 15,5 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 2,3 % | PER prévisionnel : 25,1 |
+| 10 | **CPAY** Corpay, Inc. | 462,51 USD | 75 | Achat fort | Élevée | Cours / MM 200 j : 23,3 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 6,8 % | Cours / actif net : 9,0 ; Dette / capitaux propres : 311 % |
 
 ### Europe (STOXX 600)
 
 | # | Action | Cours | Note /100 | Verdict | Confiance | Points forts | Points faibles |
 |---|---|---|---|---|---|---|---|
-| 1 | **VPK.AS** Koninklijke Vopak N.V. | 57,20 EUR | 79 | Achat fort | Élevée | Cours / MM 200 j : 18,4 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 5,6 % | — |
-| 2 | **BFT.WA** Benefit Systems S.A. | 6 800,00 PLN | 78 | Achat fort | Élevée | Cours / MM 200 j : 35,5 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 10,4 % | PER prévisionnel : 156,3 ; Cours / actif net : 8,0 |
-| 3 | **ALE.WA** Allegro.eu S.A. | 70,32 PLN | 78 | Achat fort | Élevée | Cours / MM 200 j : 59,8 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 12,2 % | PER prévisionnel : 35,7 ; Cours / actif net : 6,4 |
-| 4 | **SOF.BR** Sofina Société Anonyme | 276,20 EUR | 77 | Achat fort | Moyenne | Cours / MM 200 j : 14,8 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 2,7 % | — |
-| 5 | **ENX.PA** Euronext N.V. | 176,80 EUR | 77 | Achat fort | Élevée | Cours / MM 200 j : 14,4 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 3,3 % | PEG : 2,18 |
-| 6 | **SUBC.OL** Subsea 7 S.A. | 376,80 NOK | 77 | Achat fort | Élevée | Cours / MM 200 j : 16,8 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 11,6 % | — |
-| 7 | **SECT-B.ST** Sectra AB (publ) | 410,00 SEK | 76 | Achat fort | Élevée | Cours / MM 200 j : 41,5 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 17,2 % | PER prévisionnel : 122,0 ; PEG : 7,09 |
-| 8 | **DEMANT.CO** Demant A/S | 383,40 DKK | 75 | Achat fort | Élevée | Cours / MM 200 j : 37,3 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 7,3 % | PEG : 7,45 ; Cours / actif net : 7,2 |
-| 9 | **REY.MI** Reply S.p.A. | 134,50 EUR | 75 | Achat | Élevée | Cours / MM 200 j : 22,8 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 2,5 % | — |
-| 10 | **ARGX.BR** argenx SE | 1 066,50 EUR | 75 | Achat | Élevée | Cours / MM 200 j : 36,2 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 21,8 % | Cours / actif net : 8,9 ; Recommandation vs il y a 3 mois : 1,93 → 2,07 |
+| 1 | **VPK.AS** Koninklijke Vopak N.V. | 58,25 EUR | 82 | Achat fort | Élevée | Cours / MM 200 j : 20,4 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 7,2 % | — |
+| 2 | **SOF.BR** Sofina Société Anonyme | 278,80 EUR | 82 | Achat fort | Moyenne | Cours / MM 200 j : 15,8 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 3,4 % | — |
+| 3 | **TEN.MI** Tenaris S.A. | 27,08 EUR | 81 | Achat fort | Élevée | Cours / MM 200 j : 7,0 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 2,7 % | — |
+| 4 | **MYCR.ST** Mycronic AB (publ) | 316,40 SEK | 79 | Achat fort | Élevée | Cours / MM 200 j : 6,4 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 5,7 % | Perf. 3 mois : -5,7 % ; Cours / actif net : 7,3 |
+| 5 | **ALE.WA** Allegro.eu S.A. | 71,74 PLN | 79 | Achat fort | Élevée | Cours / MM 200 j : 62,2 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 13,7 % | PER prévisionnel : 36,4 ; Cours / actif net : 6,6 |
+| 6 | **HILS.L** Hill & Smith PLC | 3 195,00 GBp | 79 | Achat fort | Élevée | Cours / MM 200 j : 14,6 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 7,5 % | Cours / actif net : 547,0 ; Croissance du BPA : -20,9 % |
+| 7 | **VZN.SW** VZ Holding AG | 178,00 CHF | 78 | Achat fort | Élevée | Cours / MM 200 j : 10,8 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 4,0 % | Cours / actif net : 5,8 ; Liquidité générale : 0,35 |
+| 8 | **SCT.L** Softcat plc | 1 936,00 GBp | 78 | Achat fort | Élevée | Cours / MM 200 j : 15,0 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 14,8 % | Cours / actif net : 1044,2 ; PEG : 2,65 |
+| 9 | **SECT-B.ST** Sectra AB (publ) | 411,20 SEK | 78 | Achat fort | Élevée | Cours / MM 200 j : 41,4 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 16,8 % | PER prévisionnel : 122,4 ; PEG : 7,12 |
+| 10 | **DEMANT.CO** Demant A/S | 395,60 DKK | 78 | Achat fort | Élevée | Cours / MM 200 j : 41,2 % ; MM 50 / MM 200 : croisement haussier ; Cours / MM 50 j : 10,3 % | PEG : 7,60 ; Cours / actif net : 7,4 |
 
 ## Nouvelles règles de vente : lignes vendues et alertes
 
@@ -241,6 +250,7 @@ Deux portefeuilles fictifs, mêmes achats, règles de vente différentes (détai
 
 | Action | Achat | Vente | Prix d'achat → de vente | Plus-value | En € | Raison |
 |---|---|---|---|---|---|---|
+| **EUROB.AT** Eurobank S.A. | 2026-12-06 | 2026-12-17 | 4,82 EUR → 4,72 EUR | −2,12 % | −0,10 € | Piège potentiel : analyse complète bien moins bonne, confirmé sur 2 passages |
 | **RCL** Royal Caribbean Cruises Ltd. | 2026-12-11 | 2026-12-16 | 330,20 USD → 307,84 USD | −6,77 % | −17,55 € | Piège potentiel : analyse complète bien moins bonne, confirmé sur 2 passages |
 | **ROP** Roper Technologies, Inc. | 2026-12-06 | 2026-12-16 | 492,57 USD → 447,90 USD | −9,07 % | −35,23 € | Stop initial (−9,1 %, 2,5 × volatilité) et note 57/100 |
 | **ETE.AT** National Bank of Greece S.A. | 2026-12-10 | 2026-12-14 | 17,25 EUR → 15,84 EUR | −8,15 % | −1,41 € | Piège potentiel : analyse complète bien moins bonne, confirmé sur 2 passages |
@@ -250,11 +260,10 @@ Deux portefeuilles fictifs, mêmes achats, règles de vente différentes (détai
 
 Alertes du jour :
 
-- **EUROB.AT** : piège potentiel : analyse complète bien moins bonne : à confirmer au prochain passage
-- **LLY** : sous le stop initial (−6,5 %) mais note 62/100 : conservée
-- **DIS** : sous le stop initial (−5,2 %) mais note 66/100 : conservée
-- **VTRS** : piège potentiel : actualité négative : à confirmer au prochain passage
-- **TEN.MI** : sous le stop initial (−6,0 %) mais note 72/100 : conservée
+- **UCB.BR** : sous le stop initial (−6,7 %) mais note 74/100 : conservée
+- **GALD.SW** : sous le stop initial (−8,7 %) mais note 61/100 : conservée · piège potentiel : actualité négative : à confirmer au prochain passage
+- **LLY** : sous le stop initial (−7,2 %) mais note 63/100 : conservée
+- **DIS** : sous le stop initial (−4,9 %) mais note 68/100 : conservée
 
 ## Historique des passages
 
@@ -268,5 +277,6 @@ Alertes du jour :
 | 2026-12-11 | 1117 | A, URI, SHELL.AS, ETE.AT | META, RCL, DG, TDY, SAN.PA, LOOMIS.ST | 11 227,49 € | 11 043,10 € | −125,24 € |
 | 2026-12-14 | 1117 | CBOE, HAS, RCL | SNPS, SHOP, RMD, HWM, SUBC.OL, BBY.L | 11 533,70 € | 11 259,41 € | −138,97 € |
 | 2026-12-16 | 1117 | EUROB.AT, VTRS | DHR, WAT, BFT.WA, ENX.PA, DEMANT.CO, REY.MI | 14 055,37 € | 13 831,56 € | −139,98 € |
+| 2026-12-17 | 1117 | GALD.SW | MPWR, MYCR.ST, HILS.L, SCT.L | 15 366,77 € | 15 263,23 € | −159,86 € |
 
 _Données de marché : Yahoo Finance (cours, fondamentaux), Google Actualités et flux RSS (actualité), CapitolStockWatch.com (Congrès, CC BY 4.0)._
